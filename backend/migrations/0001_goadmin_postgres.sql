@@ -87,17 +87,22 @@ CREATE TABLE IF NOT EXISTS goadmin_session (
 CREATE TABLE IF NOT EXISTS goadmin_site (
   id         SERIAL PRIMARY KEY,
   "key"      VARCHAR(100) NOT NULL DEFAULT '',
-  "value"    VARCHAR(3000) NOT NULL DEFAULT '',
+  "value"    TEXT NOT NULL DEFAULT '',
   "desc"     VARCHAR(3000) NOT NULL DEFAULT '',
   "state"    SMALLINT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- goadmin_site.value started as VARCHAR(3000); custom_head_html (injected page
+-- CSS) can run longer, so this widens it on databases created before this line
+-- existed. No-op on a fresh database (column is already TEXT).
+ALTER TABLE goadmin_site ALTER COLUMN "value" TYPE TEXT;
+
 -- ---------- seed data (idempotent) ----------
 
 INSERT INTO goadmin_users (id, username, password, name, avatar, remember_token, created_at, updated_at)
-SELECT 1, 'admin', '$2a$10$OxWYm3.DFqffBBt3n1mgHOM9jY3H9.1XYD9bg/pk1DPRfuUqwPFf.', 'admin', '', 'tneedryKrgIFsd80jXgYq1Pr5vovNiA2Z6ADQ2SWCudO8Rt0Rgruoyv1cSiX', now(), now()
+SELECT 1, 'admin', '$2a$10$YYuTYVKbDlj6OyIGDIDVZuiq7cIqHa6JfH2fRvb0AIlYCKd8OypM.', 'admin', '', 'tneedryKrgIFsd80jXgYq1Pr5vovNiA2Z6ADQ2SWCudO8Rt0Rgruoyv1cSiX', now(), now()
 WHERE NOT EXISTS (SELECT 1 FROM goadmin_users WHERE id = 1);
 
 INSERT INTO goadmin_roles (id, name, slug, created_at, updated_at)
