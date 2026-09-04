@@ -1,0 +1,26 @@
+# Dev overlay: runs the frontend as `next dev` with the source bind-mounted,
+# so edits show up on save — no `docker compose build` needed.
+#
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+name: travel-agency
+
+services:
+  web:
+    image: node:22-bookworm-slim
+    build: !reset null
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --hostname 0.0.0.0"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    volumes:
+      - ./frontend:/app
+      - web-node-modules:/app/node_modules
+      - web-next-cache:/app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  web-node-modules:
+  web-next-cache:
