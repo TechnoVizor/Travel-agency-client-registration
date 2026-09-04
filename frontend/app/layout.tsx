@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Toaster } from "@/components/ui/sonner";
 import { WishlistProvider } from "@/lib/wishlist-context";
+import { SearchDockProvider } from "@/lib/search-dock-context";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -28,10 +29,12 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
         <WishlistProvider>
-          <SiteHeader />
-          <main className="flex-1 pt-16">{children}</main>
-          <SiteFooter />
-          <Toaster position="top-center" />
+          <SearchDockProvider>
+            <SiteHeader />
+            <main className="flex-1 pt-16">{children}</main>
+            <SiteFooter />
+            <Toaster position="top-center" />
+          </SearchDockProvider>
         </WishlistProvider>
       </body>
     </html>
