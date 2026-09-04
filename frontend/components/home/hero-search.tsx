@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Popover } from "@base-ui/react/popover";
 import { Search, MapPin, CalendarDays, Users } from "lucide-react";
 import { Stepper } from "@/components/ui/stepper";
 import { DESTINATIONS } from "@/lib/seed-data";
+import { cn } from "@/lib/utils";
 
 const WHEN_OPTIONS = ["Any week", "This weekend", "Next month", "Flexible dates"];
 
@@ -49,8 +50,36 @@ export function HeroSearch() {
   const [when, setWhen] = useState<string | null>(null);
   const [travelers, setTravelers] = useState(2);
 
+  // A sentinel left behind at the bar's normal spot in the document flow.
+  // Once it scrolls above the viewport, the bar itself switches to a fixed,
+  // rotated dock on the right edge; scrolling back up undocks it. Watching
+  // a separate sentinel (rather than the bar itself) avoids the bar's own
+  // position:fixed state feeding back into the observer.
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [docked, setDocked] = useState(false);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setDocked(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="flex w-full max-w-[640px] items-center divide-x divide-hairline-soft rounded-full border border-hairline bg-white shadow-float transition-shadow hover:shadow-lg sm:max-w-[820px] lg:max-w-[1040px]">
+    <>
+      <div ref={sentinelRef} aria-hidden className="h-px w-full" />
+      <div
+        className={cn(
+          "flex items-center divide-x divide-hairline-soft rounded-full border border-hairline bg-white shadow-float transition-all duration-500 ease-out hover:shadow-lg",
+          docked
+            ? "fixed right-4 top-1/2 z-40 w-[380px] -translate-y-1/2 rotate-90"
+            : "relative w-full max-w-[640px] sm:max-w-[820px] lg:max-w-[1040px]",
+        )}
+      >
       <Popover.Root>
         <Popover.Trigger className={triggerClass}>
           <MapPin className={iconClass} strokeWidth={1.75} />
@@ -132,6 +161,7 @@ export function HeroSearch() {
       >
         <Search className="size-4 sm:size-5" />
       </button>
-    </div>
+      </div>
+    </>
   );
 }
