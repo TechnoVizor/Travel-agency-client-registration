@@ -130,3 +130,20 @@
 @utility shadow-float {
   box-shadow: var(--shadow-float);
 }
+
+/* The track renders 3 copies of the content and travels exactly one copy's
+   width (-33.333%). Two copies isn't enough on wide viewports: once the
+   visible width exceeds a single copy's width, the trailing edge runs out
+   of content before the loop resets and the "end" becomes visible. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
+}

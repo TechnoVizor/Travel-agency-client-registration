@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/home/section-heading";
 import { TourCard } from "@/components/home/tour-card";
 import { ExperienceCard } from "@/components/home/experience-card";
 import { JournalCard } from "@/components/home/journal-card";
-import { CityLink } from "@/components/home/city-link";
+import { DestinationCarousel } from "@/components/home/destination-carousel";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
@@ -51,18 +51,15 @@ export default async function Home() {
         <Reveal className="pt-12">
           <section>
             <SectionHeading title="Popular destinations" seeAllHref="/destinations" />
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
-              {DESTINATIONS.map((destination) => (
-                <CityLink
-                  key={destination.city}
-                  city={destination.city}
-                  detail={destination.detail}
-                />
-              ))}
-            </div>
           </section>
         </Reveal>
+      </div>
 
+      <div className="mt-8 mb-4">
+        <DestinationCarousel destinations={DESTINATIONS} />
+      </div>
+
+      <div className="px-5 md:px-10 lg:px-20">
         <Reveal className="pb-4 pt-12">
           <section>
             <SectionHeading title="From the journal" seeAllHref="/journal" />

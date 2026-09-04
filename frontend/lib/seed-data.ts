@@ -37,12 +37,12 @@ export const FALLBACK_JOURNAL: JournalPost[] = [
 ];
 
 export const DESTINATIONS = [
-  { city: "Lisbon", detail: "42 tours" },
-  { city: "Kyoto", detail: "31 tours" },
-  { city: "Cape Town", detail: "27 tours" },
-  { city: "Reykjavik", detail: "19 tours" },
-  { city: "Bali", detail: "58 tours" },
-  { city: "Marrakech", detail: "23 tours" },
+  { city: "Lisbon", detail: "42 tours", icon: "🚋" },
+  { city: "Kyoto", detail: "31 tours", icon: "⛩️" },
+  { city: "Cape Town", detail: "27 tours", icon: "⛰️" },
+  { city: "Reykjavik", detail: "19 tours", icon: "🌋" },
+  { city: "Bali", detail: "58 tours", icon: "🛕" },
+  { city: "Marrakech", detail: "23 tours", icon: "🕌" },
 ];
 
 export const CATEGORIES = [
