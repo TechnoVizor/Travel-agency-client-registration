@@ -5,6 +5,7 @@ import { TourCard } from "@/components/home/tour-card";
 import { ExperienceCard } from "@/components/home/experience-card";
 import { JournalCard } from "@/components/home/journal-card";
 import { DestinationCarousel } from "@/components/home/destination-carousel";
+import { NearbySection } from "@/components/home/nearby-section";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
@@ -16,6 +17,9 @@ export default async function Home() {
     getExperiences(),
     getJournal(),
   ]);
+  const shortTrips = [...tours]
+    .sort((a, b) => a.durationDays - b.durationDays)
+    .slice(0, 3);
 
   return (
     <>
@@ -72,6 +76,7 @@ export default async function Home() {
         </Reveal>
       </div>
 
+      <NearbySection shortTrips={shortTrips} />
       <CtaBand />
     </>
   );

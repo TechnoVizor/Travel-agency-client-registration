@@ -131,6 +131,14 @@
   box-shadow: var(--shadow-float);
 }
 
+/* Tailwind Preflight's `img { max-width: 100% }` clamps Leaflet's tile
+   images down to 0 width, since the tile pane they sit in has no width of
+   its own to resolve that percentage against. Leaflet already sizes tiles
+   itself via inline width/height. */
+.leaflet-container img {
+  max-width: none;
+}
+
 /* The track renders 3 copies of the content and travels exactly one copy's
    width (-33.333%). Two copies isn't enough on wide viewports: once the
    visible width exceeds a single copy's width, the trailing edge runs out

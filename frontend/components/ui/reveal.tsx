@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Fades + slides a section in the first time it enters the viewport —
+ * Fades + slides a section in the first time it enters the viewport,
  * the scroll-reveal effect used throughout the primefold.ai reference.
  * Pure CSS transition driven by IntersectionObserver, no animation library.
  */

@@ -13,7 +13,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Farhaven — small-group trips and tailor-made itineraries",
+    default: "Farhaven: small-group trips and tailor-made itineraries",
     template: "%s · Farhaven",
   },
   description:

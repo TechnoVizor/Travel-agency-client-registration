@@ -8,7 +8,7 @@ type Destination = { city: string; detail: string; icon: string };
  * Infinite marquee of destination cards. The track renders the list 3x
  * back-to-back and animates exactly -33.333% (one copy's width), so there's
  * always at least two full copies of trailing content ahead of the visible
- * window — needed so the loop stays seamless on wide viewports. Hovering
+ * window, needed so the loop stays seamless on wide viewports. Hovering
  * pauses it so it's still readable/clickable.
  */
 export function DestinationCarousel({
