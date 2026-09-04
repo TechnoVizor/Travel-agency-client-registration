@@ -18,6 +18,8 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/technovizor/travel-agency/internal/adminpanel"
+	appconfig "github.com/technovizor/travel-agency/internal/config"
+	"github.com/technovizor/travel-agency/internal/database"
 )
 
 func env(key, fallback string) string {
@@ -162,7 +164,7 @@ func main() {
 			Prefix: "uploads",
 		},
 		Language:       language.EN,
-		IndexUrl:       "/info/clients",
+		IndexUrl:       "/dashboard",
 		Debug:          false,
 		Title:          "Farhaven Admin",
 		Logo:           htmltemplate.HTML(`<b>Farhaven</b>`),
@@ -176,7 +178,7 @@ func main() {
 	// controls the post-login redirect target. Add it ourselves so the plain
 	// link works too.
 	r.GET("/admin", func(c *gin.Context) {
-		c.Redirect(302, "/admin/info/clients")
+		c.Redirect(302, "/admin/dashboard")
 	})
 
 	if err := eng.AddConfig(&cfg).
@@ -184,6 +186,20 @@ func main() {
 		Use(r); err != nil {
 		log.Fatalf("admin engine: %v", err)
 	}
+
+	// Serves uploads made through the image-picker fields (photo_url on
+	// tours/experiences/journal_posts). Must live outside the "admin" group —
+	// Store.Prefix builds URLs like "/uploads/xxx.jpg", not "/admin/uploads/...".
+	if err := os.MkdirAll("./uploads", 0o755); err != nil {
+		log.Fatalf("create uploads dir: %v", err)
+	}
+	r.Static("/uploads", "./uploads")
+
+	appDB, err := database.Open(appconfig.Load().DatabaseURL)
+	if err != nil {
+		log.Fatalf("dashboard db connection: %v", err)
+	}
+	eng.HTML("GET", "/admin/dashboard", adminpanel.NewDashboard(appDB))
 
 	port := env("ADMIN_PORT", "9033")
 	log.Printf("Admin listening on :%s/admin", port)

@@ -6,6 +6,9 @@
 package adminpanel
 
 import (
+	"os"
+	"strings"
+
 	"github.com/GoAdminGroup/go-admin/context"
 	"github.com/GoAdminGroup/go-admin/modules/db"
 	"github.com/GoAdminGroup/go-admin/plugins/admin/modules/table"
@@ -13,6 +16,25 @@ import (
 	"github.com/GoAdminGroup/go-admin/template/types/form"
 	"golang.org/x/crypto/bcrypt"
 )
+
+// photoURLFilter runs after the image-picker upload. GoAdmin saves the file
+// to Store.Path and hands us back the bare filename — turn that into the
+// full public URL the site's <Image> actually needs. A pasted absolute URL
+// (or an unchanged existing value) passes through untouched.
+func photoURLFilter(value types.PostFieldModel) interface{} {
+	v := value.Value.Value()
+	if v == "" {
+		return value.Row["photo_url"]
+	}
+	if strings.HasPrefix(v, "http://") || strings.HasPrefix(v, "https://") {
+		return v
+	}
+	base := os.Getenv("PUBLIC_ADMIN_URL")
+	if base == "" {
+		base = "http://localhost:9033"
+	}
+	return strings.TrimRight(base, "/") + "/uploads/" + v
+}
 
 // Generators is the table set mounted by the admin engine.
 var Generators = table.GeneratorList{
@@ -111,7 +133,8 @@ func toursTable(ctx *context.Context) table.Table {
 	fl.AddField("Group type", "group_type", db.Varchar, form.Text)
 	fl.AddField("Price (cents)", "price_cents", db.Int, form.Number).FieldMust()
 	fl.AddField("Rating", "rating", db.Numeric, form.Text).FieldDefault("0")
-	fl.AddField("Photo URL", "photo_url", db.Varchar, form.Text)
+	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
+		FieldPostFilterFn(photoURLFilter)
 	fl.AddField("Featured", "featured", db.Bool, form.SelectSingle).
 		FieldOptions(boolOptions).FieldDefault("false")
 	fl.SetTable("tours").SetTitle("Tours").SetDescription("Trip catalogue")
@@ -135,7 +158,8 @@ func experiencesTable(ctx *context.Context) table.Table {
 	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Location", "location", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Price label", "price_label", db.Varchar, form.Text)
-	fl.AddField("Photo URL", "photo_url", db.Varchar, form.Text)
+	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
+		FieldPostFilterFn(photoURLFilter)
 	fl.AddField("New", "is_new", db.Bool, form.SelectSingle).
 		FieldOptions(boolOptions).FieldDefault("false")
 	fl.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
@@ -157,7 +181,8 @@ func journalTable(ctx *context.Context) table.Table {
 	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Published on", "published_on", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Excerpt", "excerpt", db.Varchar, form.TextArea)
-	fl.AddField("Photo URL", "photo_url", db.Varchar, form.Text)
+	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
+		FieldPostFilterFn(photoURLFilter)
 	fl.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
 
 	return t

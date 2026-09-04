@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      // Photos uploaded through the admin's image-picker (Tours/Experiences/
+      // Journal) are served by the admin service at this origin.
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "9033",
+        pathname: "/uploads/**",
+      },
     ],
   },
 };

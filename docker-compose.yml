@@ -48,6 +48,8 @@ services:
       ADMIN_PORT: "9033"
     ports:
       - "9033:9033"
+    volumes:
+      - admin-uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -77,3 +79,4 @@ services:
 
 volumes:
   db-data:
+  admin-uploads:
