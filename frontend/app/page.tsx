@@ -1,7 +1,7 @@
 import { Hero } from "@/components/home/hero";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { SectionHeading } from "@/components/home/section-heading";
-import { TourCard } from "@/components/home/tour-card";
+import { TourCarousel } from "@/components/home/tour-carousel";
 import { ExperienceCard } from "@/components/home/experience-card";
 import { JournalCard } from "@/components/home/journal-card";
 import { DestinationCarousel } from "@/components/home/destination-carousel";
@@ -33,11 +33,7 @@ export default async function Home() {
         <Reveal className="pt-12">
           <section>
             <SectionHeading title="Popular tours" seeAllHref="/destinations" />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-              {tours.map((tour) => (
-                <TourCard key={tour.id} tour={tour} />
-              ))}
-            </div>
+            <TourCarousel tours={tours} />
           </section>
         </Reveal>
 

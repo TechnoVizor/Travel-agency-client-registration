@@ -21,6 +21,10 @@ func Seed(db *gorm.DB) error {
 		{Slug: "marrakech-medina", Title: "Marrakech medina", Country: "Morocco", DurationDays: 4, GroupType: "Small group", PriceCents: 86000, Rating: 4.83, Featured: false, PhotoURL: img("photo-1489493887464-892be6d1daae")},
 		{Slug: "santorini-caldera", Title: "Santorini caldera", Country: "Greece", DurationDays: 6, GroupType: "Couples", PriceCents: 142000, Rating: 4.95, Featured: true, PhotoURL: img("photo-1533105079780-92b9be482077")},
 		{Slug: "lisbon-coastal-drive", Title: "Lisbon coastal drive", Country: "Portugal", DurationDays: 5, GroupType: "Self-drive", PriceCents: 99000, Rating: 4.71, Featured: false, PhotoURL: img("photo-1513622470522-26c3c8a854bc")},
+		{Slug: "prague-old-town-walk", Title: "Prague old town walk", Country: "Czechia", DurationDays: 4, GroupType: "Small group", PriceCents: 78000, Rating: 4.81, Featured: false, PhotoURL: img("photo-1541849546-216549ae216d")},
+		{Slug: "cape-town-safari", Title: "Cape Town safari", Country: "South Africa", DurationDays: 8, GroupType: "Guided", PriceCents: 268000, Rating: 4.9, Featured: true, PhotoURL: img("photo-1516426122078-c23e76319801")},
+		{Slug: "new-york-city-lights", Title: "New York city lights", Country: "United States", DurationDays: 5, GroupType: "Self-guided", PriceCents: 158000, Rating: 4.68, Featured: false, PhotoURL: img("photo-1496442226666-8d4d0e62e6e9")},
+		{Slug: "sydney-harbour-cruise", Title: "Sydney harbour cruise", Country: "Australia", DurationDays: 6, GroupType: "Couples", PriceCents: 189000, Rating: 4.86, Featured: false, PhotoURL: img("photo-1506973035872-a4ec16b8e8d9")},
 	}
 	if err := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "slug"}}, DoNothing: true}).Create(&tours).Error; err != nil {
 		return err

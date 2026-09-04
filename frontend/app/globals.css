@@ -131,6 +131,13 @@
   box-shadow: var(--shadow-float);
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Tailwind Preflight's `img { max-width: 100% }` clamps Leaflet's tile
    images down to 0 width, since the tile pane they sit in has no width of
    its own to resolve that percentage against. Leaflet already sizes tiles
