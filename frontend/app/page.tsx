@@ -40,9 +40,9 @@ export default async function Home() {
         <Reveal className="pt-12">
           <section>
             <SectionHeading title="New experiences" />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
-              {experiences.map((experience) => (
-                <ExperienceCard key={experience.id} experience={experience} />
+            <div className="grid auto-rows-[200px] grid-flow-dense grid-cols-2 gap-4 sm:grid-cols-4 sm:auto-rows-[220px]">
+              {experiences.map((experience, index) => (
+                <ExperienceCard key={experience.id} experience={experience} index={index} />
               ))}
             </div>
           </section>

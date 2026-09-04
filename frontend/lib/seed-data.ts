@@ -24,6 +24,10 @@ export const FALLBACK_EXPERIENCES: Experience[] = [
   { id: 2, slug: "pasta-making-class", title: "Pasta making class", location: "Bologna", priceLabel: "$54 person", isNew: true, photoUrl: img("photo-1473093295043-cdd812d0e601") },
   { id: 3, slug: "sahara-stargazing-camp", title: "Sahara stargazing camp", location: "Merzouga", priceLabel: "$120 person", isNew: false, photoUrl: img("photo-1509316785289-025f5b846b35") },
   { id: 4, slug: "fjord-kayak-tour", title: "Fjord kayak tour", location: "Bergen", priceLabel: "$95 person", isNew: false, photoUrl: img("photo-1544551763-46a013bb70d5") },
+  { id: 5, slug: "night-market-food-crawl", title: "Night market food crawl", location: "Bangkok", priceLabel: "$42 person", isNew: true, photoUrl: img("photo-1504674900247-0877df9cc836") },
+  { id: 6, slug: "alpine-via-ferrata-climb", title: "Alpine via ferrata climb", location: "Chamonix", priceLabel: "$110 person", isNew: false, photoUrl: img("photo-1522163182402-834f871fd851") },
+  { id: 7, slug: "coastal-cliff-paragliding", title: "Coastal cliff paragliding", location: "Algarve", priceLabel: "$135 person", isNew: true, photoUrl: img("photo-1779223853236-0d70d26028f1") },
+  { id: 8, slug: "vineyard-sunset-tasting", title: "Vineyard sunset tasting", location: "Tuscany", priceLabel: "$78 person", isNew: false, photoUrl: img("photo-1506377247377-2a5b3b417ebb") },
 ];
 
 export const FALLBACK_JOURNAL: JournalPost[] = [

@@ -25,7 +25,7 @@ export function PhotoPlate({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-lg bg-surface-strong",
+        "group/photo relative overflow-hidden rounded-lg bg-surface-strong",
         className,
       )}
       style={{ aspectRatio: ratio }}
@@ -37,7 +37,7 @@ export function PhotoPlate({
           fill
           sizes={sizes}
           priority={priority}
-          className="object-cover"
+          className="object-cover transition-transform duration-500 ease-out group-hover/photo:scale-105"
         />
       ) : (
         <span className="absolute inset-0 grid place-items-center text-[13px] text-ink-muted-soft">
