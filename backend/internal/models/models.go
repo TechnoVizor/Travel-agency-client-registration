@@ -12,6 +12,7 @@ type Client struct {
 	Travelers         int          `gorm:"not null;default:2" json:"travelers"`
 	EmailVerified     bool         `gorm:"not null;default:false" json:"emailVerified"`
 	VerificationToken string       `gorm:"size:64" json:"-"`
+	AvatarURL         string       `gorm:"size:500" json:"avatarUrl"`
 	Preferences       []Preference `gorm:"constraint:OnDelete:CASCADE" json:"preferences,omitempty"`
 	CreatedAt         time.Time    `json:"createdAt"`
 	UpdatedAt         time.Time    `json:"updatedAt"`
@@ -76,6 +77,30 @@ type Inquiry struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
+// WishlistItem is a tour a client has saved for later.
+type WishlistItem struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	ClientID  uint      `gorm:"uniqueIndex:idx_wishlist_client_tour;not null" json:"clientId"`
+	TourID    uint      `gorm:"uniqueIndex:idx_wishlist_client_tour;not null" json:"tourId"`
+	Tour      Tour      `json:"tour"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+// TripHistoryEntry records a tour a client has actually been on. Assigned by
+// staff in the admin panel, since there's no self-serve booking flow yet.
+type TripHistoryEntry struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	ClientID  uint      `gorm:"index;not null" json:"clientId"`
+	TourID    uint      `gorm:"not null" json:"tourId"`
+	Tour      Tour      `json:"tour"`
+	VisitedOn string    `gorm:"size:40" json:"visitedOn"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+// TableName keeps the admin URL/table short (GORM's default pluralization
+// would otherwise land on trip_history_entries).
+func (TripHistoryEntry) TableName() string { return "trip_history" }
+
 // AllModels is the migration set consumed by database.Migrate.
 func AllModels() []any {
 	return []any{
@@ -85,5 +110,7 @@ func AllModels() []any {
 		&Experience{},
 		&JournalPost{},
 		&Inquiry{},
+		&WishlistItem{},
+		&TripHistoryEntry{},
 	}
 }

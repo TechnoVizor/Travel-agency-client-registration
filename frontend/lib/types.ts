@@ -38,12 +38,30 @@ export type Client = {
   email: string;
   travelers: number;
   emailVerified: boolean;
+  avatarUrl: string;
   preferences?: Preference[];
   createdAt: string;
   updatedAt: string;
 };
 
 export type AuthResponse = { token: string; client: Client };
+
+export type WishlistItem = {
+  id: number;
+  clientId: number;
+  tourId: number;
+  tour: Tour;
+  createdAt: string;
+};
+
+export type TripHistoryEntry = {
+  id: number;
+  clientId: number;
+  tourId: number;
+  tour: Tour;
+  visitedOn: string;
+  createdAt: string;
+};
 
 export type PreferenceOption = { id: string; label: string };
 

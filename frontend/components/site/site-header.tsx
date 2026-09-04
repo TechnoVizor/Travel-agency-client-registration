@@ -91,9 +91,24 @@ export function SiteHeader() {
           <div className="hidden items-center gap-3 md:flex">
             {client ? (
               <>
-                <span className="text-sm text-ink-muted">
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink"
+                >
+                  {client.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={client.avatarUrl}
+                      alt=""
+                      className="size-7 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex size-7 items-center justify-center rounded-full bg-rausch text-xs font-semibold text-white">
+                      {client.fullName.charAt(0).toUpperCase()}
+                    </span>
+                  )}
                   {client.fullName.split(" ")[0]}
-                </span>
+                </Link>
                 <Button variant="outline" size="pill" onClick={signOut}>
                   Sign out
                 </Button>

@@ -1,4 +1,4 @@
-import type { AuthResponse } from "./types";
+import type { AuthResponse, TripHistoryEntry, WishlistItem } from "./types";
 
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:8080";
@@ -60,4 +60,42 @@ export const authApi = {
 export const inquiriesApi = {
   create: (payload: { name: string; email: string; message: string }) =>
     api("/inquiries", { method: "POST", body: JSON.stringify(payload) }),
+};
+
+export const meApi = {
+  changePassword: (token: string, payload: { currentPassword: string; newPassword: string }) =>
+    api<{ status: string }>("/me/password", {
+      method: "PUT",
+      token,
+      body: JSON.stringify(payload),
+    }),
+
+  resetAvatar: (token: string) =>
+    api<{ avatarUrl: string }>("/me/avatar", { method: "DELETE", token }),
+
+  /** Multipart upload, so it bypasses api()'s JSON Content-Type entirely. */
+  async uploadAvatar(token: string, file: File): Promise<{ avatarUrl: string }> {
+    const form = new FormData();
+    form.append("avatar", file);
+    const res = await fetch(`${API_URL}/api/v1/me/avatar`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    const body = await res.json();
+    if (!res.ok) throw new ApiError(res.status, body?.error ?? "Could not upload avatar");
+    return body;
+  },
+
+  wishlist: {
+    list: (token: string) => api<WishlistItem[]>("/me/wishlist", { token }),
+    add: (token: string, tourId: number) =>
+      api(`/me/wishlist/${tourId}`, { method: "POST", token }),
+    remove: (token: string, tourId: number) =>
+      api(`/me/wishlist/${tourId}`, { method: "DELETE", token }),
+  },
+
+  trips: {
+    list: (token: string) => api<TripHistoryEntry[]>("/me/trips", { token }),
+  },
 };

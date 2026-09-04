@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { PhotoPlate } from "@/components/photo-plate";
+import { WishlistButton } from "@/components/home/wishlist-button";
 import { formatPrice } from "@/lib/catalog";
 import type { Tour } from "@/lib/types";
 
@@ -19,6 +20,7 @@ export function TourCard({ tour }: { tour: Tour }) {
             Guest favorite
           </span>
         )}
+        <WishlistButton tourId={tour.id} />
       </PhotoPlate>
 
       <div className="pt-3">

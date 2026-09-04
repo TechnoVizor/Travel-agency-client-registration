@@ -27,8 +27,11 @@ services:
       JWT_SECRET: dev-secret-change-me
       PORT: "8080"
       WEB_ORIGIN: http://localhost:3000
+      PUBLIC_API_URL: http://localhost:8080
     ports:
       - "8080:8080"
+    volumes:
+      - api-uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -80,3 +83,4 @@ services:
 volumes:
   db-data:
   admin-uploads:
+  api-uploads:

@@ -18,7 +18,7 @@ import (
 )
 
 // photoURLFilter runs after the image-picker upload. GoAdmin saves the file
-// to Store.Path and hands us back the bare filename — turn that into the
+// to Store.Path and hands us back the bare filename, so turn that into the
 // full public URL the site's <Image> actually needs. A pasted absolute URL
 // (or an unchanged existing value) passes through untouched.
 func photoURLFilter(value types.PostFieldModel) interface{} {
@@ -44,6 +44,7 @@ var Generators = table.GeneratorList{
 	"experiences":   experiencesTable,
 	"journal_posts": journalTable,
 	"inquiries":     inquiriesTable,
+	"trip_history":  tripHistoryTable,
 }
 
 var boolOptions = types.FieldOptions{
@@ -205,6 +206,26 @@ func inquiriesTable(ctx *context.Context) table.Table {
 	fl.AddField("Tour ID", "tour_id", db.Int, form.Number)
 	fl.AddField("Message", "message", db.Text, form.TextArea).FieldMust()
 	fl.SetTable("inquiries").SetTitle("Inquiries").SetDescription("Contact-form messages")
+
+	return t
+}
+
+func tripHistoryTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Client ID", "client_id", db.Int)
+	info.AddField("Tour ID", "tour_id", db.Int)
+	info.AddField("Visited on", "visited_on", db.Varchar)
+	info.SetTable("trip_history").SetTitle("Trip history").SetDescription("Tours a client has actually been on")
+
+	fl := t.GetForm()
+	fl.AddField("Client ID", "client_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Tour ID", "tour_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Visited on", "visited_on", db.Varchar, form.Text).
+		FieldHelpMsg("Free text, e.g. \"Jun 2026\"")
+	fl.SetTable("trip_history").SetTitle("Trip history").SetDescription("Tours a client has actually been on")
 
 	return t
 }

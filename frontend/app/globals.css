@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Farhaven Travel design tokens — a warm rebrand of the "Rausch" system.
+  Farhaven Travel design tokens: a warm rebrand of the "Rausch" system.
   Palette from the Claude Design canvas <helmet> override; scales from the
   Rausch token set. The site is light-only.
 */
@@ -64,7 +64,7 @@
 }
 
 :root {
-  --radius: 0.875rem; /* 14px — the system card radius */
+  --radius: 0.875rem; /* 14px, the system card radius */
 
   /* Farhaven palette */
   --rausch: #e34b26;
@@ -115,8 +115,8 @@
     @apply bg-background text-foreground antialiased;
   }
   /* Tailwind v4 dropped the v3 Preflight rule that gave buttons a pointer
-     cursor — restore it site-wide instead of patching cursor-pointer onto
-     every button individually. */
+     cursor, so restore it site-wide instead of patching cursor-pointer
+     onto every button individually. */
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;

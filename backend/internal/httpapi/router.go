@@ -44,11 +44,26 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
+	// Serves avatars uploaded via POST /api/v1/me/avatar. Lives at the root,
+	// matching the admin service's own /uploads/ convention.
+	r.Handle("/uploads/*", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
+
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/register", s.handleRegister)
 			r.Post("/login", s.handleLogin)
 			r.With(s.requireAuth).Get("/me", s.handleMe)
+		})
+
+		r.Route("/me", func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Post("/avatar", s.handleUploadAvatar)
+			r.Delete("/avatar", s.handleResetAvatar)
+			r.Put("/password", s.handleChangePassword)
+			r.Get("/wishlist", s.handleListWishlist)
+			r.Post("/wishlist/{tourID}", s.handleAddWishlistItem)
+			r.Delete("/wishlist/{tourID}", s.handleRemoveWishlistItem)
+			r.Get("/trips", s.handleListTrips)
 		})
 
 		r.Get("/tours", s.handleListTours)

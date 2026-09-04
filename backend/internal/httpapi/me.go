@@ -1,0 +1,204 @@
+package httpapi
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/technovizor/travel-agency/internal/auth"
+	"github.com/technovizor/travel-agency/internal/models"
+)
+
+const avatarDir = "./uploads/avatars"
+
+var allowedAvatarTypes = map[string]bool{
+	"image/jpeg": true, "image/png": true, "image/webp": true, "image/gif": true,
+}
+
+func publicAPIURL() string {
+	if v := os.Getenv("PUBLIC_API_URL"); v != "" {
+		return strings.TrimRight(v, "/")
+	}
+	return "http://localhost:8080"
+}
+
+// handleUploadAvatar accepts a multipart "avatar" file, saves it, and points
+// the client's AvatarURL at it.
+func (s *Server) handleUploadAvatar(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+
+	if err := r.ParseMultipartForm(5 << 20); err != nil {
+		writeError(w, http.StatusBadRequest, "file too large (max 5MB)")
+		return
+	}
+	file, header, err := r.FormFile("avatar")
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "missing \"avatar\" file")
+		return
+	}
+	defer file.Close()
+
+	contentType := header.Header.Get("Content-Type")
+	if !allowedAvatarTypes[contentType] {
+		writeError(w, http.StatusUnprocessableEntity, "unsupported image type")
+		return
+	}
+
+	if err := os.MkdirAll(avatarDir, 0o755); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not store avatar")
+		return
+	}
+	ext := filepath.Ext(header.Filename)
+	if ext == "" {
+		ext = ".jpg"
+	}
+	filename := fmt.Sprintf("%d-%s%s", id, randomToken(), ext)
+	dst, err := os.Create(filepath.Join(avatarDir, filename))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not store avatar")
+		return
+	}
+	defer dst.Close()
+	if _, err := io.Copy(dst, file); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not store avatar")
+		return
+	}
+
+	url := publicAPIURL() + "/uploads/avatars/" + filename
+	if err := s.db.Model(&models.Client{}).Where("id = ?", id).Update("avatar_url", url).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update profile")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"avatarUrl": url})
+}
+
+// handleResetAvatar clears the client's avatar back to the default.
+func (s *Server) handleResetAvatar(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	if err := s.db.Model(&models.Client{}).Where("id = ?", id).Update("avatar_url", "").Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update profile")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"avatarUrl": ""})
+}
+
+type changePasswordRequest struct {
+	CurrentPassword string `json:"currentPassword"`
+	NewPassword     string `json:"newPassword"`
+}
+
+func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	var req changePasswordRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+	if len(req.NewPassword) < 8 {
+		writeError(w, http.StatusUnprocessableEntity, "new password must be at least 8 characters")
+		return
+	}
+
+	var client models.Client
+	if err := s.db.First(&client, id).Error; err != nil {
+		writeError(w, http.StatusNotFound, "client not found")
+		return
+	}
+	if !auth.CheckPassword(client.PasswordHash, req.CurrentPassword) {
+		writeError(w, http.StatusUnauthorized, "current password is incorrect")
+		return
+	}
+
+	hash, err := auth.HashPassword(req.NewPassword)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not hash password")
+		return
+	}
+	if err := s.db.Model(&client).Update("password_hash", hash).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update password")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func (s *Server) handleListWishlist(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	var items []models.WishlistItem
+	if err := s.db.Preload("Tour").Where("client_id = ?", id).Order("created_at DESC").Find(&items).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not load wishlist")
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (s *Server) handleAddWishlistItem(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	tourID, err := strconv.ParseUint(chi.URLParam(r, "tourID"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid tour id")
+		return
+	}
+	item := models.WishlistItem{ClientID: id, TourID: uint(tourID)}
+	if err := s.db.Create(&item).Error; err != nil && !isUniqueViolation(err) {
+		writeError(w, http.StatusInternalServerError, "could not save to wishlist")
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"status": "ok"})
+}
+
+func (s *Server) handleRemoveWishlistItem(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	tourID, err := strconv.ParseUint(chi.URLParam(r, "tourID"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid tour id")
+		return
+	}
+	if err := s.db.Where("client_id = ? AND tour_id = ?", id, tourID).Delete(&models.WishlistItem{}).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not remove from wishlist")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func (s *Server) handleListTrips(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	var trips []models.TripHistoryEntry
+	if err := s.db.Preload("Tour").Where("client_id = ?", id).Order("visited_on DESC").Find(&trips).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not load trip history")
+		return
+	}
+	writeJSON(w, http.StatusOK, trips)
+}

@@ -165,6 +165,9 @@ WHERE NOT EXISTS (SELECT 1 FROM goadmin_menu WHERE id = 11);
 INSERT INTO goadmin_menu (id, parent_id, type, "order", title, icon, uri, header, plugin_name, created_at, updated_at)
 SELECT 12, 0, 1, 12, 'Inquiries', 'fa-envelope', '/info/inquiries', '', '', now(), now()
 WHERE NOT EXISTS (SELECT 1 FROM goadmin_menu WHERE id = 12);
+INSERT INTO goadmin_menu (id, parent_id, type, "order", title, icon, uri, header, plugin_name, created_at, updated_at)
+SELECT 13, 0, 1, 13, 'Trip history', 'fa-history', '/info/trip_history', '', '', now(), now()
+WHERE NOT EXISTS (SELECT 1 FROM goadmin_menu WHERE id = 13);
 
 INSERT INTO goadmin_role_menu (role_id, menu_id)
 SELECT 1, m.id FROM goadmin_menu m

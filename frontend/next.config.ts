@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
         port: "9033",
         pathname: "/uploads/**",
       },
+      // Avatars uploaded from the client profile page, served by the API.
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "8080",
+        pathname: "/uploads/**",
+      },
     ],
   },
 };

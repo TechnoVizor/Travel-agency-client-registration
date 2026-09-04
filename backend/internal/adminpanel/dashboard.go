@@ -99,7 +99,7 @@ func NewDashboard(db *gorm.DB) func(ctx *context.Context) (types.Panel, error) {
 			dayData[i] = float64(d.Count)
 		}
 		inquiryChart := barChart("inquiriesByDay", "#003447", dayLabels, dayData)
-		inquiryBox := components_.Box().WithHeadBorder().SetHeader("Inquiries — last 14 days").SetBody(inquiryChart).GetContent()
+		inquiryBox := components_.Box().WithHeadBorder().SetHeader("Inquiries, last 14 days").SetBody(inquiryChart).GetContent()
 
 		chartRow := components_.Row().SetContent(
 			col.SetSize(types.SizeMD(6)).SetContent(priceBox).GetContent()+
