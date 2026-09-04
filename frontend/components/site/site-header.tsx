@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/destinations", label: "Destinations" },
-  { href: "/news", label: "Journal" },
+  { href: "/journal", label: "Journal" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -23,7 +23,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
-      <div className="mx-auto flex min-h-20 max-w-[1280px] items-center justify-between gap-8 px-5 md:px-10 lg:px-20">
+      <div className="flex min-h-20 items-center justify-between gap-8 px-5 md:px-10 lg:px-20">
         <Link href="/" className="flex items-center gap-2">
           <Compass className="size-6 text-rausch" strokeWidth={1.75} />
           <span className="text-xl font-bold tracking-tight text-ink">Farhaven</span>

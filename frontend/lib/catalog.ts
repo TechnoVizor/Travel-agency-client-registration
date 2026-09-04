@@ -25,6 +25,19 @@ export const getExperiences = () =>
 export const getJournal = () =>
   safe<JournalPost[]>("/journal", FALLBACK_JOURNAL);
 
+export async function getTour(slug: string): Promise<Tour | undefined> {
+  try {
+    return await api<Tour>(`/tours/${slug}`, { next: { revalidate: 3600 } } as RequestInit);
+  } catch {
+    return FALLBACK_TOURS.find((t) => t.slug === slug);
+  }
+}
+
+export async function getJournalPost(slug: string): Promise<JournalPost | undefined> {
+  const posts = await getJournal();
+  return posts.find((p) => p.slug === slug) ?? FALLBACK_JOURNAL.find((p) => p.slug === slug);
+}
+
 export function formatPrice(cents: number): string {
   return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
 }

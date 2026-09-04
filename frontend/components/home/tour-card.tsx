@@ -6,7 +6,7 @@ import type { Tour } from "@/lib/types";
 
 export function TourCard({ tour }: { tour: Tour }) {
   return (
-    <Link href={`/register?tour=${tour.slug}`} className="group block">
+    <Link href={`/tours/${tour.slug}`} className="group block">
       <PhotoPlate
         src={tour.photoUrl}
         alt={tour.title}

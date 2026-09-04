@@ -7,7 +7,7 @@ const LEGAL = ["Privacy", "Terms", "Sitemap"];
 export function SiteFooter() {
   return (
     <footer className="border-t border-hairline bg-canvas">
-      <div className="mx-auto max-w-[1280px] px-5 py-12 md:px-10 lg:px-20">
+      <div className="px-5 py-12 md:px-10 lg:px-20">
         <div className="flex items-center gap-2 pb-8">
           <Compass className="size-5 text-rausch" strokeWidth={1.75} />
           <span className="text-lg font-bold tracking-tight text-ink">Farhaven</span>

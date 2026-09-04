@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function CtaBand() {
   return (
     <section className="mt-16 bg-surface-soft">
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-8 px-5 py-16 md:px-10 lg:px-20">
+      <div className="flex flex-wrap items-center justify-between gap-8 px-5 py-16 md:px-10 lg:px-20">
         <div>
           <h2 className="mb-1 text-2xl font-bold tracking-tight text-ink">
             Ready to plan your next trip?
