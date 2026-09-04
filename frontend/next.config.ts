@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.pixabay.com",
+      },
       // Photos uploaded through the admin's image-picker (Tours/Experiences/
       // Journal) are served by the admin service at this origin.
       {
