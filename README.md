@@ -1,4 +1,4 @@
-# Farhaven — Travel Agency
+# Farhaven Travel Agency
 
 Small-group trip booking site: marketing pages, client registration/login, a
 REST API, and a back-office admin panel.
