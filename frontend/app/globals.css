@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Farhaven Travel design tokens — a warm rebrand of the "Rausch" system.
+  Palette from the Claude Design canvas <helmet> override; scales from the
+  Rausch token set. The site is light-only.
+*/
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* Farhaven-specific aliases */
+  --color-rausch: var(--rausch);
+  --color-rausch-active: var(--rausch-active);
+  --color-ink: var(--ink);
+  --color-ink-body: var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-muted-soft: var(--ink-muted-soft);
+  --color-canvas: var(--canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-strong: var(--surface-strong);
+  --color-hairline: var(--hairline);
+  --color-hairline-soft: var(--hairline-soft);
+  --color-border-strong: var(--border-strong);
+
+  --radius-sm: calc(var(--radius) * 0.57);   /* ~8px  */
+  --radius-md: calc(var(--radius) * 0.8);    /* ~11px */
+  --radius-lg: var(--radius);                /* 14px  */
+  --radius-xl: calc(var(--radius) * 1.43);   /* 20px  */
+  --radius-2xl: calc(var(--radius) * 2.29);  /* 32px  */
+
+  --shadow-float:
+    0 0 0 1px rgb(0 0 0 / 0.02),
+    0 2px 6px 0 rgb(0 0 0 / 0.04),
+    0 4px 8px 0 rgb(0 0 0 / 0.1);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --radius: 0.875rem; /* 14px — the system card radius */
+
+  /* Farhaven palette */
+  --rausch: #e34b26;
+  --rausch-active: #c23a1a;
+  --rausch-disabled: #f4c3ae;
+  --ink: #003447;
+  --ink-body: #1f4a5c;
+  --ink-muted: #49747f;
+  --ink-muted-soft: #9fb7bd;
+  --hairline: #cdbbb9;
+  --hairline-soft: #e3d7d5;
+  --border-strong: #b9a09d;
+  --canvas: #f4efee;
+  --grey-050: #f7f2f1;
+  --grey-100: #e8dcda;
+  --surface-soft: #efe6e4;
+  --surface-strong: #cdbbb9;
+
+  /* shadcn semantic tokens mapped onto the palette */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--rausch);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-soft);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-soft);
+  --accent-foreground: var(--ink);
+  --destructive: #c13515;
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--ink);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  ::selection {
+    background: var(--rausch-disabled);
+    color: var(--ink);
+  }
+}
+
+@utility shadow-float {
+  box-shadow: var(--shadow-float);
+}

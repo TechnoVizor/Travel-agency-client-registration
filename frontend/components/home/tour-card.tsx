@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { Star } from "lucide-react";
+import { PhotoPlate } from "@/components/photo-plate";
+import { formatPrice } from "@/lib/catalog";
+import type { Tour } from "@/lib/types";
+
+export function TourCard({ tour }: { tour: Tour }) {
+  return (
+    <Link href={`/register?tour=${tour.slug}`} className="group block">
+      <PhotoPlate
+        src={tour.photoUrl}
+        alt={tour.title}
+        ratio="1 / 1"
+        sizes="(max-width: 768px) 100vw, 260px"
+        className="transition-shadow group-hover:shadow-float"
+      >
+        {tour.featured && (
+          <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float">
+            Guest favorite
+          </span>
+        )}
+      </PhotoPlate>
+
+      <div className="pt-3">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-base font-semibold text-ink">{tour.title}</h3>
+          <span className="flex shrink-0 items-center gap-1 text-sm text-ink">
+            <Star className="size-3 fill-ink text-ink" />
+            {tour.rating.toFixed(2)}
+          </span>
+        </div>
+        <p className="text-sm text-ink-muted">
+          {tour.country} · {tour.durationDays} days
+        </p>
+        <p className="text-sm text-ink-muted">{tour.groupType}</p>
+        <p className="mt-1 text-sm text-ink">
+          <span className="font-semibold">{formatPrice(tour.priceCents)}</span> trip
+        </p>
+      </div>
+    </Link>
+  );
+}

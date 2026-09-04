@@ -1,0 +1,76 @@
+import type { Experience, JournalPost, Tour } from "./types";
+
+/**
+ * Local copies of the catalogue shown on the Farhaven canvas. Used as a
+ * fallback so pages still render when the API is unreachable, and as the
+ * source for content that has no API endpoint (destination list, journal
+ * page copy, contact details).
+ */
+
+const img = (id: string) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=60`;
+
+export const FALLBACK_TOURS: Tour[] = [
+  { id: 1, slug: "bali-beach-retreat", title: "Bali beach retreat", country: "Indonesia", durationDays: 7, groupType: "Small group", priceCents: 124000, rating: 4.92, featured: true, photoUrl: img("photo-1507525428034-b723cf961d3e") },
+  { id: 2, slug: "kyoto-temple-trail", title: "Kyoto temple trail", country: "Japan", durationDays: 6, groupType: "Private guide", priceCents: 168000, rating: 4.87, featured: true, photoUrl: img("photo-1493976040374-85c8e12f0c0e") },
+  { id: 3, slug: "swiss-alps-trek", title: "Swiss Alps trek", country: "Switzerland", durationDays: 5, groupType: "Active", priceCents: 195000, rating: 4.79, featured: false, photoUrl: img("photo-1530122037265-a5f1f91d3b99") },
+  { id: 4, slug: "marrakech-medina", title: "Marrakech medina", country: "Morocco", durationDays: 4, groupType: "Small group", priceCents: 86000, rating: 4.83, featured: false, photoUrl: img("photo-1489493887464-892be6d1daae") },
+  { id: 5, slug: "santorini-caldera", title: "Santorini caldera", country: "Greece", durationDays: 6, groupType: "Couples", priceCents: 142000, rating: 4.95, featured: true, photoUrl: img("photo-1533105079780-92b9be482077") },
+  { id: 6, slug: "lisbon-coastal-drive", title: "Lisbon coastal drive", country: "Portugal", durationDays: 5, groupType: "Self-drive", priceCents: 99000, rating: 4.71, featured: false, photoUrl: img("photo-1513622470522-26c3c8a854bc") },
+];
+
+export const FALLBACK_EXPERIENCES: Experience[] = [
+  { id: 1, slug: "sunset-dhow-cruise", title: "Sunset dhow cruise", location: "Zanzibar", priceLabel: "$68 person", isNew: true, photoUrl: img("photo-1500375592092-40eb2168fd21") },
+  { id: 2, slug: "pasta-making-class", title: "Pasta making class", location: "Bologna", priceLabel: "$54 person", isNew: true, photoUrl: img("photo-1473093295043-cdd812d0e601") },
+  { id: 3, slug: "sahara-stargazing-camp", title: "Sahara stargazing camp", location: "Merzouga", priceLabel: "$120 person", isNew: false, photoUrl: img("photo-1509316785289-025f5b846b35") },
+  { id: 4, slug: "fjord-kayak-tour", title: "Fjord kayak tour", location: "Bergen", priceLabel: "$95 person", isNew: false, photoUrl: img("photo-1544551763-46a013bb70d5") },
+];
+
+export const FALLBACK_JOURNAL: JournalPost[] = [
+  { id: 1, slug: "best-time-to-visit-the-greek-islands", title: "Best time to visit the Greek islands", publishedOn: "Aug 12, 2026", excerpt: "Shoulder-season crowds are thinner and the light is better for photos.", photoUrl: img("photo-1519046904884-53103b34b206") },
+  { id: 2, slug: "packing-light-for-a-two-week-trip", title: "Packing light for a two-week trip", publishedOn: "Jul 28, 2026", excerpt: "One carry-on, three outfits you can mix, and a packable rain shell.", photoUrl: img("photo-1553531384-cc64ac80f931") },
+  { id: 3, slug: "inside-our-kyoto-small-group-trail", title: "Inside our Kyoto small-group trail", publishedOn: "Jul 9, 2026", excerpt: "Why we cap this trip at eight travelers and start before sunrise.", photoUrl: img("photo-1528164344705-47542687000d") },
+];
+
+export const DESTINATIONS = [
+  { city: "Lisbon", detail: "42 tours" },
+  { city: "Kyoto", detail: "31 tours" },
+  { city: "Cape Town", detail: "27 tours" },
+  { city: "Reykjavik", detail: "19 tours" },
+  { city: "Bali", detail: "58 tours" },
+  { city: "Marrakech", detail: "23 tours" },
+];
+
+export const CATEGORIES = [
+  "Beach & coastal",
+  "Mountain & trekking",
+  "City breaks",
+  "Cultural & heritage",
+  "Wildlife & safari",
+  "Luxury & wellness",
+];
+
+export const ABOUT_STATS = [
+  { value: "2014", label: "Founded" },
+  { value: "12,000+", label: "Travelers hosted" },
+  { value: "46", label: "Countries covered" },
+];
+
+export const ABOUT_VALUES = [
+  { title: "Local expertise", text: "Every guide lives where your trip happens." },
+  { title: "Small groups", text: "Most trips are capped at ten travelers." },
+  { title: "Fair pricing", text: "No commission-driven detours or hidden fees." },
+];
+
+export const CONTACT_DETAILS = [
+  { label: "Address", value: "128 Harbor Street, Lisbon, Portugal" },
+  { label: "Phone", value: "+351 21 555 0134" },
+  { label: "Email", value: "hello@farhaven.example" },
+  { label: "Hours", value: "Mon–Fri, 9:00–18:00 WET" },
+];
+
+export const FOOTER_COLUMNS = [
+  { title: "Company", links: ["About us", "Journal", "Contact"] },
+  { title: "Support", links: ["Help center", "Cancellation options", "Trust & safety"] },
+  { title: "Legal", links: ["Privacy policy", "Terms of service", "Accessibility"] },
+];

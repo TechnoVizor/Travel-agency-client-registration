@@ -1,0 +1,185 @@
+// Package adminpanel defines the GoAdmin table generators for the back-office.
+//
+// Note: GoAdmin's generator API occasionally shifts between minor releases. This
+// file targets github.com/GoAdminGroup/go-admin v1.2.25. If the admin image
+// fails to compile, align the version in go.mod with the installed API.
+package adminpanel
+
+import (
+	"github.com/GoAdminGroup/go-admin/context"
+	"github.com/GoAdminGroup/go-admin/modules/db"
+	"github.com/GoAdminGroup/go-admin/plugins/admin/modules/table"
+	"github.com/GoAdminGroup/go-admin/template/types"
+	"github.com/GoAdminGroup/go-admin/template/types/form"
+	"golang.org/x/crypto/bcrypt"
+)
+
+// Generators is the table set mounted by the admin engine.
+var Generators = table.GeneratorList{
+	"clients":       clientsTable,
+	"preferences":   preferencesTable,
+	"tours":         toursTable,
+	"experiences":   experiencesTable,
+	"journal_posts": journalTable,
+	"inquiries":     inquiriesTable,
+}
+
+var boolOptions = types.FieldOptions{
+	{Text: "Yes", Value: "true"},
+	{Text: "No", Value: "false"},
+}
+
+func clientsTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Full name", "full_name", db.Varchar)
+	info.AddField("Email", "email", db.Varchar)
+	info.AddField("Travelers", "travelers", db.Int)
+	info.AddField("Verified", "email_verified", db.Bool)
+	info.AddField("Registered", "created_at", db.Timestamp)
+	info.SetTable("clients").SetTitle("Clients").SetDescription("Registered clients")
+
+	fl := t.GetForm()
+	fl.AddField("Full name", "full_name", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Email", "email", db.Varchar, form.Email).FieldMust()
+	fl.AddField("Travelers", "travelers", db.Int, form.Number).FieldDefault("2")
+	fl.AddField("Verified", "email_verified", db.Bool, form.SelectSingle).
+		FieldOptions(boolOptions).FieldDefault("false")
+	fl.AddField("New password", "password_hash", db.Varchar, form.Password).
+		FieldHelpMsg("Leave blank to keep the current password").
+		FieldPostFilterFn(func(value types.PostFieldModel) interface{} {
+			v := value.Value.Value()
+			if v == "" {
+				return value.Row["password_hash"]
+			}
+			b, err := bcrypt.GenerateFromPassword([]byte(v), bcrypt.DefaultCost)
+			if err != nil {
+				return value.Row["password_hash"]
+			}
+			return string(b)
+		})
+	fl.SetTable("clients").SetTitle("Clients").SetDescription("Registered clients")
+
+	return t
+}
+
+func preferencesTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Client", "client_id", db.Int)
+	info.AddField("Interest", "key", db.Varchar)
+	info.SetTable("preferences").SetTitle("Preferences").SetDescription("Travel interests per client")
+
+	fl := t.GetForm()
+	fl.AddField("Client ID", "client_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Interest", "key", db.Varchar, form.SelectSingle).
+		FieldOptions(types.FieldOptions{
+			{Text: "Beach & coastal", Value: "beach"},
+			{Text: "Mountain & trekking", Value: "mountain"},
+			{Text: "City breaks", Value: "city"},
+			{Text: "Cultural & heritage", Value: "culture"},
+			{Text: "Wildlife & safari", Value: "safari"},
+			{Text: "Luxury & wellness", Value: "wellness"},
+		}).FieldMust()
+	fl.SetTable("preferences").SetTitle("Preferences").SetDescription("Travel interests per client")
+
+	return t
+}
+
+func toursTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Title", "title", db.Varchar)
+	info.AddField("Country", "country", db.Varchar)
+	info.AddField("Days", "duration_days", db.Int)
+	info.AddField("Price (cents)", "price_cents", db.Int)
+	info.AddField("Rating", "rating", db.Numeric)
+	info.AddField("Featured", "featured", db.Bool)
+	info.SetTable("tours").SetTitle("Tours").SetDescription("Trip catalogue")
+
+	fl := t.GetForm()
+	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Country", "country", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Duration (days)", "duration_days", db.Int, form.Number).FieldMust()
+	fl.AddField("Group type", "group_type", db.Varchar, form.Text)
+	fl.AddField("Price (cents)", "price_cents", db.Int, form.Number).FieldMust()
+	fl.AddField("Rating", "rating", db.Numeric, form.Text).FieldDefault("0")
+	fl.AddField("Photo URL", "photo_url", db.Varchar, form.Text)
+	fl.AddField("Featured", "featured", db.Bool, form.SelectSingle).
+		FieldOptions(boolOptions).FieldDefault("false")
+	fl.SetTable("tours").SetTitle("Tours").SetDescription("Trip catalogue")
+
+	return t
+}
+
+func experiencesTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Title", "title", db.Varchar)
+	info.AddField("Location", "location", db.Varchar)
+	info.AddField("Price", "price_label", db.Varchar)
+	info.AddField("New", "is_new", db.Bool)
+	info.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
+
+	fl := t.GetForm()
+	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Location", "location", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Price label", "price_label", db.Varchar, form.Text)
+	fl.AddField("Photo URL", "photo_url", db.Varchar, form.Text)
+	fl.AddField("New", "is_new", db.Bool, form.SelectSingle).
+		FieldOptions(boolOptions).FieldDefault("false")
+	fl.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
+
+	return t
+}
+
+func journalTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Title", "title", db.Varchar)
+	info.AddField("Published", "published_on", db.Varchar)
+	info.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
+
+	fl := t.GetForm()
+	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Published on", "published_on", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Excerpt", "excerpt", db.Varchar, form.TextArea)
+	fl.AddField("Photo URL", "photo_url", db.Varchar, form.Text)
+	fl.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
+
+	return t
+}
+
+func inquiriesTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Name", "name", db.Varchar)
+	info.AddField("Email", "email", db.Varchar)
+	info.AddField("Tour", "tour_id", db.Int)
+	info.AddField("Received", "created_at", db.Timestamp).FieldSortable()
+	info.SetTable("inquiries").SetTitle("Inquiries").SetDescription("Contact-form messages")
+
+	fl := t.GetForm()
+	fl.AddField("Name", "name", db.Varchar, form.Text).FieldMust()
+	fl.AddField("Email", "email", db.Varchar, form.Email).FieldMust()
+	fl.AddField("Tour ID", "tour_id", db.Int, form.Number)
+	fl.AddField("Message", "message", db.Text, form.TextArea).FieldMust()
+	fl.SetTable("inquiries").SetTitle("Inquiries").SetDescription("Contact-form messages")
+
+	return t
+}

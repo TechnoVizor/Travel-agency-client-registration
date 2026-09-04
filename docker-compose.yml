@@ -1,0 +1,68 @@
+name: travel-agency
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_PASSWORD: travel
+      POSTGRES_DB: travel_agency
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travel -d travel_agency"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    command: ["/app/api"]
+    environment:
+      DATABASE_URL: postgres://travel:travel@db:5432/travel_agency?sslmode=disable
+      JWT_SECRET: dev-secret-change-me
+      PORT: "8080"
+      WEB_ORIGIN: http://localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  admin:
+    build:
+      context: ./backend
+      target: runtime
+    command: ["/app/entrypoint-admin.sh"]
+    environment:
+      DATABASE_URL: postgres://travel:travel@db:5432/travel_agency?sslmode=disable
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: travel
+      PGPASSWORD: travel
+      PGDATABASE: travel_agency
+      ADMIN_PORT: "9033"
+    ports:
+      - "9033:9033"
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+  web:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
