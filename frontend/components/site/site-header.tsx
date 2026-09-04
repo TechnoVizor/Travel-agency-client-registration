@@ -48,12 +48,14 @@ export function SiteHeader() {
             pill && "px-4 md:px-6 lg:px-6",
           )}
         >
-          <Link href="/" className="flex items-center gap-2">
-            <Compass className="size-6 text-rausch" strokeWidth={1.75} />
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-white">
+              <Compass className="size-5" strokeWidth={2} />
+            </span>
             <span className="text-xl font-bold tracking-tight text-ink">Farhaven</span>
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-1 md:flex">
             {NAV.map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -62,13 +64,25 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "border-b-2 pb-1 text-sm transition-colors",
-                    active
-                      ? "border-rausch font-semibold text-ink"
-                      : "border-transparent font-medium text-ink-muted hover:text-ink",
+                    "group rounded-full px-3.5 py-2 text-sm transition-colors",
+                    active ? "bg-rausch/10" : "hover:bg-surface-soft",
                   )}
                 >
-                  {item.label}
+                  {/* vertical roll: two stacked copies of the label, the
+                      hovered/rausch copy slides up into view on hover */}
+                  <span className="block h-5 overflow-hidden">
+                    <span
+                      className={cn(
+                        "flex flex-col leading-5 transition-transform duration-300 ease-out group-hover:-translate-y-1/2",
+                        active ? "font-semibold" : "font-medium",
+                      )}
+                    >
+                      <span className={active ? "text-rausch" : "text-ink-muted"}>
+                        {item.label}
+                      </span>
+                      <span className="text-rausch">{item.label}</span>
+                    </span>
+                  </span>
                 </Link>
               );
             })}
@@ -86,10 +100,13 @@ export function SiteHeader() {
               </>
             ) : (
               <>
-                <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "pill" }))}>
+                <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "pill" }))}>
                   Log in
                 </Link>
-                <Link href="/register" className={cn(buttonVariants({ size: "cta" }))}>
+                <Link
+                  href="/register"
+                  className={cn(buttonVariants({ size: "pill" }), "hover:bg-rausch-active")}
+                >
                   Register
                 </Link>
               </>
