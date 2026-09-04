@@ -18,6 +18,11 @@ export function TourCarousel({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  // Cards are photo (1:1) + text below, so centering on the card's full
+  // height would sit the arrows too low. Measure the actual photo height —
+  // same as the card's width, since the ratio is square — and center on
+  // that instead.
+  const [photoCenter, setPhotoCenter] = useState<number | null>(null);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -26,6 +31,8 @@ export function TourCarousel({
     const updateArrows = () => {
       setCanPrev(el.scrollLeft > 4);
       setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+      const firstCard = el.firstElementChild as HTMLElement | null;
+      if (firstCard) setPhotoCenter(firstCard.offsetWidth / 2);
     };
 
     updateArrows();
@@ -81,6 +88,7 @@ export function TourCarousel({
             type="button"
             onClick={() => scrollByPage(-1)}
             aria-label="Show previous tours"
+            style={photoCenter !== null ? { top: photoCenter } : undefined}
             className={`${arrowClass} left-0 -translate-x-1/2`}
           >
             <ChevronLeft className="size-5" />
@@ -91,6 +99,7 @@ export function TourCarousel({
             type="button"
             onClick={() => scrollByPage(1)}
             aria-label="Show more tours"
+            style={photoCenter !== null ? { top: photoCenter } : undefined}
             className={`${arrowClass} right-0 translate-x-1/2`}
           >
             <ChevronRight className="size-5" />
