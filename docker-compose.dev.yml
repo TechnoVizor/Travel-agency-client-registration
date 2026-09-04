@@ -10,9 +10,14 @@ services:
     image: node:22-bookworm-slim
     build: !reset null
     working_dir: /app
-    command: sh -c "npm install && npm run dev -- --hostname 0.0.0.0"
+    command: sh -c "npm install && npm run dev -- --hostname 0.0.0.0 --webpack"
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
+      # Turbopack has no polling watcher and Windows bind mounts don't
+      # deliver inotify events into the container, so file edits never
+      # triggered a rebuild. --webpack + polling is Next's documented
+      # workaround for Docker/WSL/network-drive file watching.
+      WATCHPACK_POLLING: "true"
     volumes:
       - ./frontend:/app
       - web-node-modules:/app/node_modules
