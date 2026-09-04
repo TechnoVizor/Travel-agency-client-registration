@@ -8,7 +8,7 @@ import { Field } from "@/components/forms/field";
 import { Stepper } from "@/components/ui/stepper";
 import { authApi, ApiError } from "@/lib/api";
 import { saveSession } from "@/lib/session";
-import { isEmail, type FieldErrors } from "@/lib/validation";
+import { isEmail, isValidName, sanitizeName, type FieldErrors } from "@/lib/validation";
 import { PREFERENCE_OPTIONS } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,9 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!fullName.trim()) next.fullName = "Enter your full name";
+    const trimmedName = fullName.trim();
+    if (!trimmedName) next.fullName = "Enter your full name";
+    else if (!isValidName(trimmedName)) next.fullName = "Name can only contain letters";
     if (!isEmail(email)) next.email = "Enter a valid email address";
     if (password.length < 8) next.password = "Use at least 8 characters";
     setErrors(next);
@@ -106,7 +108,7 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
         name="fullName"
         placeholder="Jamie Rivera"
         value={fullName}
-        onChange={(e) => setFullName(e.target.value)}
+        onChange={(e) => setFullName(sanitizeName(e.target.value))}
         error={errors.fullName}
         autoComplete="name"
       />
@@ -144,7 +146,7 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm transition-colors",
                   selected
-                    ? "border-ink bg-ink text-white"
+                    ? "border-rausch bg-rausch text-white"
                     : "border-hairline bg-canvas text-ink hover:border-ink",
                 )}
               >
@@ -162,6 +164,7 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
         min={1}
         max={12}
         onChange={setTravelers}
+        accent
       />
 
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
