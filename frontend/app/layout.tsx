@@ -27,7 +27,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pt-16">{children}</main>
         <SiteFooter />
         <Toaster position="top-center" />
       </body>

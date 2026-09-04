@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { TourCard } from "@/components/home/tour-card";
 import { CityLink } from "@/components/home/city-link";
+import { Reveal } from "@/components/ui/reveal";
 import { getTours } from "@/lib/catalog";
 import { DESTINATIONS } from "@/lib/seed-data";
 
@@ -27,18 +28,20 @@ export default async function DestinationsPage() {
         ))}
       </div>
 
-      <h2 className="mt-16 mb-6 text-2xl font-bold tracking-tight text-ink">
-        Browse by destination
-      </h2>
-      <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
-        {DESTINATIONS.map((destination) => (
-          <CityLink
-            key={destination.city}
-            city={destination.city}
-            detail={destination.detail}
-          />
-        ))}
-      </div>
+      <Reveal>
+        <h2 className="mt-16 mb-6 text-2xl font-bold tracking-tight text-ink">
+          Browse by destination
+        </h2>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
+          {DESTINATIONS.map((destination) => (
+            <CityLink
+              key={destination.city}
+              city={destination.city}
+              detail={destination.detail}
+            />
+          ))}
+        </div>
+      </Reveal>
     </div>
   );
 }

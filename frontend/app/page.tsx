@@ -6,6 +6,7 @@ import { ExperienceCard } from "@/components/home/experience-card";
 import { JournalCard } from "@/components/home/journal-card";
 import { CityLink } from "@/components/home/city-link";
 import { CtaBand } from "@/components/home/cta-band";
+import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
 import { DESTINATIONS } from "@/lib/seed-data";
 
@@ -25,45 +26,53 @@ export default async function Home() {
           <CategoryStrip />
         </section>
 
-        <section className="pt-12">
-          <SectionHeading title="Popular tours" seeAllHref="/destinations" />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-            {tours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
-            ))}
-          </div>
-        </section>
+        <Reveal className="pt-12">
+          <section>
+            <SectionHeading title="Popular tours" seeAllHref="/destinations" />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+              {tours.map((tour) => (
+                <TourCard key={tour.id} tour={tour} />
+              ))}
+            </div>
+          </section>
+        </Reveal>
 
-        <section className="pt-12">
-          <SectionHeading title="New experiences" />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
-            {experiences.map((experience) => (
-              <ExperienceCard key={experience.id} experience={experience} />
-            ))}
-          </div>
-        </section>
+        <Reveal className="pt-12">
+          <section>
+            <SectionHeading title="New experiences" />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
+              {experiences.map((experience) => (
+                <ExperienceCard key={experience.id} experience={experience} />
+              ))}
+            </div>
+          </section>
+        </Reveal>
 
-        <section className="pt-12">
-          <SectionHeading title="Popular destinations" seeAllHref="/destinations" />
-          <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
-            {DESTINATIONS.map((destination) => (
-              <CityLink
-                key={destination.city}
-                city={destination.city}
-                detail={destination.detail}
-              />
-            ))}
-          </div>
-        </section>
+        <Reveal className="pt-12">
+          <section>
+            <SectionHeading title="Popular destinations" seeAllHref="/destinations" />
+            <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
+              {DESTINATIONS.map((destination) => (
+                <CityLink
+                  key={destination.city}
+                  city={destination.city}
+                  detail={destination.detail}
+                />
+              ))}
+            </div>
+          </section>
+        </Reveal>
 
-        <section className="pb-4 pt-12">
-          <SectionHeading title="From the journal" seeAllHref="/journal" />
-          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
-            {journal.map((post) => (
-              <JournalCard key={post.id} post={post} />
-            ))}
-          </div>
-        </section>
+        <Reveal className="pb-4 pt-12">
+          <section>
+            <SectionHeading title="From the journal" seeAllHref="/journal" />
+            <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
+              {journal.map((post) => (
+                <JournalCard key={post.id} post={post} />
+              ))}
+            </div>
+          </section>
+        </Reveal>
       </div>
 
       <CtaBand />
