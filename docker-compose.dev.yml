@@ -1,5 +1,6 @@
-# Dev overlay: runs the frontend as `next dev` with the source bind-mounted,
-# so edits show up on save — no `docker compose build` needed.
+# Dev overlay: runs the frontend as `next dev` and the api under `air`,
+# both with source bind-mounted, so edits show up without a manual
+# `docker compose build` / restart.
 #
 # Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 name: travel-agency
@@ -21,6 +22,19 @@ services:
     depends_on:
       - api
 
+  api:
+    image: golang:1.26-bookworm
+    build: !reset null
+    working_dir: /app
+    command: sh -c "go mod tidy && go install github.com/air-verse/air@latest && air -c .air.toml"
+    environment:
+      CGO_ENABLED: "0"
+      GOFLAGS: -mod=mod
+    volumes:
+      - ./backend:/app
+      - api-go-cache:/go
+
 volumes:
   web-node-modules:
   web-next-cache:
+  api-go-cache:

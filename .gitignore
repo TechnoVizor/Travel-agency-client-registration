@@ -11,6 +11,8 @@ node_modules/
 
 # Go
 /backend/bin/
+/backend/tmp/
+/backend/go.sum
 *.exe
 *.test
 *.out
