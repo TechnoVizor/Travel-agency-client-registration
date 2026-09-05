@@ -41,3 +41,6 @@ yarn-error.log*
 
 # Misc
 coverage/
+
+# graphify (generated knowledge graph; rebuilt by the post-commit hook / CI)
+/graphify-out/
