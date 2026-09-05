@@ -21,12 +21,13 @@ function format(n: number, { prefix, suffix }: ParsedValue) {
 /**
  * Counts up from 0 to the numeric portion of `value` once it scrolls into
  * view, keeping any surrounding formatting (e.g. the "+" in "12,000+")
- * intact throughout the animation. Falls back to rendering the raw string
- * for values with no digits to animate.
+ * intact. `tabular-nums` keeps the digits from jittering their width mid
+ * count; motion is skipped entirely under prefers-reduced-motion. Falls
+ * back to the raw string when there's nothing numeric to animate.
  */
 export function CountUp({
   value,
-  duration = 1500,
+  duration = 2000,
 }: {
   value: string;
   duration?: number;
@@ -40,6 +41,11 @@ export function CountUp({
     const el = ref.current;
     if (!el) return;
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(format(parsed.target, parsed));
+      return;
+    }
+
     let frame: number;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -47,14 +53,15 @@ export function CountUp({
         observer.disconnect();
         const start = performance.now();
         const step = (now: number) => {
-          const progress = Math.min((now - start) / duration, 1);
+          const progress = Math.min(Math.max((now - start) / duration, 0), 1);
+          // easeOutCubic — fast out of the gate, gentle settle onto the target
           const eased = 1 - Math.pow(1 - progress, 3);
           setDisplay(format(Math.round(parsed.target * eased), parsed));
           if (progress < 1) frame = requestAnimationFrame(step);
         };
         frame = requestAnimationFrame(step);
       },
-      { threshold: 0.4 },
+      { threshold: 0.4, rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(el);
     return () => {
@@ -64,5 +71,9 @@ export function CountUp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
-  return <span ref={ref}>{display}</span>;
+  return (
+    <span ref={ref} className="tabular-nums">
+      {display}
+    </span>
+  );
 }
