@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeroSearch } from "@/components/home/hero-search";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +43,7 @@ export function Hero() {
   return (
     <section className="px-5 pt-8 md:px-10 lg:px-20">
       <div>
-        <div className="relative aspect-[16/7] overflow-hidden rounded-xl bg-surface-strong">
+        <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-surface-strong">
           {layers.map((layer) => (
             <video
               key={layer.id}
@@ -62,8 +61,8 @@ export function Hero() {
             />
           ))}
 
-          <div className="absolute inset-0 z-10 flex flex-col justify-center gap-4 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-12">
-            <h1 className="tracking-display max-w-xl text-3xl font-bold leading-[1.05] text-white md:text-[52px]">
+          <div className="absolute inset-0 z-10 flex flex-col justify-center gap-5 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-14 lg:px-16">
+            <h1 className="tracking-display max-w-2xl text-3xl font-bold leading-[1.05] text-white md:text-5xl lg:text-6xl">
               Inspiration for future getaways
             </h1>
             <p className="max-w-md text-white/90">
@@ -72,35 +71,29 @@ export function Hero() {
             </p>
           </div>
 
-          <button
-            type="button"
-            aria-label="Previous clip"
-            onClick={() => goTo(index - 1)}
-            className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2 text-ink transition-colors hover:bg-white"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next clip"
-            onClick={() => goTo(index + 1)}
-            className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2 text-ink transition-colors hover:bg-white"
-          >
-            <ChevronRight className="size-5" />
-          </button>
-
-          <div className="absolute bottom-20 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          {/* Slim progress ticks: the current one fills over the auto-advance
+              interval; the rest sit as quiet empty bars. No manual arrows —
+              a hero doesn't need paging. */}
+          <div className="absolute bottom-20 left-8 z-10 flex gap-2 md:left-14 lg:left-16">
             {CLIPS.map((clip, i) => (
               <button
                 key={clip}
                 type="button"
                 aria-label={`Show clip ${i + 1}`}
                 onClick={() => goTo(i)}
-                className={cn(
-                  "size-2 rounded-full transition-colors",
-                  i === index ? "bg-white" : "bg-white/40 hover:bg-white/70",
-                )}
-              />
+                className="h-1 w-9 overflow-hidden rounded-full bg-white/25"
+              >
+                <span
+                  className={cn(
+                    "block h-full rounded-full bg-white ease-linear",
+                    i === index ? "w-full" : "w-0",
+                  )}
+                  style={{
+                    transitionProperty: "width",
+                    transitionDuration: i === index ? "7000ms" : "300ms",
+                  }}
+                />
+              </button>
             ))}
           </div>
         </div>
