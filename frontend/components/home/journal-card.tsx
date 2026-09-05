@@ -4,7 +4,7 @@ import type { JournalPost } from "@/lib/types";
 
 export function JournalCard({ post }: { post: JournalPost }) {
   return (
-    <Link href={`/journal/${post.slug}`} className="block">
+    <Link href={`/journal/${post.slug}`} className="reveal-up block">
       <PhotoPlate
         src={post.photoUrl}
         alt={post.title}

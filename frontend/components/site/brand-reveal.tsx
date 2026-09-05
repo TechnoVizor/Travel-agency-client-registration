@@ -2,36 +2,38 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Fully hidden at rest — it stays tucked away behind the page and only
-// solidifies into view once you scroll far enough to actively reveal it,
-// rather than sitting faintly visible the whole time.
-const HIDDEN_OPACITY = 0;
-const SOLID_OPACITY = 1;
-
-// Scroll distance (px) over which the fade completes. Tying this to the
-// word's own rendered height (~150-250px) made the whole fade finish
-// within a single wheel tick, which read as an instant on/off rather than
-// a gradual reveal — a fixed, deliberately larger distance gives it room
-// to actually be seen.
-const TRANSITION_PX = 480;
+// Distance (px) of scroll over which the dissolve plays. CSS scroll-driven
+// animations (`animation-timeline: view()`) tie this to the element's own
+// height by default — ~176px at this font size, under a screen's worth of
+// scroll — which read as an instant snap rather than a visible dissolve.
+// Driving it from scroll position directly gives control over that distance.
+//
+// The mark is the last thing on the page, so there's only ever ~its own
+// height worth of scroll left after it starts appearing before the document
+// runs out — a bigger value than that never reaches full opacity, it just
+// caps partway through the fade forever. Kept safely under that budget; the
+// max-scroll snap below is the actual guarantee.
+const TRANSITION_PX = 170;
 
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
 }
 
-/**
- * The giant "Farhaven" wordmark near the bottom of every page. It stays
- * completely hidden behind the page until scrolled into view — unlike
- * `Reveal`, this isn't a one-shot "fade in once and stay", it's driven
- * continuously by scroll position: invisible, then solidifying into view
- * as it rises from the bottom of the viewport, holding while fully in
- * view, then fading back to fully hidden as it clears the viewport again
- * (scrolling past it either direction). A single static wordmark, not an
- * infinite repeating marquee.
- */
+// The giant "Farhaven" wordmark at the bottom of the footer. Position comes
+// from the same technique as primefold.ai's footer mark: it's normal
+// document content, so it scrolls into view like anything else, then locks
+// in place via `position: sticky` once it reaches the bottom of the footer
+// — the footer's `overflow-clip` caps how far the sticky lock can travel,
+// which is what stops it from sliding any further once pinned. The
+// fade-in on top of that is scroll-driven separately below.
+//
+// `-z-10` keeps it behind the footer's nav content (which gets its own
+// opaque background in site-footer.tsx): sticky elements paint above static
+// ones regardless of DOM order, so without this the mark would render on
+// top of the columns instead of sliding out from underneath them.
 export function BrandReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [opacity, setOpacity] = useState(HIDDEN_OPACITY);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
@@ -41,14 +43,13 @@ export function BrandReveal() {
     const update = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // Solidifies over TRANSITION_PX of scroll as the top edge rises from
-      // the bottom of the viewport, then fades back to fully hidden over
-      // TRANSITION_PX as the bottom edge clears the top.
-      const enter = clamp((vh - rect.top) / TRANSITION_PX, 0, 1);
-      const exit = clamp(rect.bottom / TRANSITION_PX, 0, 1);
-      const p = Math.min(enter, exit);
-      setOpacity(HIDDEN_OPACITY + p * (SOLID_OPACITY - HIDDEN_OPACITY));
+      const enter = clamp((window.innerHeight - rect.top) / TRANSITION_PX, 0, 1);
+      // Once `position: sticky` locks the mark in place, its rect stops
+      // moving — if that happens to land before `enter` reaches 1, it would
+      // otherwise stay blurred forever. The page can't scroll any further
+      // at that point, so force full clarity once we're at the bottom.
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(window.scrollY >= maxScroll - 1 ? 1 : enter);
     };
 
     const onScroll = () => {
@@ -67,17 +68,15 @@ export function BrandReveal() {
   }, []);
 
   return (
-    // pt-[24vh] is a deliberate dead zone: nothing here changes for that
-    // stretch of scroll, so the footer above (copyright, links) reads as a
-    // complete, finished page before any hint of the wordmark shows up —
-    // matching primefold.ai, where the reveal only starts well after their
-    // footer content already looks done, not immediately after it.
-    <div className="overflow-hidden pt-[24vh] pb-10 md:pt-[28vh] md:pb-16">
-      <div ref={ref} aria-hidden="true" className="select-none text-center" style={{ opacity }}>
-        <span className="text-[clamp(3rem,14vw,11rem)] font-bold leading-none tracking-tight text-ink">
-          Farhaven
-        </span>
-      </div>
+    <div className="sticky bottom-0 -z-10 overflow-clip pt-2 pb-6 md:pt-4 md:pb-10">
+      <span
+        ref={ref}
+        aria-hidden="true"
+        className="block select-none text-center text-[clamp(3rem,14vw,11rem)] font-bold leading-none tracking-tight text-neutral-800 transition-opacity duration-300 ease-out"
+        style={{ opacity: progress }}
+      >
+        Farhaven
+      </span>
     </div>
   );
 }

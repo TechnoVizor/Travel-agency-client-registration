@@ -154,13 +154,12 @@ export function SiteHeader() {
           ...(pillWidth !== undefined ? { width: pillWidth } : undefined),
         }}
         className={cn(
-          "border-b border-hairline bg-canvas/95 backdrop-blur-sm transition-all duration-300 ease-out",
+          "bg-canvas/95 transition-all duration-300 ease-out",
           pillWidth === undefined && "w-full",
-          pill &&
-            "mt-3 w-[min(96%,76rem)] rounded-full border shadow-float",
-          // Slides and fades away to the right as the globe tab takes over,
-          // rather than just vanishing in place.
-          collapsed && "pointer-events-none translate-x-6 scale-95 opacity-0",
+          pill && "mt-3 w-[min(96%,76rem)] rounded-full shadow-float",
+          // Slides straight up off the top of the screen as the globe tab
+          // takes over, rather than just vanishing in place.
+          collapsed && "pointer-events-none -translate-y-full opacity-0",
         )}
       >
         <div
@@ -189,10 +188,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "group rounded-full px-3.5 py-2 text-sm transition-colors",
-                    active ? "bg-rausch/10" : "hover:bg-surface-soft",
-                  )}
+                  className="group px-2.5 py-2 text-sm transition-colors"
                 >
                   {/* vertical roll: two stacked copies of the label, the
                       hovered/rausch copy slides up into view on hover */}

@@ -1,4 +1,5 @@
 import { PhotoPlate } from "@/components/photo-plate";
+import { cn } from "@/lib/utils";
 import type { Experience } from "@/lib/types";
 
 // The bento grid mixes tile sizes across 8 slots: two big 2x2 feature tiles,
@@ -22,7 +23,10 @@ export function ExperienceCard({
   index: number;
 }) {
   return (
-    <article className={BENTO_SPAN[index % BENTO_SPAN.length]}>
+    <article
+      className={cn("reveal-up", BENTO_SPAN[index % BENTO_SPAN.length])}
+      style={{ animationDelay: `${(index % 4) * 80}ms` }}
+    >
       <PhotoPlate
         src={experience.photoUrl}
         alt={experience.title}

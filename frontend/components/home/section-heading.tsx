@@ -12,7 +12,7 @@ export function SectionHeading({
   seeAllLabel = "See all",
 }: SectionHeadingProps) {
   return (
-    <div className="mb-6 flex items-baseline justify-between">
+    <div className="reveal-up mb-6 flex items-baseline justify-between">
       <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
       {seeAllHref && (
         <Link
