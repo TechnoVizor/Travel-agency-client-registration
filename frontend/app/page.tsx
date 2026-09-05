@@ -30,12 +30,14 @@ export default async function Home() {
           <CategoryStrip />
         </section>
 
+        <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
             <TourCarousel tours={tours} title="Popular tours" seeAllHref="/destinations" />
           </section>
         </Reveal>
 
+        <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
             <SectionHeading title="New experiences" />
@@ -47,6 +49,7 @@ export default async function Home() {
           </section>
         </Reveal>
 
+        <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
             <SectionHeading title="Popular destinations" seeAllHref="/destinations" />
@@ -59,6 +62,7 @@ export default async function Home() {
       </div>
 
       <div className="px-5 md:px-10 lg:px-20">
+        <hr className="mt-12 border-hairline" />
         <Reveal className="pb-4 pt-12">
           <section>
             <SectionHeading title="From the journal" seeAllHref="/journal" />
