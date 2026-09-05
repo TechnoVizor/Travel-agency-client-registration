@@ -21,7 +21,7 @@ const YOU_ARE_HERE_HTML = `
 
 type Status = "idle" | "locating" | "granted" | "denied";
 
-export function NearbyMap() {
+export function NearbyMap({ className }: { className?: string } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -84,7 +84,12 @@ export function NearbyMap() {
   const blurred = status === "idle" || status === "locating";
 
   return (
-    <div className="relative h-[480px] overflow-hidden rounded-2xl border border-hairline md:h-[640px]">
+    <div
+      className={cn(
+        "relative h-[480px] overflow-hidden rounded-2xl border border-hairline md:h-[640px]",
+        className,
+      )}
+    >
       {/* Leaflet mutates this element's classList/style directly (adds
           leaflet-container, zoom-animation classes, etc). Giving it a
           React-managed className that changes with state would wipe those

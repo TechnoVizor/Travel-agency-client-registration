@@ -58,7 +58,7 @@ export const authApi = {
 };
 
 export const inquiriesApi = {
-  create: (payload: { name: string; email: string; message: string }) =>
+  create: (payload: { name: string; email: string; message: string; website?: string }) =>
     api("/inquiries", { method: "POST", body: JSON.stringify(payload) }),
 };
 

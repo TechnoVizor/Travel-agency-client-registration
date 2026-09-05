@@ -1,8 +1,24 @@
 import Link from "next/link";
 import { Compass } from "lucide-react";
+import { BrandReveal } from "@/components/site/brand-reveal";
 import { FOOTER_COLUMNS } from "@/lib/seed-data";
 
 const LEGAL = ["Privacy", "Terms", "Sitemap"];
+
+const LINK_HREFS: Record<string, string> = {
+  "About us": "/about",
+  Journal: "/journal",
+  Contact: "/contact",
+  "Help center": "/help",
+  "Cancellation options": "/cancellations",
+  "Trust & safety": "/trust-safety",
+  "Privacy policy": "/privacy",
+  "Terms of service": "/terms",
+  Accessibility: "/accessibility",
+  Privacy: "/privacy",
+  Terms: "/terms",
+  Sitemap: "/sitemap",
+};
 
 export function SiteFooter() {
   return (
@@ -20,7 +36,10 @@ export function SiteFooter() {
               <ul className="grid gap-3">
                 {col.links.map((link) => (
                   <li key={link}>
-                    <Link href="#" className="text-sm text-ink-body hover:text-rausch">
+                    <Link
+                      href={LINK_HREFS[link] ?? "#"}
+                      className="text-sm text-ink-body hover:text-rausch"
+                    >
                       {link}
                     </Link>
                   </li>
@@ -35,13 +54,15 @@ export function SiteFooter() {
           {LEGAL.map((item) => (
             <span key={item} className="flex items-center gap-3">
               <span aria-hidden>·</span>
-              <Link href="#" className="text-ink-muted hover:text-rausch">
+              <Link href={LINK_HREFS[item] ?? "#"} className="text-ink-muted hover:text-rausch">
                 {item}
               </Link>
             </span>
           ))}
         </div>
       </div>
+
+      <BrandReveal />
     </footer>
   );
 }

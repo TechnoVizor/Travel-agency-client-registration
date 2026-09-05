@@ -38,8 +38,16 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	req.FullName = strings.TrimSpace(req.FullName)
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 
-	if req.FullName == "" || !strings.Contains(req.Email, "@") || len(req.Password) < 8 {
-		writeError(w, http.StatusUnprocessableEntity, "full name, a valid email and an 8+ character password are required")
+	if req.FullName == "" || len(req.FullName) > nameMaxLength || !isValidName(req.FullName) {
+		writeError(w, http.StatusUnprocessableEntity, "enter a full name using letters only, up to 160 characters")
+		return
+	}
+	if !isValidEmail(req.Email) {
+		writeError(w, http.StatusUnprocessableEntity, "enter a valid email address")
+		return
+	}
+	if len(req.Password) < 8 {
+		writeError(w, http.StatusUnprocessableEntity, "use a password with at least 8 characters")
 		return
 	}
 	if req.Travelers < 1 || req.Travelers > 12 {

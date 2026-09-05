@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MapPin, Users, BadgeCheck } from "lucide-react";
+import { CountUp } from "@/components/ui/count-up";
 import { ABOUT_STATS, ABOUT_VALUES } from "@/lib/seed-data";
 
 export const metadata: Metadata = { title: "About" };
@@ -41,7 +42,9 @@ export default function AboutPage() {
       <div className="mt-12 grid gap-8 border-t border-hairline pt-12 sm:grid-cols-3">
         {ABOUT_STATS.map((stat) => (
           <div key={stat.label}>
-            <div className="text-4xl font-bold text-ink">{stat.value}</div>
+            <div className="text-4xl font-bold text-ink">
+              <CountUp value={stat.value} />
+            </div>
             <div className="text-sm text-ink-muted">{stat.label}</div>
           </div>
         ))}

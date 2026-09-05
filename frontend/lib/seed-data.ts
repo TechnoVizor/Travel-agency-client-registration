@@ -82,3 +82,110 @@ export const FOOTER_COLUMNS = [
   { title: "Support", links: ["Help center", "Cancellation options", "Trust & safety"] },
   { title: "Legal", links: ["Privacy policy", "Terms of service", "Accessibility"] },
 ];
+
+export const HELP_FAQS = [
+  {
+    question: "How do I book a trip?",
+    answer:
+      "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day.",
+  },
+  {
+    question: "Can I change my travel dates after booking?",
+    answer:
+      "Yes, most trips can be rescheduled once for free up to 30 days before departure. See Cancellation options for the exact windows on your trip.",
+  },
+  {
+    question: "What's included in the price?",
+    answer:
+      "Accommodation, listed activities, local guides, and the transport described in the itinerary. Flights, travel insurance, and personal spending are not included unless stated.",
+  },
+  {
+    question: "Do you offer group discounts?",
+    answer:
+      "Groups of six or more travelling together get a discount applied automatically at checkout. Contact us for private group departures.",
+  },
+  {
+    question: "How do I reach a guide during my trip?",
+    answer:
+      "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure.",
+  },
+];
+
+export const CANCELLATION_TIERS = [
+  {
+    window: "30+ days before departure",
+    refund: "Full refund",
+    detail: "Cancel for any reason and get 100% of what you've paid back.",
+  },
+  {
+    window: "15–29 days before departure",
+    refund: "50% refund",
+    detail: "Half of the trip cost is refunded; the deposit covers guide and lodging holds already made.",
+  },
+  {
+    window: "0–14 days before departure",
+    refund: "No refund",
+    detail: "Bookings this close to departure are non-refundable, but can usually be rescheduled instead.",
+  },
+];
+
+export const TRUST_PILLARS = [
+  {
+    title: "Vetted local guides",
+    text: "Every guide is interviewed, background-checked, and re-certified each year.",
+  },
+  {
+    title: "Secure payments",
+    text: "Payments are processed by PCI-compliant providers — we never store card details.",
+  },
+  {
+    title: "24/7 traveler support",
+    text: "A real person is reachable by phone or chat at any hour during an active trip.",
+  },
+  {
+    title: "Transparent reviews",
+    text: "Ratings come only from travelers who completed a booked trip with us.",
+  },
+];
+
+export const SITE_MAP = [
+  {
+    title: "Explore",
+    links: [
+      { label: "Home", href: "/" },
+      { label: "Destinations", href: "/destinations" },
+      { label: "Journal", href: "/journal" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About us", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { label: "Help center", href: "/help" },
+      { label: "Cancellation options", href: "/cancellations" },
+      { label: "Trust & safety", href: "/trust-safety" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy policy", href: "/privacy" },
+      { label: "Terms of service", href: "/terms" },
+      { label: "Accessibility", href: "/accessibility" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Log in", href: "/login" },
+      { label: "Register", href: "/register" },
+      { label: "Profile", href: "/profile" },
+    ],
+  },
+];

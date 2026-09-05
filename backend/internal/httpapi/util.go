@@ -3,8 +3,28 @@ package httpapi
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"regexp"
 	"strings"
 )
+
+var emailRe = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+
+func isValidEmail(value string) bool {
+	return emailRe.MatchString(value)
+}
+
+// A person's name: letters in any script, spaces, and the handful of marks
+// real names use (hyphen, apostrophe, period for initials). No digits, no
+// markup — matches the same rule enforced client-side.
+var nameRe = regexp.MustCompile(`^[\p{L} .'-]+$`)
+
+func isValidName(value string) bool {
+	return nameRe.MatchString(value)
+}
+
+// nameMaxLength matches the `size:160` column on both Client.FullName and
+// Inquiry.Name.
+const nameMaxLength = 160
 
 func randomToken() string {
 	b := make([]byte, 16)

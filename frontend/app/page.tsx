@@ -32,8 +32,7 @@ export default async function Home() {
 
         <Reveal className="pt-12">
           <section>
-            <SectionHeading title="Popular tours" seeAllHref="/destinations" />
-            <TourCarousel tours={tours} />
+            <TourCarousel tours={tours} title="Popular tours" seeAllHref="/destinations" />
           </section>
         </Reveal>
 
