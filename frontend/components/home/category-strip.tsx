@@ -1,15 +1,17 @@
+import Link from "next/link";
 import { CATEGORIES } from "@/lib/seed-data";
 
 export function CategoryStrip() {
   return (
-    <div className="flex gap-3 overflow-x-auto pb-1">
+    <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
       {CATEGORIES.map((label) => (
-        <span
+        <Link
           key={label}
-          className="whitespace-nowrap rounded-2xl border border-hairline bg-white px-4 py-2 text-sm text-ink-body"
+          href="/destinations"
+          className="whitespace-nowrap rounded-full border border-hairline px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-ink hover:text-ink"
         >
           {label}
-        </span>
+        </Link>
       ))}
     </div>
   );
