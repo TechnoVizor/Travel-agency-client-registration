@@ -86,7 +86,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
   return (
     <div
       className={cn(
-        "relative h-[480px] overflow-hidden rounded-2xl border border-hairline md:h-[640px]",
+        "relative h-[420px] overflow-hidden md:h-[560px]",
         className,
       )}
     >
@@ -107,6 +107,18 @@ export function NearbyMap({ className }: { className?: string } = {}) {
       >
         <div ref={containerRef} className="h-full w-full" />
       </div>
+
+      {/* Same film grain the dark panels carry, so the map reads as part of
+          the same surface family rather than a dropped-in widget. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+        style={{
+          opacity: 0.45,
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        }}
+      />
 
       {blurred && (
         <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 p-6">

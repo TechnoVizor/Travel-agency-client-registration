@@ -1,40 +1,53 @@
 import Link from "next/link";
 import { NearbyMap } from "@/components/home/nearby-map";
+import { TextReveal } from "@/components/ui/text-reveal";
 import { formatPrice } from "@/lib/catalog";
 import type { Tour } from "@/lib/types";
 
 export function NearbySection({ shortTrips }: { shortTrips: Tour[] }) {
   return (
-    <section className="mt-16 bg-surface-soft">
-      <div className="px-5 py-16 md:px-10 lg:px-20 lg:py-20">
-        <div className="mx-auto max-w-xl text-center">
-          <h2 className="mb-2 text-2xl font-bold tracking-tight text-ink md:text-3xl">
-            Short trips near you
-          </h2>
-          <p className="text-ink-muted">
-            Weekend-length getaways you can book on short notice. See
-            what&apos;s close by.
-          </p>
-        </div>
+    <section className="mt-16 overflow-hidden bg-surface-soft py-16 lg:py-20">
+      <div className="mx-auto max-w-xl px-5 text-center md:px-10">
+        <p className="mb-3 font-mono text-xs uppercase tracking-wider text-ink-muted">
+          Weekend trips
+        </p>
+        <h2 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
+          <TextReveal text="Short trips near you" />
+        </h2>
+        <p className="mt-2 text-ink-muted">
+          Weekend-length getaways you can book on short notice. See
+          what&apos;s close by.
+        </p>
+      </div>
 
-        <div className="mt-8">
-          <NearbyMap />
-        </div>
+      {/* Full-bleed map, edges dissolved into the band. */}
+      <div
+        className="relative mt-10"
+        style={{
+          maskImage:
+            "linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)",
+        }}
+      >
+        <NearbyMap />
+      </div>
 
-        <div className="mx-auto mt-8 grid max-w-4xl gap-2 sm:grid-cols-3">
-          {shortTrips.map((tour) => (
-            <Link
-              key={tour.id}
-              href={`/tours/${tour.slug}`}
-              className="flex items-center justify-between rounded-xl border border-hairline bg-white px-4 py-3 text-sm transition-colors hover:border-rausch/40"
-            >
-              <span className="font-medium text-ink">{tour.title}</span>
-              <span className="text-ink-muted">
-                {tour.durationDays}d · {formatPrice(tour.priceCents)}
-              </span>
-            </Link>
-          ))}
-        </div>
+      <div className="mx-auto mt-10 flex max-w-3xl flex-col items-stretch divide-y divide-hairline px-5 sm:flex-row sm:divide-x sm:divide-y-0 md:px-10">
+        {shortTrips.map((tour) => (
+          <Link
+            key={tour.id}
+            href={`/tours/${tour.slug}`}
+            className="group flex flex-1 flex-col items-center gap-0.5 py-4 text-center sm:px-5"
+          >
+            <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-px text-sm font-medium text-ink transition-[background-size] duration-300 ease-out group-hover:bg-[length:100%_1px]">
+              {tour.title}
+            </span>
+            <span className="font-mono text-xs tracking-wide text-ink-muted">
+              {tour.durationDays}d · {formatPrice(tour.priceCents)}
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );
