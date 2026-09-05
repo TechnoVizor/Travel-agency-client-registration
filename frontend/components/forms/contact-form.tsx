@@ -140,7 +140,7 @@ export function ContactForm() {
           placeholder="How can we help?"
           rows={5}
           maxLength={MESSAGE_MAX_LENGTH}
-          className="max-h-64 min-h-[120px] resize-y rounded-sm border border-hairline bg-transparent px-3 py-2.5 text-base text-ink outline-none focus:border-2 focus:border-ink"
+          className="max-h-64 min-h-[120px] resize-y rounded-sm border border-hairline bg-transparent px-3 py-2.5 text-base text-ink outline-none transition-colors focus:border-ink"
         />
         {errors.message && <p className="text-sm text-destructive">{errors.message}</p>}
       </label>
