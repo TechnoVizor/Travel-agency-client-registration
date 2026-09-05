@@ -5,11 +5,12 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
+import { GoogleButton } from "@/components/forms/google-button";
 import { authApi, ApiError } from "@/lib/api";
 import { saveSession } from "@/lib/session";
 import { isEmail, type FieldErrors } from "@/lib/validation";
 
-export function LoginForm() {
+export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -62,6 +63,14 @@ export function LoginForm() {
         <p className="mt-1 text-ink-muted">Welcome back to Farhaven.</p>
       </div>
 
+      <GoogleButton />
+
+      <div className="flex items-center gap-3 text-[13px] text-ink-muted">
+        <span className="h-px flex-1 bg-hairline" />
+        or
+        <span className="h-px flex-1 bg-hairline" />
+      </div>
+
       <Field
         label="Email"
         name="email"
@@ -89,9 +98,15 @@ export function LoginForm() {
 
       <p className="text-sm text-ink">
         New to Farhaven?{" "}
-        <Link href="/register" className="underline">
-          Create an account
-        </Link>
+        {onSwitch ? (
+          <button type="button" onClick={onSwitch} className="underline">
+            Create an account
+          </button>
+        ) : (
+          <Link href="/register" className="underline">
+            Create an account
+          </Link>
+        )}
       </p>
     </form>
   );

@@ -5,27 +5,25 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
-import { Stepper } from "@/components/ui/stepper";
+import { GoogleButton } from "@/components/forms/google-button";
 import { authApi, ApiError } from "@/lib/api";
 import { saveSession } from "@/lib/session";
 import { isEmail, isValidName, sanitizeName, type FieldErrors } from "@/lib/validation";
-import { PREFERENCE_OPTIONS } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
-export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
+export function RegisterForm({
+  defaultTour,
+  onSwitch,
+}: {
+  defaultTour?: string;
+  onSwitch?: () => void;
+}) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [travelers, setTravelers] = useState(2);
-  const [prefs, setPrefs] = useState<Record<string, boolean>>({});
   const [tour, setTour] = useState(defaultTour);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
-
-  function togglePref(id: string) {
-    setPrefs((p) => ({ ...p, [id]: !p[id] }));
-  }
 
   function validate(): boolean {
     const next: FieldErrors = {};
@@ -47,8 +45,8 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
         fullName: fullName.trim(),
         email: email.trim(),
         password,
-        travelers,
-        preferences: Object.keys(prefs).filter((k) => prefs[k]),
+        travelers: 1,
+        preferences: [],
       });
       saveSession(res.token, res.client);
       window.dispatchEvent(new Event("storage"));
@@ -103,6 +101,14 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
         </div>
       )}
 
+      <GoogleButton />
+
+      <div className="flex items-center gap-3 text-[13px] text-ink-muted">
+        <span className="h-px flex-1 bg-hairline" />
+        or
+        <span className="h-px flex-1 bg-hairline" />
+      </div>
+
       <Field
         label="Full name"
         name="fullName"
@@ -133,40 +139,6 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
         autoComplete="new-password"
       />
 
-      <div>
-        <div className="mb-2 text-[13px] text-ink-muted">Travel preferences</div>
-        <div className="flex flex-wrap gap-2">
-          {PREFERENCE_OPTIONS.map((opt) => {
-            const selected = !!prefs[opt.id];
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => togglePref(opt.id)}
-                className={cn(
-                  "rounded-full border px-4 py-2 text-sm transition-colors",
-                  selected
-                    ? "border-rausch bg-rausch text-white"
-                    : "border-hairline bg-canvas text-ink hover:border-ink",
-                )}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <Stepper
-        label="Travelers"
-        sublabel="Ages 2 and up"
-        value={travelers}
-        min={1}
-        max={12}
-        onChange={setTravelers}
-        accent
-      />
-
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
         {submitting ? "Creating account…" : "Create account"}
       </Button>
@@ -176,9 +148,15 @@ export function RegisterForm({ defaultTour }: { defaultTour?: string }) {
       </p>
       <p className="text-sm text-ink">
         Already have an account?{" "}
-        <Link href="/login" className="underline">
-          Log in
-        </Link>
+        {onSwitch ? (
+          <button type="button" onClick={onSwitch} className="underline">
+            Log in
+          </button>
+        ) : (
+          <Link href="/login" className="underline">
+            Log in
+          </Link>
+        )}
       </p>
     </form>
   );
