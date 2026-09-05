@@ -163,6 +163,31 @@
   }
 }
 
+/* Word-by-word heading reveal (see components/ui/text-reveal.tsx): each
+   word fades up out of a light blur once on mount, offset by an inline
+   animation-delay. `both` fill so it holds the from-state until its turn. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.28em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.words-reveal > span {
+  display: inline-block;
+  animation: word-in 0.5s var(--ease-standard) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .words-reveal > span {
+    animation: none;
+  }
+}
+
 /* Tailwind Preflight's `img { max-width: 100% }` clamps Leaflet's tile
    images down to 0 width, since the tile pane they sit in has no width of
    its own to resolve that percentage against. Leaflet already sizes tiles

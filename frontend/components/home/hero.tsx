@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeroSearch } from "@/components/home/hero-search";
+import { TextReveal } from "@/components/ui/text-reveal";
 import { cn } from "@/lib/utils";
 
 const CLIPS = [
@@ -63,7 +64,7 @@ export function Hero() {
 
           <div className="absolute inset-0 z-10 flex flex-col justify-center gap-5 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-14 lg:px-16">
             <h1 className="tracking-display max-w-2xl text-3xl font-bold leading-[1.05] text-white md:text-5xl lg:text-6xl">
-              Inspiration for future getaways
+              <TextReveal text="Inspiration for future getaways" />
             </h1>
             <p className="max-w-md text-white/90">
               Small-group trips and tailor-made itineraries, planned by travelers

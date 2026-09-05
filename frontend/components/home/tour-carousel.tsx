@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TourCard } from "@/components/home/tour-card";
+import { TextReveal } from "@/components/ui/text-reveal";
 import type { Tour } from "@/lib/types";
 
 export function TourCarousel({
@@ -57,7 +58,9 @@ export function TourCarousel({
   return (
     <div>
       <div className="mb-6 flex items-baseline justify-between">
-        <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-ink">
+          <TextReveal text={title} />
+        </h2>
         {seeAllHref && (
           <Link
             href={seeAllHref}
