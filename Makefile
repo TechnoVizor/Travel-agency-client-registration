@@ -1,4 +1,4 @@
-.PHONY: up down build logs seed be be-admin fe fe-install test tidy
+.PHONY: up down build logs seed be be-admin fe fe-install test test-fe test-all tidy
 
 ## Docker
 up:            ## Start the whole stack
@@ -23,8 +23,13 @@ be:            ## Run the REST API locally
 be-admin:      ## Run the GoAdmin panel locally
 	cd backend && go run ./cmd/admin
 
-test:          ## Vet + unit tests
+test:          ## Backend: vet + unit tests
 	cd backend && go vet ./... && go test ./...
+
+test-fe:       ## Frontend: lint + production build
+	cd frontend && npm run lint && npm run build
+
+test-all: test test-fe  ## Run every backend and frontend check
 
 tidy:          ## go mod tidy
 	cd backend && go mod tidy

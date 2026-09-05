@@ -148,14 +148,14 @@ func main() {
 	cfg := config.Config{
 		Databases: config.DatabaseList{
 			"default": {
-				Host:        env("PGHOST", "localhost"),
-				Port:        env("PGPORT", "5432"),
-				User:        env("PGUSER", "travel"),
-				Pwd:         env("PGPASSWORD", "travel"),
-				Name:        env("PGDATABASE", "travel_agency"),
+				Host:         env("PGHOST", "localhost"),
+				Port:         env("PGPORT", "5432"),
+				User:         env("PGUSER", "travel"),
+				Pwd:          env("PGPASSWORD", "travel"),
+				Name:         env("PGDATABASE", "travel_agency"),
 				MaxIdleConns: 5,
 				MaxOpenConns: 10,
-				Driver:      config.DriverPostgresql,
+				Driver:       config.DriverPostgresql,
 			},
 		},
 		UrlPrefix: "admin",

@@ -102,7 +102,7 @@ func NewDashboard(db *gorm.DB) func(ctx *context.Context) (types.Panel, error) {
 		inquiryBox := components_.Box().WithHeadBorder().SetHeader("Inquiries, last 14 days").SetBody(inquiryChart).GetContent()
 
 		chartRow := components_.Row().SetContent(
-			col.SetSize(types.SizeMD(6)).SetContent(priceBox).GetContent()+
+			col.SetSize(types.SizeMD(6)).SetContent(priceBox).GetContent() +
 				col.SetSize(types.SizeMD(6)).SetContent(inquiryBox).GetContent(),
 		).GetContent()
 
