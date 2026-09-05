@@ -188,7 +188,7 @@
   }
 }
 
-/* Aurora drift for the closing CTA card (see components/home/cta-band.tsx):
+/* Aurora drift for dark "pause" surfaces (see components/ui/aurora-grain.tsx):
    a slow, small wander so the light bands feel alive without distracting. */
 @keyframes aurora-drift {
   0% {
@@ -198,11 +198,11 @@
     transform: translate3d(3%, 2%, 0) scale(1.08);
   }
 }
-.cta-aurora {
+.aurora {
   animation: aurora-drift 18s var(--ease-standard) infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cta-aurora {
+  .aurora {
     animation: none;
   }
 }
