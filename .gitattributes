@@ -1,2 +1,21 @@
-*.sh text eol=lf
+# Normalize all text files to LF in the repo and on checkout (every OS, CI included).
+* text=auto eol=lf
+
+# Scripts that must keep a specific ending
+*.sh  text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets - never touch line endings
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.mp4  binary
+*.woff  binary
+*.woff2 binary
+
 graphify-out/graph.json merge=graphify
