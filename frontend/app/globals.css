@@ -137,6 +137,14 @@
     background: var(--surface-strong);
     color: var(--ink);
   }
+  /* One crisp, neutral focus ring for every interactive element. :where()
+     keeps specificity at 0 so component styles still win where they set
+     their own. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 @utility shadow-float {

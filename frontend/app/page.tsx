@@ -67,8 +67,8 @@ export default async function Home() {
           <section>
             <SectionHeading title="From the journal" seeAllHref="/journal" />
             <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
-              {journal.map((post) => (
-                <JournalCard key={post.id} post={post} />
+              {journal.map((post, i) => (
+                <JournalCard key={post.id} post={post} index={i} />
               ))}
             </div>
           </section>

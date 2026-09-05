@@ -13,7 +13,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         alt={tour.title}
         ratio="1 / 1"
         sizes="(max-width: 768px) 100vw, 260px"
-        className="transition-shadow group-hover:shadow-float"
+        className="transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-float"
       >
         {tour.featured && (
           <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float">
