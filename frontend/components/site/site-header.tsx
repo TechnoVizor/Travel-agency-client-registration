@@ -216,11 +216,23 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full text-ink md:hidden"
+            className="relative inline-flex size-10 items-center justify-center rounded-full text-ink md:hidden"
             aria-label="Toggle menu"
+            aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            <Menu
+              className={cn(
+                "absolute size-5 transition-all duration-300 ease-out",
+                open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100",
+              )}
+            />
+            <X
+              className={cn(
+                "absolute size-5 transition-all duration-300 ease-out",
+                open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
+              )}
+            />
           </button>
         </div>
 
