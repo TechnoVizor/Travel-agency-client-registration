@@ -3,14 +3,14 @@
 FROM golang:1.23-bookworm AS build
 WORKDIR /src
 
-ENV CGO_ENABLED=0 GOFLAGS=-mod=mod
+ENV CGO_ENABLED=0
 
-COPY go.mod ./
-RUN go mod download || true
+# go.mod + go.sum are both committed, so the module graph is pinned:
+# download and verify against the checksums, never mutate them at build time.
+COPY go.mod go.sum ./
+RUN go mod download && go mod verify
 
 COPY . .
-# go.sum is not committed; resolve + verify the module graph here.
-RUN go mod tidy
 RUN go build -trimpath -o /out/api   ./cmd/api
 RUN go build -trimpath -o /out/admin ./cmd/admin
 

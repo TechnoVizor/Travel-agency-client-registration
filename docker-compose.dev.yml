@@ -11,8 +11,15 @@ services:
     build: !reset null
     working_dir: /app
     command: sh -c "npm install && npm run dev -- --hostname 0.0.0.0 --webpack"
+    # `next dev` cold start (npm install + first compile) is slow and
+    # unpredictable; skip the strict prod healthcheck so nginx doesn't wait it out.
+    healthcheck:
+      test: ["CMD-SHELL", "true"]
+      interval: 30s
+      start_period: 5s
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
+      NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
       # Turbopack has no polling watcher and Windows bind mounts don't
       # deliver inotify events into the container, so file edits never
       # triggered a rebuild. --webpack + polling is Next's documented
@@ -28,10 +35,16 @@ services:
       - api
 
   api:
-    image: golang:1.26-bookworm
+    image: golang:1.23-bookworm
     build: !reset null
     working_dir: /app
-    command: sh -c "go mod tidy && go install github.com/air-verse/air@latest && air -c .air.toml"
+    command: sh -c "go mod download && go install github.com/air-verse/air@latest && air -c .air.toml"
+    # air's first build (plus `go install air`) can take minutes on a cold
+    # module cache; skip the strict prod healthcheck in dev.
+    healthcheck:
+      test: ["CMD-SHELL", "true"]
+      interval: 30s
+      start_period: 5s
     environment:
       CGO_ENABLED: "0"
       GOFLAGS: -mod=mod

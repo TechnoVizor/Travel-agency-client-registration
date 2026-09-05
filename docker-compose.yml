@@ -8,6 +8,8 @@ services:
       POSTGRES_PASSWORD: travel
       POSTGRES_DB: travel_agency
     ports:
+      # Host-published for local psql / GUI clients. Drop this line in a
+      # production compose - nothing outside the compose network needs it.
       - "5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -24,14 +26,24 @@ services:
     command: ["/app/api"]
     environment:
       DATABASE_URL: postgres://travel:travel@db:5432/travel_agency?sslmode=disable
+      # Dev-only fallback. Set a strong value in production (the API logs a
+      # warning while this is unset or left at the known dev string).
       JWT_SECRET: dev-secret-change-me
       PORT: "8080"
       WEB_ORIGIN: http://localhost:3000
       PUBLIC_API_URL: http://localhost:8080
+      # Seeds the Jamie Rivera demo login. Unset in production.
+      SEED_DEMO_CLIENT: "1"
     ports:
       - "8080:8080"
     volumes:
       - api-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/v1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
     depends_on:
       db:
         condition: service_healthy
@@ -53,21 +65,38 @@ services:
       - "9033:9033"
     volumes:
       - admin-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9033/admin/login"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
     depends_on:
       db:
         condition: service_healthy
       api:
-        condition: service_started
+        condition: service_healthy
 
   web:
     build:
       context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+        NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
+      NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
   nginx:
     image: nginx:1.27-alpine
@@ -76,9 +105,12 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - web
-      - api
-      - admin
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
 
 volumes:
   db-data:

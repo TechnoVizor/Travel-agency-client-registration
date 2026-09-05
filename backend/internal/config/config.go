@@ -2,10 +2,15 @@
 package config
 
 import (
+	"log"
 	"os"
 
 	"github.com/joho/godotenv"
 )
+
+// devJWTSecret is the fallback used when JWT_SECRET is unset. It is a known
+// constant, so tokens signed with it are forgeable - only acceptable locally.
+const devJWTSecret = "dev-secret-change-me"
 
 // Config is the resolved runtime configuration.
 type Config struct {
@@ -23,11 +28,22 @@ func Load() Config {
 
 	return Config{
 		DatabaseURL: env("DATABASE_URL", "postgres://travel:travel@localhost:5432/travel_agency?sslmode=disable"),
-		JWTSecret:   env("JWT_SECRET", "dev-secret-change-me"),
+		JWTSecret:   jwtSecret(),
 		Port:        env("PORT", "8080"),
 		AdminPort:   env("ADMIN_PORT", "9033"),
 		WebOrigin:   env("WEB_ORIGIN", "http://localhost:3000"),
 	}
+}
+
+// jwtSecret resolves JWT_SECRET and shouts if it is missing or still the known
+// dev value, since either leaves issued tokens trivially forgeable.
+func jwtSecret() string {
+	v := os.Getenv("JWT_SECRET")
+	if v == "" || v == devJWTSecret {
+		log.Println("WARNING: JWT_SECRET is unset or the known dev value - issued tokens are forgeable. Set a strong JWT_SECRET for any non-local deployment.")
+		return devJWTSecret
+	}
+	return v
 }
 
 func env(key, fallback string) string {

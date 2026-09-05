@@ -1,6 +1,8 @@
 package database
 
 import (
+	"os"
+
 	"github.com/technovizor/travel-agency/internal/auth"
 	"github.com/technovizor/travel-agency/internal/models"
 	"gorm.io/gorm"
@@ -52,7 +54,14 @@ func Seed(db *gorm.DB) error {
 	return seedDemoClient(db)
 }
 
+// seedDemoClient inserts the Jamie Rivera demo login, but only when
+// SEED_DEMO_CLIENT=1. Leave it unset in production so no known-password
+// account exists.
 func seedDemoClient(db *gorm.DB) error {
+	if os.Getenv("SEED_DEMO_CLIENT") != "1" {
+		return nil
+	}
+
 	var count int64
 	if err := db.Model(&models.Client{}).Where("email = ?", "jamie@example.com").Count(&count).Error; err != nil {
 		return err

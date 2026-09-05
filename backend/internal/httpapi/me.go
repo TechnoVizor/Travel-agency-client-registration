@@ -16,8 +16,13 @@ import (
 
 const avatarDir = "./uploads/avatars"
 
-var allowedAvatarTypes = map[string]bool{
-	"image/jpeg": true, "image/png": true, "image/webp": true, "image/gif": true,
+// avatarExtByType is keyed by the value http.DetectContentType returns, so the
+// accepted set and the on-disk extension are defined in one place.
+var avatarExtByType = map[string]string{
+	"image/jpeg": ".jpg",
+	"image/png":  ".png",
+	"image/webp": ".webp",
+	"image/gif":  ".gif",
 }
 
 func publicAPIURL() string {
@@ -40,26 +45,31 @@ func (s *Server) handleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "file too large (max 5MB)")
 		return
 	}
-	file, header, err := r.FormFile("avatar")
+	file, _, err := r.FormFile("avatar")
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "missing \"avatar\" file")
 		return
 	}
 	defer file.Close()
 
-	contentType := header.Header.Get("Content-Type")
-	if !allowedAvatarTypes[contentType] {
+	// Sniff the type from the file bytes. The multipart Content-Type header and
+	// the client filename are both attacker-controlled; a mislabelled .svg/.html
+	// served back from /uploads/ would be a stored-XSS vector.
+	head := make([]byte, 512)
+	n, _ := io.ReadFull(file, head)
+	ext, ok := avatarExtByType[http.DetectContentType(head[:n])]
+	if !ok {
 		writeError(w, http.StatusUnprocessableEntity, "unsupported image type")
+		return
+	}
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not store avatar")
 		return
 	}
 
 	if err := os.MkdirAll(avatarDir, 0o755); err != nil {
 		writeError(w, http.StatusInternalServerError, "could not store avatar")
 		return
-	}
-	ext := filepath.Ext(header.Filename)
-	if ext == "" {
-		ext = ".jpg"
 	}
 	filename := fmt.Sprintf("%d-%s%s", id, randomToken(), ext)
 	dst, err := os.Create(filepath.Join(avatarDir, filename))

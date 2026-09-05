@@ -1,5 +1,22 @@
 import type { NextConfig } from "next";
 
+// Uploaded photos (admin image-picker) and avatars (client profile) are served
+// by the admin and API containers. Derive the allowed <Image> hosts from the
+// same env the browser uses to reach them, so a prod deploy only has to set
+// NEXT_PUBLIC_API_URL / NEXT_PUBLIC_ADMIN_URL instead of editing this file.
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL ?? "http://localhost:9033";
+
+function uploadsPattern(base: string) {
+  const u = new URL(base);
+  return {
+    protocol: u.protocol.replace(":", "") as "http" | "https",
+    hostname: u.hostname,
+    port: u.port || undefined,
+    pathname: "/uploads/**",
+  };
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
   turbopack: {
@@ -7,29 +24,10 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.pixabay.com",
-      },
-      // Photos uploaded through the admin's image-picker (Tours/Experiences/
-      // Journal) are served by the admin service at this origin.
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "9033",
-        pathname: "/uploads/**",
-      },
-      // Avatars uploaded from the client profile page, served by the API.
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "8080",
-        pathname: "/uploads/**",
-      },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "cdn.pixabay.com" },
+      uploadsPattern(ADMIN_URL),
+      uploadsPattern(API_URL),
     ],
   },
 };
