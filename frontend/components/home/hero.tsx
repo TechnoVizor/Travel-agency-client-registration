@@ -63,7 +63,7 @@ export function Hero() {
           ))}
 
           <div className="absolute inset-0 z-10 flex flex-col justify-center gap-4 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-12">
-            <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight text-white md:text-[44px]">
+            <h1 className="tracking-display max-w-xl text-3xl font-bold leading-[1.05] text-white md:text-[52px]">
               Inspiration for future getaways
             </h1>
             <p className="max-w-md text-white/90">

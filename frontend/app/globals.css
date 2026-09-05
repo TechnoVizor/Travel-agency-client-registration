@@ -66,22 +66,25 @@
 :root {
   --radius: 0.875rem; /* 14px, the system card radius */
 
-  /* Farhaven palette */
-  --rausch: #e34b26;
-  --rausch-active: #c23a1a;
-  --rausch-disabled: #f4c3ae;
-  --ink: #003447;
-  --ink-body: #1f4a5c;
-  --ink-muted: #49747f;
-  --ink-muted-soft: #9fb7bd;
-  --hairline: #cdbbb9;
-  --hairline-soft: #e3d7d5;
-  --border-strong: #b9a09d;
-  --canvas: #f4efee;
-  --grey-050: #f7f2f1;
-  --grey-100: #e8dcda;
-  --surface-soft: #efe6e4;
-  --surface-strong: #cdbbb9;
+  /* Farhaven palette — B&W preview (Vercel/Framer): mono chrome, neutral
+     greyscale, hairline borders. `--rausch` == `--ink` so all token-driven
+     chrome (logo mark, FAB, active nav, default buttons) goes monochrome;
+     the single restrained colour moment lives in cta-band.tsx. */
+  --rausch: #0a0a0a;
+  --rausch-active: #262626;
+  --rausch-disabled: #e5e5e5;
+  --ink: #0a0a0a;
+  --ink-body: #404040;
+  --ink-muted: #737373;
+  --ink-muted-soft: #a3a3a3;
+  --hairline: #eaeaea;
+  --hairline-soft: #f2f2f2;
+  --border-strong: #d4d4d4;
+  --canvas: #ffffff;
+  --grey-050: #fafafa;
+  --grey-100: #f0f0f0;
+  --surface-soft: #f5f5f5;
+  --surface-strong: #e5e5e5;
 
   /* shadcn semantic tokens mapped onto the palette */
   --background: var(--canvas);
@@ -114,6 +117,15 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* Editorial B&W type: headings ride tighter tracking and balanced wrapping
+     so the hierarchy reads on weight + size + space, not colour. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.021em;
+    text-wrap: balance;
+  }
   /* Tailwind v4 dropped the v3 Preflight rule that gave buttons a pointer
      cursor, so restore it site-wide instead of patching cursor-pointer
      onto every button individually. */
@@ -122,13 +134,18 @@
     cursor: pointer;
   }
   ::selection {
-    background: var(--rausch-disabled);
+    background: var(--surface-strong);
     color: var(--ink);
   }
 }
 
 @utility shadow-float {
   box-shadow: var(--shadow-float);
+}
+
+/* Display tracking for the largest headings (hero, closing CTA). */
+@utility tracking-display {
+  letter-spacing: -0.032em;
 }
 
 @utility no-scrollbar {
