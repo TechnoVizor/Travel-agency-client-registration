@@ -52,7 +52,7 @@ export function TourCarousel({
   };
 
   const arrowClass =
-    "absolute top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-rausch text-white opacity-0 shadow-float transition-all duration-200 hover:scale-105 hover:bg-rausch-active group-hover/tours:opacity-100";
+    "absolute top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white text-ink opacity-0 shadow-float transition-all duration-200 hover:scale-105 hover:border-ink group-hover/tours:opacity-100";
 
   return (
     <div>
@@ -61,7 +61,7 @@ export function TourCarousel({
         {seeAllHref && (
           <Link
             href={seeAllHref}
-            className="text-sm font-medium text-ink hover:text-rausch"
+            className="text-sm font-medium text-ink underline-offset-4 hover:underline"
           >
             See all
           </Link>

@@ -23,7 +23,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         <WishlistButton tourId={tour.id} />
       </PhotoPlate>
 
-      <div className="pt-3">
+      <div className="pt-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-base font-semibold text-ink">{tour.title}</h3>
           <span className="flex shrink-0 items-center gap-1 text-sm text-ink">
@@ -34,8 +34,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         <p className="text-sm text-ink-muted">
           {tour.country} · {tour.durationDays} days
         </p>
-        <p className="text-sm text-ink-muted">{tour.groupType}</p>
-        <p className="mt-1 text-sm text-ink">
+        <p className="mt-1.5 text-sm text-ink">
           <span className="font-semibold">{formatPrice(tour.priceCents)}</span> trip
         </p>
       </div>
