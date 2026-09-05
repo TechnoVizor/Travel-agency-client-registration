@@ -27,13 +27,16 @@ export function ArticleHero({
         src={photo}
         alt=""
         aria-hidden
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 size-full object-cover"
-        style={{ filter: "blur(22px) brightness(0.5) contrast(1.03)" }}
+        style={{ filter: "blur(18px) brightness(0.5) contrast(1.03)" }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo}
         alt={title}
+        decoding="async"
         className="absolute inset-0 size-full object-cover"
         style={{ clipPath: clip }}
       />

@@ -10,6 +10,25 @@ import { cn } from "@/lib/utils";
 type Mode = "register" | "login";
 
 const AUTH_PHOTO = "/auth-portrait.jpg";
+const SHELL_MIN_HEIGHT = "clamp(660px, 86vh, 860px)";
+
+/**
+ * Suspense fallback for the auth routes — reserves the exact shell so the
+ * footer never floats up to the top of an empty page while <AuthView>
+ * (which reads useSearchParams) resolves.
+ */
+export function AuthShellFallback() {
+  return (
+    <div
+      className="grid md:grid-cols-2"
+      style={{ minHeight: SHELL_MIN_HEIGHT }}
+      aria-hidden
+    >
+      <div className="hidden bg-ink md:block" />
+      <div />
+    </div>
+  );
+}
 
 const CAPTION: Record<Mode, string> = {
   register:
@@ -59,7 +78,7 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
   return (
     <div
       className="grid md:grid-cols-2"
-      style={{ minHeight: "clamp(660px, 86vh, 860px)" }}
+      style={{ minHeight: SHELL_MIN_HEIGHT }}
     >
       <AuthPanel photo={AUTH_PHOTO} alt="Traveler portrait" caption={CAPTION[mode]} />
 

@@ -27,15 +27,18 @@ export function AuthPanel({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo}
-        alt={alt}
+        alt=""
+        aria-hidden
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 size-full object-cover"
-        style={{ filter: "blur(20px) brightness(0.55) contrast(1.03)" }}
+        style={{ filter: "blur(16px) brightness(0.55) contrast(1.03)" }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo}
-        alt=""
-        aria-hidden
+        alt={alt}
+        decoding="async"
         className="absolute inset-0 size-full object-cover"
         style={{ clipPath: clip }}
       />

@@ -261,3 +261,17 @@
     transform: none;
   }
 }
+
+/* Indeterminate route-transition bar (app/loading.tsx): a short segment
+   sweeping under the header while the next route resolves. */
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(420%);
+  }
+}
+.loading-bar {
+  animation: loading-bar 0.9s var(--ease-standard) infinite;
+}

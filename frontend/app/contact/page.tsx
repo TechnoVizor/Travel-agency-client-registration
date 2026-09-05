@@ -21,13 +21,16 @@ export default function ContactPage() {
           src={CONTACT_PHOTO}
           alt=""
           aria-hidden
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 size-full object-cover"
-          style={{ filter: "blur(20px) brightness(0.5) contrast(1.03)" }}
+          style={{ filter: "blur(16px) brightness(0.5) contrast(1.03)" }}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={CONTACT_PHOTO}
           alt="Two travellers comparing notes"
+          decoding="async"
           className="absolute inset-0 size-full object-cover"
           style={{ clipPath: CLIP }}
         />
