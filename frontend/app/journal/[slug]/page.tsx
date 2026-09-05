@@ -28,7 +28,7 @@ export default async function JournalPostPage({
       <ArticleHero
         photo={post.photoUrl}
         title={post.title}
-        date={post.publishedOn}
+        kicker={post.publishedOn}
       />
 
       <div className="mx-auto max-w-[720px] px-5 py-12 md:px-10">

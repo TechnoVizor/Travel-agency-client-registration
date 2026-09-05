@@ -1,17 +1,18 @@
 /**
- * Full-bleed journal article hero in the "focus box" language: the cover
- * photo blurred and dimmed edge to edge, with one sharp vertical window
- * cut back into it, a film-grain overlay and the title + date sitting over
- * the bottom. Uses a plain <img> on purpose (decorative backdrop).
+ * Full-bleed "focus box" hero for journal articles and tour pages: the
+ * cover photo blurred and dimmed edge to edge, with one sharp vertical
+ * window cut back into it, a film-grain overlay and a small kicker + the
+ * title over the bottom. Uses a plain <img> on purpose (decorative
+ * backdrop).
  */
 export function ArticleHero({
   photo,
   title,
-  date,
+  kicker,
 }: {
   photo: string;
   title: string;
-  date: string;
+  kicker: string;
 }) {
   const windowInset = { top: "10%", right: "58%", bottom: "34%", left: "10%" };
   const clip = `inset(${windowInset.top} ${windowInset.right} ${windowInset.bottom} ${windowInset.left})`;
@@ -60,7 +61,7 @@ export function ArticleHero({
       />
       <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1100px] px-6 pb-10 md:px-10 md:pb-14">
         <p className="mb-3 font-mono text-xs tracking-wider text-white/55">
-          {date}
+          {kicker}
         </p>
         <h1 className="tracking-display max-w-3xl text-3xl font-bold text-balance text-white md:text-5xl">
           {title}
