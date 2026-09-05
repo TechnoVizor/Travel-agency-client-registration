@@ -188,6 +188,25 @@
   }
 }
 
+/* Aurora drift for the closing CTA card (see components/home/cta-band.tsx):
+   a slow, small wander so the light bands feel alive without distracting. */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+.cta-aurora {
+  animation: aurora-drift 18s var(--ease-standard) infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-aurora {
+    animation: none;
+  }
+}
+
 /* Tailwind Preflight's `img { max-width: 100% }` clamps Leaflet's tile
    images down to 0 width, since the tile pane they sit in has no width of
    its own to resolve that percentage against. Leaflet already sizes tiles
