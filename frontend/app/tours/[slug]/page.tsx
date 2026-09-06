@@ -6,12 +6,14 @@ import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { TourMap } from "@/components/tours/tour-map";
+import { ReviewForm } from "@/components/tours/review-form";
 import { getTour, formatPrice } from "@/lib/catalog";
 import {
   getTourContent,
   mapsLink,
   reviewStats,
   tourCoords,
+  type Review,
 } from "@/lib/tour-content";
 import { cn } from "@/lib/utils";
 
@@ -223,6 +225,86 @@ export default async function TourDetailPage({
                 </div>
               </Reveal>
             </section>
+
+            {/* Reviews */}
+            <section id="reviews" className="scroll-mt-24">
+              <hr className="mt-12 border-hairline" />
+              <Reveal className="pt-10">
+                <h2 className="text-2xl font-bold tracking-tight text-ink">
+                  <TextReveal text="Reviews" />
+                </h2>
+
+                <div className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
+                  <div className="shrink-0">
+                    <div className="flex items-end gap-2">
+                      <span className="tracking-display text-5xl font-bold text-ink">
+                        {stats.average.toFixed(2)}
+                      </span>
+                      <Star className="mb-1.5 size-5 fill-ink text-ink" />
+                    </div>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      {stats.total} reviews
+                    </p>
+                    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted-soft">
+                      Verified travellers only
+                    </p>
+                  </div>
+
+                  <ul className="grid flex-1 content-center gap-1.5 sm:max-w-sm">
+                    {stats.distribution.map(({ stars: s, count }) => (
+                      <li
+                        key={s}
+                        className="flex items-center gap-3 text-xs text-ink-muted"
+                      >
+                        <span className="w-3 text-right tabular-nums">{s}</span>
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-soft">
+                          <span
+                            className="block h-full rounded-full bg-ink"
+                            style={{
+                              width: `${(count / stats.total) * 100}%`,
+                            }}
+                          />
+                        </span>
+                        <span className="w-8 text-right font-mono tabular-nums">
+                          {count}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <ul className="mt-10 border-t border-hairline">
+                  {stats.cards.slice(0, 4).map((review) => (
+                    <ReviewCard key={review.name} review={review} />
+                  ))}
+                </ul>
+                {stats.cards.length > 4 && (
+                  <details className="group">
+                    <summary className="mt-5 inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
+                      <span className="group-open:hidden">
+                        Show {stats.cards.length - 4} more reviews
+                      </span>
+                      <span className="hidden group-open:inline">Show less</span>
+                    </summary>
+                    <ul className="border-t border-hairline">
+                      {stats.cards.slice(4).map((review) => (
+                        <ReviewCard key={review.name} review={review} />
+                      ))}
+                    </ul>
+                  </details>
+                )}
+
+                <div className="mt-10 rounded-lg border border-hairline p-6">
+                  <h3 className="text-base font-semibold text-ink">
+                    Leave a review
+                  </h3>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    You can review a trip once you have travelled with us.
+                  </p>
+                  <ReviewForm className="mt-5" />
+                </div>
+              </Reveal>
+            </section>
           </div>
 
           {/* Booking rail */}
@@ -283,6 +365,44 @@ function ItineraryRow({
         </h3>
         <p className="mt-2 max-w-prose text-ink-body">{stop.text}</p>
       </div>
+    </li>
+  );
+}
+
+function ReviewCard({ review }: { review: Review }) {
+  const initials = review.name
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("");
+
+  return (
+    <li className="border-b border-hairline py-6">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-soft font-mono text-xs text-ink">
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink">{review.name}</p>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            {review.country} · {review.date}
+          </p>
+        </div>
+        <span className="ml-auto flex shrink-0 gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star
+              key={i}
+              className={cn(
+                "size-3.5",
+                i < review.rating
+                  ? "fill-ink text-ink"
+                  : "text-ink-muted-soft",
+              )}
+            />
+          ))}
+        </span>
+      </div>
+      <p className="mt-3 max-w-prose text-sm text-ink-body">{review.text}</p>
     </li>
   );
 }
