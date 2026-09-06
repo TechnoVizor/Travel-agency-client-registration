@@ -20,7 +20,7 @@ export async function WhyStrip() {
             const Icon = ICONS[i] ?? Compass;
             return (
               <div key={point.title}>
-                <span className="mb-4 flex size-10 items-center justify-center rounded-lg border border-hairline text-ink">
+                <span className="mb-4 flex size-10 items-center justify-center rounded-lg border border-hairline text-ink transition-all duration-200 hover:scale-105 hover:border-ink">
                   <Icon className="size-4" strokeWidth={1.75} />
                 </span>
                 <h3 className="text-base font-semibold text-ink">
