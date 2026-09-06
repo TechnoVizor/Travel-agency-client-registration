@@ -1,0 +1,388 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { MapPin, CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
+import { DESTINATIONS } from "@/lib/seed-data";
+import { useSearchDock, type Guests } from "@/lib/search-dock-context";
+import { cn } from "@/lib/utils";
+
+type Segment = "where" | "when" | "who";
+
+const EASE = [0.2, 0, 0, 1] as const;
+
+const FLEX_OPTIONS = [
+  { id: "weekend", label: "A weekend" },
+  { id: "week", label: "A week" },
+  { id: "month", label: "A month" },
+];
+
+const GUEST_ROWS: { key: keyof Guests; label: string; sub: string }[] = [
+  { key: "adults", label: "Adults", sub: "Ages 13 or above" },
+  { key: "children", label: "Children", sub: "Ages 2 – 12" },
+  { key: "infants", label: "Infants", sub: "Under 2" },
+  { key: "pets", label: "Pets", sub: "Travelling with an animal" },
+];
+
+function guestSummary(g: Guests) {
+  const people = g.adults + g.children;
+  if (people === 0 && g.infants === 0 && g.pets === 0) return "Add guests";
+  const parts: string[] = [];
+  if (people) parts.push(`${people} guest${people === 1 ? "" : "s"}`);
+  if (g.infants) parts.push(`${g.infants} infant${g.infants === 1 ? "" : "s"}`);
+  if (g.pets) parts.push(`${g.pets} pet${g.pets === 1 ? "" : "s"}`);
+  return parts.join(", ");
+}
+
+// Vertical label roll, same motion as the nav links.
+function RollLabel({ text, compact }: { text: string; compact?: boolean }) {
+  return (
+    <span className={cn("block truncate font-medium", compact ? "h-3.5 text-[10px]" : "h-4 text-xs")}>
+      <span className="flex flex-col leading-[inherit] transition-transform duration-300 ease-out group-hover:-translate-y-1/2 group-data-[active=true]:-translate-y-1/2">
+        <span className="text-ink">{text}</span>
+        <span className="text-rausch">{text}</span>
+      </span>
+    </span>
+  );
+}
+
+export function SearchBar({ compact = false }: { compact?: boolean }) {
+  const router = useRouter();
+  const {
+    where,
+    setWhere,
+    range,
+    flexible,
+    setFlexible,
+    guests,
+    setGuests,
+  } = useSearchDock();
+  const [active, setActive] = useState<Segment | null>(null);
+  const [openUp, setOpenUp] = useState(false);
+  const bgId = useId();
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const measure = () => {
+    const r = barRef.current?.getBoundingClientRect();
+    if (r) setOpenUp(window.innerHeight - r.bottom < 440);
+  };
+  const close = () => setActive(null);
+  const open = (s: Segment) => {
+    measure();
+    setActive(s);
+  };
+  const toggle = (s: Segment) =>
+    active === s ? setActive(null) : open(s);
+
+  const rangeLabel =
+    range.from && range.to
+      ? `${fmt(range.from)} – ${fmt(range.to)}`
+      : flexible
+        ? FLEX_OPTIONS.find((o) => o.id === flexible)?.label ?? "Add dates"
+        : "Add dates";
+
+  function submit() {
+    const params = new URLSearchParams();
+    if (where) params.set("where", where);
+    if (range.from) params.set("from", range.from);
+    if (range.to) params.set("to", range.to);
+    if (flexible && !range.from) params.set("flexible", flexible);
+    const people = guests.adults + guests.children;
+    if (people) params.set("guests", String(people));
+    close();
+    router.push(`/destinations${params.toString() ? `?${params}` : ""}`);
+  }
+
+  const iconCls = cn(
+    "shrink-0 text-ink-muted transition-colors group-hover:text-rausch group-data-[active=true]:text-rausch",
+    compact ? "size-4" : "hidden size-4 sm:block",
+  );
+
+  return (
+    <div ref={barRef} className={cn("relative", compact ? "w-max" : "w-full max-w-[640px] sm:max-w-[820px] lg:max-w-[900px]")}>
+      {active && (
+        <button
+          type="button"
+          aria-label="Close search"
+          onClick={close}
+          className="fixed inset-0 z-30 cursor-default"
+        />
+      )}
+
+      <div
+        className={cn(
+          "relative z-40 flex items-center rounded-full border border-hairline bg-white transition-shadow",
+          active ? "shadow-lg" : "shadow-float hover:shadow-lg",
+          compact ? "gap-0.5 p-1" : "divide-x divide-hairline-soft",
+        )}
+      >
+        {(["where", "when", "who"] as Segment[]).map((seg) => {
+          const isActive = active === seg;
+          const label = seg === "where" ? "Where" : seg === "when" ? "When" : "Who";
+          const value =
+            seg === "where"
+              ? where ?? "Anywhere"
+              : seg === "when"
+                ? rangeLabel
+                : guestSummary(guests);
+          const Icon = seg === "where" ? MapPin : seg === "when" ? CalendarDays : Users;
+          return (
+            <button
+              key={seg}
+              type="button"
+              data-active={isActive}
+              onClick={() => toggle(seg)}
+              className={cn(
+                "group relative flex items-center gap-2.5 truncate rounded-full text-left outline-none focus-visible:outline-none",
+                compact ? "px-3.5 py-2" : "flex-1 px-3 py-2.5 sm:px-6 sm:py-3.5",
+              )}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId={`${bgId}-seg-bg`}
+                  transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  className="absolute inset-0 -z-10 rounded-full bg-white shadow-float ring-1 ring-hairline"
+                />
+              )}
+              {!isActive && active && (
+                <span className="absolute inset-0 -z-10 rounded-full bg-surface-soft/60" />
+              )}
+              <Icon className={iconCls} strokeWidth={1.75} />
+              <span className="min-w-0">
+                <RollLabel text={label} compact={compact} />
+                {!compact && (
+                  <span
+                    className={cn(
+                      "block truncate text-sm",
+                      (seg === "where" && where) ||
+                        (seg === "when" && (range.from || flexible)) ||
+                        (seg === "who" && guestSummary(guests) !== "Add guests")
+                        ? "text-ink"
+                        : "text-ink-muted",
+                    )}
+                  >
+                    {value}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={submit}
+          aria-label="Search"
+          className={cn(
+            "group/s m-1 inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink font-medium text-white transition-all hover:bg-rausch",
+            compact ? "size-8" : "h-11 sm:h-12",
+            compact ? "" : active ? "px-5" : "aspect-square px-0",
+          )}
+        >
+          <Search className={compact ? "size-3.5" : "size-4 sm:size-[18px]"} />
+          {!compact && active && <span className="text-sm">Search</span>}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {active && (
+          <motion.div
+            key="panel"
+            initial={{ opacity: 0, y: openUp ? -8 : 8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: openUp ? -8 : 8, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            style={{ transformOrigin: openUp ? "bottom center" : "top center" }}
+            className={cn(
+              "absolute z-40 overflow-hidden rounded-3xl border border-hairline bg-white p-2 shadow-float",
+              openUp ? "bottom-[calc(100%+12px)]" : "top-[calc(100%+12px)]",
+              active === "where" && "left-0 w-[min(90vw,380px)]",
+              active === "when" && "left-1/2 w-[min(92vw,420px)] -translate-x-1/2",
+              active === "who" && "right-0 w-[min(90vw,420px)]",
+            )}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: EASE }}
+              >
+                {active === "where" && (
+                  <WherePanel
+                    value={where}
+                    onPick={(c) => {
+                      setWhere(c);
+                      open("when");
+                    }}
+                  />
+                )}
+                {active === "when" && (
+                  <WhenPanel
+                    flexible={flexible}
+                    onPick={(id) => {
+                      setFlexible(id);
+                      open("who");
+                    }}
+                  />
+                )}
+                {active === "who" && (
+                  <WhoPanel guests={guests} onChange={setGuests} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function WherePanel({
+  value,
+  onPick,
+}: {
+  value: string | null;
+  onPick: (city: string) => void;
+}) {
+  const [q, setQ] = useState("");
+  const list = DESTINATIONS.filter((d) =>
+    d.city.toLowerCase().includes(q.trim().toLowerCase()),
+  );
+  return (
+    <div className="p-2">
+      <div className="mb-2 flex items-center gap-2 rounded-xl border border-hairline px-3 py-2.5 focus-within:border-ink">
+        <Search className="size-4 shrink-0 text-ink-muted" />
+        <input
+          autoFocus
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search destinations"
+          className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted-soft"
+        />
+      </div>
+      <p className="px-2 pb-1 pt-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+        Suggested destinations
+      </p>
+      <ul className="max-h-72 overflow-y-auto">
+        {list.map((d) => (
+          <li key={d.city}>
+            <button
+              type="button"
+              onClick={() => onPick(d.city)}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-surface-soft",
+                value === d.city && "bg-surface-soft",
+              )}
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-hairline text-lg">
+                {d.icon}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium text-ink">{d.city}</span>
+                <span className="block truncate text-xs text-ink-muted">{d.detail}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+        {list.length === 0 && (
+          <li className="px-2 py-6 text-center text-sm text-ink-muted">No matches</li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+function WhenPanel({
+  flexible,
+  onPick,
+}: {
+  flexible: string | null;
+  onPick: (id: string) => void;
+}) {
+  return (
+    <div className="p-3">
+      <p className="mb-3 text-sm text-ink-muted">
+        Exact-date calendar is on the way. For now, pick a rough length.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {FLEX_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onPick(o.id)}
+            className={cn(
+              "rounded-full border px-4 py-2 text-sm transition-colors",
+              flexible === o.id
+                ? "border-ink bg-ink text-white"
+                : "border-hairline text-ink-body hover:border-ink",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WhoPanel({
+  guests,
+  onChange,
+}: {
+  guests: Guests;
+  onChange: (g: Guests) => void;
+}) {
+  const set = (key: keyof Guests, delta: number) => {
+    const next = { ...guests, [key]: Math.max(0, guests[key] + delta) };
+    // Can't have children/infants/pets without an adult.
+    if (key === "adults" && next.adults === 0) {
+      next.children = 0;
+      next.infants = 0;
+      next.pets = 0;
+    }
+    if (key !== "adults" && next[key] > 0 && next.adults === 0) next.adults = 1;
+    onChange(next);
+  };
+  return (
+    <div className="divide-y divide-hairline px-3">
+      {GUEST_ROWS.map((row) => (
+        <div key={row.key} className="flex items-center justify-between py-3.5">
+          <div>
+            <div className="text-sm font-semibold text-ink">{row.label}</div>
+            <div className="text-xs text-ink-muted">{row.sub}</div>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label={`Decrease ${row.label}`}
+              disabled={guests[row.key] === 0}
+              onClick={() => set(row.key, -1)}
+              className="grid size-8 place-items-center rounded-full border border-border-strong text-ink-muted transition-colors hover:border-ink disabled:opacity-40"
+            >
+              <Minus className="size-3.5" />
+            </button>
+            <span className="min-w-5 text-center text-sm tabular-nums text-ink">
+              {guests[row.key]}
+            </span>
+            <button
+              type="button"
+              aria-label={`Increase ${row.label}`}
+              onClick={() => set(row.key, 1)}
+              className="grid size-8 place-items-center rounded-full border border-border-strong text-ink-muted transition-colors hover:border-ink"
+            >
+              <Plus className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function fmt(iso: string) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}

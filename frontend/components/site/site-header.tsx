@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Compass, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { WhereField, WhenField, WhoField, SearchButton } from "@/components/home/search-fields";
+import { SearchBar } from "@/components/home/search-bar";
 import { AccountControls } from "@/components/site/account-controls";
 import { SiteDock } from "@/components/site/site-dock";
 import { useSearchDock } from "@/lib/search-dock-context";
@@ -233,11 +233,8 @@ export function SiteHeader() {
           )}
         >
           <div className="overflow-hidden">
-            <div className="flex items-center justify-center gap-1 px-4 pt-1 pb-3">
-              <WhereField compact />
-              <WhenField compact />
-              <WhoField compact />
-              <SearchButton compact />
+            <div className="flex items-center justify-center px-4 pt-1 pb-3">
+              <SearchBar compact />
             </div>
           </div>
         </div>
