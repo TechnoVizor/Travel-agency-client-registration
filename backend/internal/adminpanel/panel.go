@@ -52,6 +52,15 @@ var boolOptions = types.FieldOptions{
 	{Text: "No", Value: "false"},
 }
 
+var categoryOptions = types.FieldOptions{
+	{Text: "Beach & coastal", Value: "beach"},
+	{Text: "Mountain & trekking", Value: "mountain"},
+	{Text: "City breaks", Value: "city"},
+	{Text: "Cultural & heritage", Value: "culture"},
+	{Text: "Wildlife & safari", Value: "safari"},
+	{Text: "Luxury & wellness", Value: "wellness"},
+}
+
 func clientsTable(ctx *context.Context) table.Table {
 	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
 
@@ -121,6 +130,7 @@ func toursTable(ctx *context.Context) table.Table {
 	info.AddField("Title", "title", db.Varchar)
 	info.AddField("Country", "country", db.Varchar)
 	info.AddField("Days", "duration_days", db.Int)
+	info.AddField("Category", "category", db.Varchar)
 	info.AddField("Price (cents)", "price_cents", db.Int)
 	info.AddField("Rating", "rating", db.Numeric)
 	info.AddField("Featured", "featured", db.Bool)
@@ -132,6 +142,8 @@ func toursTable(ctx *context.Context) table.Table {
 	fl.AddField("Country", "country", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Duration (days)", "duration_days", db.Int, form.Number).FieldMust()
 	fl.AddField("Group type", "group_type", db.Varchar, form.Text)
+	fl.AddField("Category", "category", db.Varchar, form.SelectSingle).
+		FieldOptions(categoryOptions).FieldDefault("beach")
 	fl.AddField("Price (cents)", "price_cents", db.Int, form.Number).FieldMust()
 	fl.AddField("Rating", "rating", db.Numeric, form.Text).FieldDefault("0")
 	fl.AddField("Photo", "photo_url", db.Varchar, form.File).

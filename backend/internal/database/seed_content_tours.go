@@ -22,7 +22,7 @@ func tourContent(base map[string]models.Tour) []tourSeed {
 	ct := func(slug string) string { return base[slug].Country }
 
 	nyc := tourSeed{
-		slug: "new-york-city-lights", title: "New York city lights", country: "United States", groupType: "Self-guided",
+		slug: "new-york-city-lights", title: "New York city lights", country: "United States", groupType: "Self-guided", category: "city",
 		lat: 40.758, lng: -73.9855, gallery: gal("nyc"),
 		summary: "Five self-guided days built around New York after dark. You get a tuned route, timed tips for the views that are worth the queue, and a local on call, then you walk it at your own speed. Made for travellers who want the city without a flag to follow.",
 		highlights: []string{
@@ -60,7 +60,7 @@ func tourContent(base map[string]models.Tour) []tourSeed {
 	}
 
 	kyoto := tourSeed{
-		slug: "kyoto-temple-trail", title: "Kyoto temple trail", country: "Japan", groupType: "Private guide",
+		slug: "kyoto-temple-trail", title: "Kyoto temple trail", country: "Japan", groupType: "Private guide", category: "culture",
 		lat: 35.0116, lng: 135.7681, gallery: gal("kyoto"),
 		summary: "Six days walking Kyoto's temple districts with a private guide who starts before the gates open. Early light, quiet gravel, and the context that turns a photo stop into something you remember. Paced for people who would rather see four places properly than ten in passing.",
 		highlights: []string{
@@ -99,7 +99,7 @@ func tourContent(base map[string]models.Tour) []tourSeed {
 	}
 
 	bali := tourSeed{
-		slug: "bali-beach-retreat", title: "Bali beach retreat", country: "Indonesia", groupType: "Small group",
+		slug: "bali-beach-retreat", title: "Bali beach retreat", country: "Indonesia", groupType: "Small group", category: "beach",
 		lat: -8.6705, lng: 115.2126, gallery: gal("bali"),
 		summary: "Seven days on Bali's south and east coasts in a small group, built around water and rest rather than a packed sightseeing list. Mornings in the sea, afternoons unscheduled, and a couple of set-piece days for the temples and rice terraces that earn the trip inland.",
 		highlights: []string{
@@ -139,18 +139,27 @@ func tourContent(base map[string]models.Tour) []tourSeed {
 	}
 
 	coords := map[string][2]float64{
-		"swiss-alps-trek":      {46.0207, 7.7491},
-		"marrakech-medina":     {31.6295, -7.9811},
-		"santorini-caldera":    {36.4162, 25.429},
-		"lisbon-coastal-drive": {38.7223, -9.1393},
+		"swiss-alps-trek":       {46.0207, 7.7491},
+		"marrakech-medina":      {31.6295, -7.9811},
+		"santorini-caldera":     {36.4162, 25.429},
+		"lisbon-coastal-drive":  {38.7223, -9.1393},
 		"prague-old-town-walk":  {50.0875, 14.4213},
-		"cape-town-safari":     {-33.9249, 18.4241},
+		"cape-town-safari":      {-33.9249, 18.4241},
 		"sydney-harbour-cruise": {-33.861, 151.21},
+	}
+	categories := map[string]string{
+		"swiss-alps-trek":       "mountain",
+		"marrakech-medina":      "culture",
+		"santorini-caldera":     "wellness",
+		"lisbon-coastal-drive":  "beach",
+		"prague-old-town-walk":  "city",
+		"cape-town-safari":      "safari",
+		"sydney-harbour-cruise": "beach",
 	}
 
 	out := []tourSeed{nyc, kyoto, bali}
 	for slug, c := range coords {
-		out = append(out, genericTour(slug, tt(slug), ct(slug), gt(slug), d(slug), c[0], c[1], g(slug)))
+		out = append(out, genericTour(slug, tt(slug), ct(slug), gt(slug), categories[slug], d(slug), c[0], c[1], g(slug)))
 	}
 	return out
 }

@@ -40,7 +40,7 @@ export default async function Home() {
 
       <div className="px-5 md:px-10 lg:px-20">
         <section className="pt-10">
-          <CategoryStrip />
+          <CategoryStrip hrefFor={(id) => (id ? `/destinations?category=${id}` : "/destinations")} />
         </section>
 
         <hr className="mt-12 border-hairline" />

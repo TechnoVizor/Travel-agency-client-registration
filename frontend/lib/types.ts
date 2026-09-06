@@ -5,6 +5,7 @@ export type Tour = {
   country: string;
   durationDays: number;
   groupType: string;
+  category: string;
   priceCents: number;
   rating: number;
   photoUrl: string;

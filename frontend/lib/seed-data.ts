@@ -11,16 +11,16 @@ const img = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=60`;
 
 export const FALLBACK_TOURS: Tour[] = [
-  { id: 1, slug: "bali-beach-retreat", title: "Bali beach retreat", country: "Indonesia", durationDays: 7, groupType: "Small group", priceCents: 124000, rating: 4.92, featured: true, photoUrl: img("photo-1507525428034-b723cf961d3e") },
-  { id: 2, slug: "kyoto-temple-trail", title: "Kyoto temple trail", country: "Japan", durationDays: 6, groupType: "Private guide", priceCents: 168000, rating: 4.87, featured: true, photoUrl: img("photo-1493976040374-85c8e12f0c0e") },
-  { id: 3, slug: "swiss-alps-trek", title: "Swiss Alps trek", country: "Switzerland", durationDays: 5, groupType: "Active", priceCents: 195000, rating: 4.79, featured: false, photoUrl: img("photo-1530122037265-a5f1f91d3b99") },
-  { id: 4, slug: "marrakech-medina", title: "Marrakech medina", country: "Morocco", durationDays: 4, groupType: "Small group", priceCents: 86000, rating: 4.83, featured: false, photoUrl: img("photo-1489493887464-892be6d1daae") },
-  { id: 5, slug: "santorini-caldera", title: "Santorini caldera", country: "Greece", durationDays: 6, groupType: "Couples", priceCents: 142000, rating: 4.95, featured: true, photoUrl: img("photo-1533105079780-92b9be482077") },
-  { id: 6, slug: "lisbon-coastal-drive", title: "Lisbon coastal drive", country: "Portugal", durationDays: 5, groupType: "Self-drive", priceCents: 99000, rating: 4.71, featured: false, photoUrl: img("photo-1513622470522-26c3c8a854bc") },
-  { id: 7, slug: "prague-old-town-walk", title: "Prague old town walk", country: "Czechia", durationDays: 4, groupType: "Small group", priceCents: 78000, rating: 4.81, featured: false, photoUrl: img("photo-1541849546-216549ae216d") },
-  { id: 8, slug: "cape-town-safari", title: "Cape Town safari", country: "South Africa", durationDays: 8, groupType: "Guided", priceCents: 268000, rating: 4.9, featured: true, photoUrl: img("photo-1516426122078-c23e76319801") },
-  { id: 9, slug: "new-york-city-lights", title: "New York city lights", country: "United States", durationDays: 5, groupType: "Self-guided", priceCents: 158000, rating: 4.68, featured: false, photoUrl: img("photo-1496442226666-8d4d0e62e6e9") },
-  { id: 10, slug: "sydney-harbour-cruise", title: "Sydney harbour cruise", country: "Australia", durationDays: 6, groupType: "Couples", priceCents: 189000, rating: 4.86, featured: false, photoUrl: img("photo-1506973035872-a4ec16b8e8d9") },
+  { id: 1, slug: "bali-beach-retreat", title: "Bali beach retreat", country: "Indonesia", durationDays: 7, groupType: "Small group", category: "beach", priceCents: 124000, rating: 4.92, featured: true, photoUrl: img("photo-1507525428034-b723cf961d3e") },
+  { id: 2, slug: "kyoto-temple-trail", title: "Kyoto temple trail", country: "Japan", durationDays: 6, groupType: "Private guide", category: "culture", priceCents: 168000, rating: 4.87, featured: true, photoUrl: img("photo-1493976040374-85c8e12f0c0e") },
+  { id: 3, slug: "swiss-alps-trek", title: "Swiss Alps trek", country: "Switzerland", durationDays: 5, groupType: "Active", category: "mountain", priceCents: 195000, rating: 4.79, featured: false, photoUrl: img("photo-1530122037265-a5f1f91d3b99") },
+  { id: 4, slug: "marrakech-medina", title: "Marrakech medina", country: "Morocco", durationDays: 4, groupType: "Small group", category: "culture", priceCents: 86000, rating: 4.83, featured: false, photoUrl: img("photo-1489493887464-892be6d1daae") },
+  { id: 5, slug: "santorini-caldera", title: "Santorini caldera", country: "Greece", durationDays: 6, groupType: "Couples", category: "wellness", priceCents: 142000, rating: 4.95, featured: true, photoUrl: img("photo-1533105079780-92b9be482077") },
+  { id: 6, slug: "lisbon-coastal-drive", title: "Lisbon coastal drive", country: "Portugal", durationDays: 5, groupType: "Self-drive", category: "beach", priceCents: 99000, rating: 4.71, featured: false, photoUrl: img("photo-1513622470522-26c3c8a854bc") },
+  { id: 7, slug: "prague-old-town-walk", title: "Prague old town walk", country: "Czechia", durationDays: 4, groupType: "Small group", category: "city", priceCents: 78000, rating: 4.81, featured: false, photoUrl: img("photo-1541849546-216549ae216d") },
+  { id: 8, slug: "cape-town-safari", title: "Cape Town safari", country: "South Africa", durationDays: 8, groupType: "Guided", category: "safari", priceCents: 268000, rating: 4.9, featured: true, photoUrl: img("photo-1516426122078-c23e76319801") },
+  { id: 9, slug: "new-york-city-lights", title: "New York city lights", country: "United States", durationDays: 5, groupType: "Self-guided", category: "city", priceCents: 158000, rating: 4.68, featured: false, photoUrl: img("photo-1496442226666-8d4d0e62e6e9") },
+  { id: 10, slug: "sydney-harbour-cruise", title: "Sydney harbour cruise", country: "Australia", durationDays: 6, groupType: "Couples", category: "beach", priceCents: 189000, rating: 4.86, featured: false, photoUrl: img("photo-1506973035872-a4ec16b8e8d9") },
 ];
 
 export const FALLBACK_EXPERIENCES: Experience[] = [

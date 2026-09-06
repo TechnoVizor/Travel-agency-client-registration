@@ -89,6 +89,7 @@ func seedTourContent(db *gorm.DB) error {
 			"gallery":      jsonArr(c.gallery),
 			"lat":          f(c.lat),
 			"lng":          f(c.lng),
+			"category":     c.category,
 			// keep the deprecated columns filled until the frontend stops reading them
 			"title":      c.title,
 			"country":    c.country,

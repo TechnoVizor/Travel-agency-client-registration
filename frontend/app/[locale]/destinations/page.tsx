@@ -9,7 +9,15 @@ import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { getTours } from "@/lib/catalog";
 import { pageMeta } from "@/lib/seo";
-import type { DestinationCity } from "@/lib/types";
+import { PREFERENCE_OPTIONS, type DestinationCity } from "@/lib/types";
+
+function destinationsHref(params: { where?: string; category?: string }) {
+  const sp = new URLSearchParams();
+  if (params.where) sp.set("where", params.where);
+  if (params.category) sp.set("category", params.category);
+  const qs = sp.toString();
+  return qs ? `/destinations?${qs}` : "/destinations";
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("seo");
@@ -20,49 +28,76 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DestinationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ where?: string }>;
+  searchParams: Promise<{ where?: string; category?: string }>;
 }) {
-  const { where } = await searchParams;
+  const { where, category } = await searchParams;
   const [t, allTours] = await Promise.all([
     getTranslations("destinations"),
     getTours(),
   ]);
   const cities = t.raw("cities") as DestinationCity[];
+  const categoryLabels = t.raw("categories") as string[];
+  const categoryLabel = (id: string) =>
+    categoryLabels[PREFERENCE_OPTIONS.findIndex((o) => o.id === id)] ?? id;
 
   const q = where?.trim().toLowerCase();
-  const tours = q
-    ? allTours.filter(
-        (tour) =>
-          tour.title.toLowerCase().includes(q) ||
-          tour.country.toLowerCase().includes(q),
-      )
-    : allTours;
+  const tours = allTours.filter((tour) => {
+    if (q && !(tour.title.toLowerCase().includes(q) || tour.country.toLowerCase().includes(q))) {
+      return false;
+    }
+    if (category && tour.category !== category) return false;
+    return true;
+  });
+
+  // "filteredCount"/"noMatch" read as "... in {where}" - reuse that slot for
+  // whichever filter is active (or both, joined) rather than adding new
+  // locale strings for a category-only or combined filter.
+  const activeLabel = [category && categoryLabel(category), where]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="px-5 pt-14 pb-16 md:px-10 lg:px-20">
       <p className="mb-3 font-mono text-xs uppercase tracking-wider text-ink-muted">
-        {where
-          ? t("filteredCount", { count: tours.length, where })
+        {activeLabel
+          ? t("filteredCount", { count: tours.length, where: activeLabel })
           : t("subtitle", { count: tours.length })}
       </p>
       <h1 className="tracking-display max-w-3xl text-4xl font-bold text-balance text-ink md:text-5xl">
         <TextReveal text={t("heading")} />
       </h1>
 
-      {where && (
-        <Link
-          href="/destinations"
-          aria-label={t("clearFilter")}
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-white transition-colors hover:bg-rausch hover:border-rausch"
-        >
-          {where}
-          <X className="size-3.5" />
-        </Link>
+      {(where || category) && (
+        <div className="mt-5 flex flex-wrap gap-2">
+          {where && (
+            <Link
+              href={destinationsHref({ category })}
+              aria-label={t("clearFilter")}
+              className="inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-white transition-colors hover:bg-rausch hover:border-rausch"
+            >
+              {where}
+              <X className="size-3.5" />
+            </Link>
+          )}
+          {category && (
+            <Link
+              href={destinationsHref({ where })}
+              aria-label={t("clearFilter")}
+              className="inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-white transition-colors hover:bg-rausch hover:border-rausch"
+            >
+              {categoryLabel(category)}
+              <X className="size-3.5" />
+            </Link>
+          )}
+        </div>
       )}
 
       <hr className="my-10 border-hairline" />
 
-      <CategoryStrip />
+      <CategoryStrip
+        active={category}
+        hrefFor={(id) => destinationsHref({ where, category: id })}
+      />
 
       {tours.length > 0 ? (
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
@@ -72,7 +107,7 @@ export default async function DestinationsPage({
         </div>
       ) : (
         <p className="mt-10 text-ink-muted">
-          {t("noMatch", { where: where ?? "" })}{" "}
+          {t("noMatch", { where: activeLabel })}{" "}
           <Link
             href="/destinations"
             className="text-ink underline underline-offset-4"

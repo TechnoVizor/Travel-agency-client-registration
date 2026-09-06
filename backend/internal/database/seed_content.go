@@ -37,6 +37,7 @@ type tourSeed struct {
 	title       string
 	country     string
 	groupType   string
+	category    string // PREFERENCE_OPTIONS id: beach|mountain|city|culture|safari|wellness
 	lat, lng    float64
 	gallery     []string
 	summary     string
@@ -51,23 +52,23 @@ type tourSeed struct {
 
 func (t tourSeed) translations() datatypes.JSON {
 	return en(map[string]any{
-		"title":       t.title,
-		"country":     t.country,
-		"groupType":   t.groupType,
-		"summary":     t.summary,
-		"highlights":  t.highlights,
-		"included":    t.included,
-		"excluded":    t.excluded,
-		"itinerary":   t.itinerary,
+		"title":        t.title,
+		"country":      t.country,
+		"groupType":    t.groupType,
+		"summary":      t.summary,
+		"highlights":   t.highlights,
+		"included":     t.included,
+		"excluded":     t.excluded,
+		"itinerary":    t.itinerary,
 		"meetingPoint": t.meetingPt,
-		"whatToBring": t.whatToBring,
-		"faqs":        t.faqs,
+		"whatToBring":  t.whatToBring,
+		"faqs":         t.faqs,
 	})
 }
 
 // genericTour builds plausible fallback content from a tour's own fields,
 // mirroring the old frontend genericContent().
-func genericTour(slug, title, country, groupType string, days int, lat, lng float64, gallery []string) tourSeed {
+func genericTour(slug, title, country, groupType, category string, days int, lat, lng float64, gallery []string) tourSeed {
 	selfGuided := strings.Contains(strings.ToLower(groupType), "self")
 	itin := make([]stop, days)
 	for i := 0; i < days; i++ {
@@ -93,7 +94,7 @@ func genericTour(slug, title, country, groupType string, days int, lat, lng floa
 		fitnessAns = "This departure is private: just you and the people you book with, plus your guide."
 	}
 	return tourSeed{
-		slug: slug, title: title, country: country, groupType: groupType,
+		slug: slug, title: title, country: country, groupType: groupType, category: category,
 		lat: lat, lng: lng, gallery: gallery,
 		summary: fmt.Sprintf("%s is a %d-day %s trip through %s. The route is one our team has travelled themselves: local guides, honest logistics, and time built in to slow down rather than a checklist of stops.", title, days, strings.ToLower(groupType), country),
 		highlights: []string{
@@ -108,7 +109,7 @@ func genericTour(slug, title, country, groupType string, days int, lat, lng floa
 			"Entry tickets to listed sights",
 			"Selected meals as noted in the day-by-day",
 		},
-		excluded: []string{"International flights", "Travel insurance", "Personal spending and tips", "Meals not listed in the itinerary"},
+		excluded:  []string{"International flights", "Travel insurance", "Personal spending and tips", "Meals not listed in the itinerary"},
 		itinerary: itin,
 		meetingPt: map[string]string{
 			"address":    fmt.Sprintf("%s. The exact meeting point is confirmed in your booking email", country),

@@ -51,9 +51,10 @@ type Tour struct {
 	Featured     bool    `gorm:"not null;default:false" json:"featured"`
 
 	// Non-localised structured content.
-	Gallery datatypes.JSON `gorm:"type:jsonb;not null;default:'[]'" json:"gallery"`
-	Lat     *float64       `json:"lat,omitempty"`
-	Lng     *float64       `json:"lng,omitempty"`
+	Gallery  datatypes.JSON `gorm:"type:jsonb;not null;default:'[]'" json:"gallery"`
+	Lat      *float64       `json:"lat,omitempty"`
+	Lng      *float64       `json:"lng,omitempty"`
+	Category string         `gorm:"size:32;index" json:"category"` // one of PREFERENCE_OPTIONS ids: beach|mountain|city|culture|safari|wellness
 
 	// Localised text: title, country, groupType, summary, highlights,
 	// included, excluded, itinerary, meetingPoint, whatToBring, faqs.
