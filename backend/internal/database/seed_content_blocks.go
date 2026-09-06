@@ -1,0 +1,86 @@
+package database
+
+import (
+	"encoding/json"
+
+	"github.com/technovizor/travel-agency/internal/models"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+func cb(ns, key string, enVal any) models.ContentBlock {
+	b, _ := json.Marshal(map[string]any{"en": enVal})
+	return models.ContentBlock{Namespace: ns, Key: key, Value: b}
+}
+
+// seedContentBlocks loads the structural marketing content (the arrays that
+// used to live in the frontend's seed-data.ts). Per-component UI strings
+// are added namespace by namespace as the frontend is wired to next-intl.
+// Upserts on every boot so the seed stays the source of truth in dev.
+func seedContentBlocks(db *gorm.DB) error {
+	blocks := []models.ContentBlock{
+		cb("destinations", "cities", []map[string]string{
+			{"city": "Lisbon", "detail": "42 tours", "icon": "\U0001F68B"},
+			{"city": "Kyoto", "detail": "31 tours", "icon": "⛩️"},
+			{"city": "Cape Town", "detail": "27 tours", "icon": "⛰️"},
+			{"city": "Reykjavik", "detail": "19 tours", "icon": "\U0001F30B"},
+			{"city": "Bali", "detail": "58 tours", "icon": "\U0001F6D5"},
+			{"city": "Marrakech", "detail": "23 tours", "icon": "\U0001F54C"},
+		}),
+		cb("destinations", "categories", []string{
+			"Beach & coastal", "Mountain & trekking", "City breaks",
+			"Cultural & heritage", "Wildlife & safari", "Luxury & wellness",
+		}),
+		cb("about", "stats", []map[string]string{
+			{"value": "2014", "label": "Founded"},
+			{"value": "12,000+", "label": "Travelers hosted"},
+			{"value": "46", "label": "Countries covered"},
+		}),
+		cb("about", "values", []map[string]string{
+			{"title": "Local expertise", "text": "Every guide lives where your trip happens."},
+			{"title": "Small groups", "text": "Most trips are capped at ten travelers."},
+			{"title": "Fair pricing", "text": "No commission-driven detours or hidden fees."},
+		}),
+		cb("contact", "details", []map[string]string{
+			{"label": "Address", "value": "128 Harbor Street, Lisbon, Portugal"},
+			{"label": "Phone", "value": "+351 21 555 0134"},
+			{"label": "Email", "value": "hello@farhaven.example"},
+			{"label": "Hours", "value": "Mon-Fri, 9:00-18:00 WET"},
+		}),
+		cb("footer", "columns", []map[string]any{
+			{"title": "Company", "links": []string{"About us", "Journal", "Contact"}},
+			{"title": "Support", "links": []string{"Help center", "Cancellation options", "Trust & safety"}},
+			{"title": "Legal", "links": []string{"Privacy policy", "Terms of service", "Accessibility"}},
+		}),
+		cb("help", "faqs", []map[string]string{
+			{"question": "How do I book a trip?", "answer": "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day."},
+			{"question": "Can I change my travel dates after booking?", "answer": "Yes, most trips can be rescheduled once for free up to 30 days before departure. See Cancellation options for the exact windows on your trip."},
+			{"question": "What's included in the price?", "answer": "Accommodation, listed activities, local guides, and the transport described in the itinerary. Flights, travel insurance, and personal spending are not included unless stated."},
+			{"question": "Do you offer group discounts?", "answer": "Groups of six or more travelling together get a discount applied automatically at checkout. Contact us for private group departures."},
+			{"question": "How do I reach a guide during my trip?", "answer": "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure."},
+		}),
+		cb("cancellations", "tiers", []map[string]string{
+			{"window": "30+ days before departure", "refund": "Full refund", "detail": "Cancel for any reason and get 100% of what you've paid back."},
+			{"window": "15-29 days before departure", "refund": "50% refund", "detail": "Half of the trip cost is refunded; the deposit covers guide and lodging holds already made."},
+			{"window": "0-14 days before departure", "refund": "No refund", "detail": "Bookings this close to departure are non-refundable, but can usually be rescheduled instead."},
+		}),
+		cb("trust", "pillars", []map[string]string{
+			{"title": "Vetted local guides", "text": "Every guide is interviewed, background-checked, and re-certified each year."},
+			{"title": "Secure payments", "text": "Payments are processed by PCI-compliant providers, and we never store card details."},
+			{"title": "24/7 traveler support", "text": "A real person is reachable by phone or chat at any hour during an active trip."},
+			{"title": "Transparent reviews", "text": "Ratings come only from travelers who completed a booked trip with us."},
+		}),
+		cb("sitemap", "sections", []map[string]any{
+			{"title": "Explore", "links": []map[string]string{{"label": "Home", "href": "/"}, {"label": "Destinations", "href": "/destinations"}, {"label": "Journal", "href": "/journal"}}},
+			{"title": "Company", "links": []map[string]string{{"label": "About us", "href": "/about"}, {"label": "Contact", "href": "/contact"}}},
+			{"title": "Support", "links": []map[string]string{{"label": "Help center", "href": "/help"}, {"label": "Cancellation options", "href": "/cancellations"}, {"label": "Trust & safety", "href": "/trust-safety"}}},
+			{"title": "Legal", "links": []map[string]string{{"label": "Privacy policy", "href": "/privacy"}, {"label": "Terms of service", "href": "/terms"}, {"label": "Accessibility", "href": "/accessibility"}}},
+			{"title": "Account", "links": []map[string]string{{"label": "Log in", "href": "/login"}, {"label": "Register", "href": "/register"}, {"label": "Profile", "href": "/profile"}}},
+		}),
+	}
+
+	return db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "namespace"}, {Name: "key"}},
+		DoUpdates: clause.AssignmentColumns([]string{"value", "updated_at"}),
+	}).Create(&blocks).Error
+}

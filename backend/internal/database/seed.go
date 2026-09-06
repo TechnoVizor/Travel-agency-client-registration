@@ -55,6 +55,10 @@ func Seed(db *gorm.DB) error {
 		return err
 	}
 
+	if err := seedContentBlocks(db); err != nil {
+		return err
+	}
+
 	return seedDemoClient(db)
 }
 
