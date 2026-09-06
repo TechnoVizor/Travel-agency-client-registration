@@ -1,7 +1,16 @@
 import type { AuthResponse, TripHistoryEntry, WishlistItem } from "./types";
 
+// Browser-facing base (also used for <Image> host derivation in next.config).
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:8080";
+
+// On the server the browser base (localhost:8080) isn't reachable from
+// inside the container, so server-side fetches use the compose service
+// name. Set API_INTERNAL_URL in deploys; falls back to API_URL elsewhere.
+export const API_BASE =
+  typeof window === "undefined"
+    ? (process.env.API_INTERNAL_URL?.replace(/\/$/, "") ?? API_URL)
+    : API_URL;
 
 export class ApiError extends Error {
   status: number;
@@ -16,7 +25,7 @@ type ApiOptions = RequestInit & { token?: string };
 /** Thin fetch wrapper around the Go REST API. Usable from server or client. */
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const { token, headers, ...rest } = options;
-  const res = await fetch(`${API_URL}/api/v1${path}`, {
+  const res = await fetch(`${API_BASE}/api/v1${path}`, {
     ...rest,
     headers: {
       "Content-Type": "application/json",

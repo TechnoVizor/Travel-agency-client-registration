@@ -19,6 +19,8 @@ func cb(ns, key string, enVal any) models.ContentBlock {
 // Upserts on every boot so the seed stays the source of truth in dev.
 func seedContentBlocks(db *gorm.DB) error {
 	blocks := []models.ContentBlock{
+		cb("seo", "siteTitle", "Farhaven: small-group trips and tailor-made itineraries"),
+		cb("seo", "siteDescription", "Small-group trips and tailor-made itineraries, planned by travelers who've been there."),
 		cb("destinations", "cities", []map[string]string{
 			{"city": "Lisbon", "detail": "42 tours", "icon": "\U0001F68B"},
 			{"city": "Kyoto", "detail": "31 tours", "icon": "⛩️"},

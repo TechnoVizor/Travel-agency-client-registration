@@ -20,6 +20,9 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
       NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
+      # Server-side fetches (SSR, next-intl messages) can't reach the
+      # browser base from inside the container; use the compose service name.
+      API_INTERNAL_URL: http://api:8080
       # Turbopack has no polling watcher and Windows bind mounts don't
       # deliver inotify events into the container, so file edits never
       # triggered a rebuild. --webpack + polling is Next's documented

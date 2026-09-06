@@ -1,0 +1,274 @@
+{
+  "about": {
+    "stats": [
+      {
+        "label": "Founded",
+        "value": "2014"
+      },
+      {
+        "label": "Travelers hosted",
+        "value": "12,000+"
+      },
+      {
+        "label": "Countries covered",
+        "value": "46"
+      }
+    ],
+    "values": [
+      {
+        "text": "Every guide lives where your trip happens.",
+        "title": "Local expertise"
+      },
+      {
+        "text": "Most trips are capped at ten travelers.",
+        "title": "Small groups"
+      },
+      {
+        "text": "No commission-driven detours or hidden fees.",
+        "title": "Fair pricing"
+      }
+    ]
+  },
+  "cancellations": {
+    "tiers": [
+      {
+        "detail": "Cancel for any reason and get 100% of what you've paid back.",
+        "refund": "Full refund",
+        "window": "30+ days before departure"
+      },
+      {
+        "detail": "Half of the trip cost is refunded; the deposit covers guide and lodging holds already made.",
+        "refund": "50% refund",
+        "window": "15-29 days before departure"
+      },
+      {
+        "detail": "Bookings this close to departure are non-refundable, but can usually be rescheduled instead.",
+        "refund": "No refund",
+        "window": "0-14 days before departure"
+      }
+    ]
+  },
+  "contact": {
+    "details": [
+      {
+        "label": "Address",
+        "value": "128 Harbor Street, Lisbon, Portugal"
+      },
+      {
+        "label": "Phone",
+        "value": "+351 21 555 0134"
+      },
+      {
+        "label": "Email",
+        "value": "hello@farhaven.example"
+      },
+      {
+        "label": "Hours",
+        "value": "Mon-Fri, 9:00-18:00 WET"
+      }
+    ]
+  },
+  "destinations": {
+    "categories": [
+      "Beach & coastal",
+      "Mountain & trekking",
+      "City breaks",
+      "Cultural & heritage",
+      "Wildlife & safari",
+      "Luxury & wellness"
+    ],
+    "cities": [
+      {
+        "city": "Lisbon",
+        "detail": "42 tours",
+        "icon": "🚋"
+      },
+      {
+        "city": "Kyoto",
+        "detail": "31 tours",
+        "icon": "⛩️"
+      },
+      {
+        "city": "Cape Town",
+        "detail": "27 tours",
+        "icon": "⛰️"
+      },
+      {
+        "city": "Reykjavik",
+        "detail": "19 tours",
+        "icon": "🌋"
+      },
+      {
+        "city": "Bali",
+        "detail": "58 tours",
+        "icon": "🛕"
+      },
+      {
+        "city": "Marrakech",
+        "detail": "23 tours",
+        "icon": "🕌"
+      }
+    ]
+  },
+  "footer": {
+    "columns": [
+      {
+        "links": [
+          "About us",
+          "Journal",
+          "Contact"
+        ],
+        "title": "Company"
+      },
+      {
+        "links": [
+          "Help center",
+          "Cancellation options",
+          "Trust & safety"
+        ],
+        "title": "Support"
+      },
+      {
+        "links": [
+          "Privacy policy",
+          "Terms of service",
+          "Accessibility"
+        ],
+        "title": "Legal"
+      }
+    ]
+  },
+  "help": {
+    "faqs": [
+      {
+        "answer": "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day.",
+        "question": "How do I book a trip?"
+      },
+      {
+        "answer": "Yes, most trips can be rescheduled once for free up to 30 days before departure. See Cancellation options for the exact windows on your trip.",
+        "question": "Can I change my travel dates after booking?"
+      },
+      {
+        "answer": "Accommodation, listed activities, local guides, and the transport described in the itinerary. Flights, travel insurance, and personal spending are not included unless stated.",
+        "question": "What's included in the price?"
+      },
+      {
+        "answer": "Groups of six or more travelling together get a discount applied automatically at checkout. Contact us for private group departures.",
+        "question": "Do you offer group discounts?"
+      },
+      {
+        "answer": "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure.",
+        "question": "How do I reach a guide during my trip?"
+      }
+    ]
+  },
+  "seo": {
+    "siteDescription": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
+    "siteTitle": "Farhaven: small-group trips and tailor-made itineraries"
+  },
+  "sitemap": {
+    "sections": [
+      {
+        "links": [
+          {
+            "href": "/",
+            "label": "Home"
+          },
+          {
+            "href": "/destinations",
+            "label": "Destinations"
+          },
+          {
+            "href": "/journal",
+            "label": "Journal"
+          }
+        ],
+        "title": "Explore"
+      },
+      {
+        "links": [
+          {
+            "href": "/about",
+            "label": "About us"
+          },
+          {
+            "href": "/contact",
+            "label": "Contact"
+          }
+        ],
+        "title": "Company"
+      },
+      {
+        "links": [
+          {
+            "href": "/help",
+            "label": "Help center"
+          },
+          {
+            "href": "/cancellations",
+            "label": "Cancellation options"
+          },
+          {
+            "href": "/trust-safety",
+            "label": "Trust & safety"
+          }
+        ],
+        "title": "Support"
+      },
+      {
+        "links": [
+          {
+            "href": "/privacy",
+            "label": "Privacy policy"
+          },
+          {
+            "href": "/terms",
+            "label": "Terms of service"
+          },
+          {
+            "href": "/accessibility",
+            "label": "Accessibility"
+          }
+        ],
+        "title": "Legal"
+      },
+      {
+        "links": [
+          {
+            "href": "/login",
+            "label": "Log in"
+          },
+          {
+            "href": "/register",
+            "label": "Register"
+          },
+          {
+            "href": "/profile",
+            "label": "Profile"
+          }
+        ],
+        "title": "Account"
+      }
+    ]
+  },
+  "trust": {
+    "pillars": [
+      {
+        "text": "Every guide is interviewed, background-checked, and re-certified each year.",
+        "title": "Vetted local guides"
+      },
+      {
+        "text": "Payments are processed by PCI-compliant providers, and we never store card details.",
+        "title": "Secure payments"
+      },
+      {
+        "text": "A real person is reachable by phone or chat at any hour during an active trip.",
+        "title": "24/7 traveler support"
+      },
+      {
+        "text": "Ratings come only from travelers who completed a booked trip with us.",
+        "title": "Transparent reviews"
+      }
+    ]
+  }
+}
