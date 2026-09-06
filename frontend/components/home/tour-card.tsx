@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
 import { PhotoPlate } from "@/components/photo-plate";
 import { WishlistButton } from "@/components/home/wishlist-button";
@@ -6,6 +9,7 @@ import { formatPrice } from "@/lib/catalog";
 import type { Tour } from "@/lib/types";
 
 export function TourCard({ tour }: { tour: Tour }) {
+  const t = useTranslations("tour");
   return (
     <Link href={`/tours/${tour.slug}`} className="reveal-up group block">
       <PhotoPlate
@@ -17,7 +21,7 @@ export function TourCard({ tour }: { tour: Tour }) {
       >
         {tour.featured && (
           <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float">
-            Guest favorite
+            {t("guestFavorite")}
           </span>
         )}
         <WishlistButton tourId={tour.id} />

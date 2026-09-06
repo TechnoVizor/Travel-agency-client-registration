@@ -168,7 +168,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
               data-active={isActive}
               onClick={() => toggle(seg)}
               className={cn(
-                "group relative flex items-center gap-2.5 truncate rounded-full text-left outline-none focus-visible:outline-none",
+                "group relative flex items-center gap-2.5 truncate rounded-full text-left outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
                 compact ? "px-3.5 py-2" : "flex-1 px-3 py-2.5 sm:px-6 sm:py-3.5",
               )}
             >

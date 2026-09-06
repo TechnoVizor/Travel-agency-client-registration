@@ -288,3 +288,30 @@
 .loading-bar {
   animation: loading-bar 0.9s var(--ease-standard) infinite;
 }
+
+/* Shimmer sweep for image skeletons (PhotoPlate), a diagonal highlight
+   band moving across the placeholder instead of a flat pulsing block. */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--surface-strong) 40%,
+    var(--surface-soft) 50%,
+    var(--surface-strong) 60%
+  );
+  background-size: 250% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-image: none;
+  }
+}

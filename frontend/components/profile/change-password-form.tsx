@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
@@ -9,6 +10,7 @@ import { useSession } from "@/lib/session";
 import type { FieldErrors } from "@/lib/validation";
 
 export function ChangePasswordForm() {
+  const t = useTranslations("profile");
   const { token } = useSession();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -18,9 +20,9 @@ export function ChangePasswordForm() {
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!currentPassword) next.currentPassword = "Enter your current password";
-    if (newPassword.length < 8) next.newPassword = "At least 8 characters";
-    if (confirmPassword !== newPassword) next.confirmPassword = "Passwords don't match";
+    if (!currentPassword) next.currentPassword = t("errCurrentPasswordRequired");
+    if (newPassword.length < 8) next.newPassword = t("errNewPasswordShort");
+    if (confirmPassword !== newPassword) next.confirmPassword = t("errPasswordMismatch");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -31,12 +33,12 @@ export function ChangePasswordForm() {
     setSubmitting(true);
     try {
       await meApi.changePassword(token, { currentPassword, newPassword });
-      toast.success("Password updated");
+      toast.success(t("passwordUpdated"));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : "Could not update password";
+      const message = err instanceof ApiError ? err.message : t("passwordUpdateError");
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -46,7 +48,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={onSubmit} className="grid max-w-[420px] gap-4">
       <Field
-        label="Current password"
+        label={t("currentPasswordLabel")}
         name="currentPassword"
         type="password"
         value={currentPassword}
@@ -55,7 +57,7 @@ export function ChangePasswordForm() {
         autoComplete="current-password"
       />
       <Field
-        label="New password"
+        label={t("newPasswordLabel")}
         name="newPassword"
         type="password"
         value={newPassword}
@@ -64,7 +66,7 @@ export function ChangePasswordForm() {
         autoComplete="new-password"
       />
       <Field
-        label="Confirm new password"
+        label={t("confirmPasswordLabel")}
         name="confirmPassword"
         type="password"
         value={confirmPassword}
@@ -73,7 +75,7 @@ export function ChangePasswordForm() {
         autoComplete="new-password"
       />
       <Button type="submit" variant="outline" size="pill" className="w-fit" disabled={submitting}>
-        {submitting ? "Updating..." : "Update password"}
+        {submitting ? t("updatingPassword") : t("updatePassword")}
       </Button>
     </form>
   );

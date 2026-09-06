@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ApiError, meApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
 
 export function AvatarUploader() {
+  const t = useTranslations("profile");
   const { client, token, updateClient } = useSession();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -21,9 +23,9 @@ export function AvatarUploader() {
     try {
       const { avatarUrl } = await meApi.uploadAvatar(token!, file);
       updateClient({ avatarUrl });
-      toast.success("Photo updated");
+      toast.success(t("photoUpdated"));
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Could not upload photo");
+      toast.error(err instanceof ApiError ? err.message : t("photoUploadError"));
     } finally {
       setBusy(false);
     }
@@ -34,9 +36,9 @@ export function AvatarUploader() {
     try {
       await meApi.resetAvatar(token!);
       updateClient({ avatarUrl: "" });
-      toast.success("Photo removed");
+      toast.success(t("photoRemoved"));
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Could not remove photo");
+      toast.error(err instanceof ApiError ? err.message : t("photoRemoveError"));
     } finally {
       setBusy(false);
     }
@@ -66,15 +68,15 @@ export function AvatarUploader() {
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            Change photo
+            {t("changePhoto")}
           </Button>
           {client.avatarUrl && (
             <Button type="button" variant="ghost" size="pill" disabled={busy} onClick={onReset}>
-              Remove
+              {t("removePhoto")}
             </Button>
           )}
         </div>
-        <p className="text-xs text-ink-muted">JPG, PNG, WEBP or GIF, up to 5MB.</p>
+        <p className="text-xs text-ink-muted">{t("photoHint")}</p>
         <input
           ref={inputRef}
           type="file"
