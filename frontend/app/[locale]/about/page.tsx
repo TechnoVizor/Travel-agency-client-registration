@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { MapPin, Users, BadgeCheck } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { CountUp } from "@/components/ui/count-up";
-import { ABOUT_STATS, ABOUT_VALUES } from "@/lib/seed-data";
 
 export const metadata: Metadata = { title: "About" };
 
 const ICONS = [MapPin, Users, BadgeCheck];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const t = await getTranslations("about");
+  const intro = t.raw("intro") as string[];
+  const stats = t.raw("stats") as { value: string; label: string }[];
+  const values = t.raw("values") as { title: string; text: string }[];
+
   return (
     <div className="px-5 py-12 md:px-10 lg:px-20">
       <div className="relative mb-10 aspect-[16/7] overflow-hidden rounded-xl bg-surface-strong">
@@ -24,23 +29,18 @@ export default function AboutPage() {
 
         <div className="absolute inset-0 flex flex-col justify-center gap-4 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-12">
           <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight text-white md:text-[44px]">
-            We plan trips the way we&apos;d want to travel ourselves.
+            {t("title")}
           </h1>
-          <p className="max-w-md text-white/90">
-            Farhaven started in 2014 as three friends splitting a spreadsheet
-            of favorite trips. Today we design small-group and tailor-made
-            itineraries, and every route is one we&apos;ve walked ourselves.
-          </p>
-          <p className="max-w-md text-white/90">
-            No packed buses, no commission-driven detours. We cap most groups
-            at ten travelers and work with local guides who live where
-            you&apos;re going.
-          </p>
+          {intro.map((para, i) => (
+            <p key={i} className="max-w-md text-white/90">
+              {para}
+            </p>
+          ))}
         </div>
       </div>
 
       <div className="mt-12 grid gap-8 border-t border-hairline pt-12 sm:grid-cols-3">
-        {ABOUT_STATS.map((stat) => (
+        {stats.map((stat) => (
           <div key={stat.label}>
             <div className="text-4xl font-bold text-ink">
               <CountUp value={stat.value} />
@@ -51,7 +51,7 @@ export default function AboutPage() {
       </div>
 
       <div className="mt-12 grid gap-8 sm:grid-cols-3">
-        {ABOUT_VALUES.map((value, i) => {
+        {values.map((value, i) => {
           const Icon = ICONS[i];
           return (
             <div key={value.title}>

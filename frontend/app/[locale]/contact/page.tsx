@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { ContactForm } from "@/components/forms/contact-form";
 import { TextReveal } from "@/components/ui/text-reveal";
-import { CONTACT_DETAILS } from "@/lib/seed-data";
 
 export const metadata: Metadata = { title: "Contact" };
 
@@ -9,7 +9,10 @@ const CONTACT_PHOTO = "/contact-photo.jpg";
 const WINDOW_INSET = { top: "12%", right: "54%", bottom: "34%", left: "12%" };
 const CLIP = `inset(${WINDOW_INSET.top} ${WINDOW_INSET.right} ${WINDOW_INSET.bottom} ${WINDOW_INSET.left})`;
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const t = await getTranslations("contact");
+  const details = t.raw("details") as { label: string; value: string }[];
+
   return (
     <div
       className="grid md:grid-cols-2"
@@ -29,7 +32,7 @@ export default function ContactPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={CONTACT_PHOTO}
-          alt="Two travellers comparing notes"
+          alt={t("photoAlt")}
           decoding="async"
           className="absolute inset-0 size-full object-cover"
           style={{ clipPath: CLIP }}
@@ -58,13 +61,13 @@ export default function ContactPage() {
         />
         <div className="absolute inset-x-0 bottom-0 p-12 lg:p-16">
           <p className="mb-3 font-mono text-xs uppercase tracking-wider text-white/45">
-            Get in touch
+            {t("panelKicker")}
           </p>
           <p className="tracking-display max-w-[320px] text-3xl font-bold leading-[1.1] text-white lg:text-4xl">
-            Tell us about the trip.
+            {t("panelTitle")}
           </p>
           <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4">
-            {CONTACT_DETAILS.map((detail) => (
+            {details.map((detail) => (
               <div key={detail.label}>
                 <div className="font-mono text-[11px] uppercase tracking-wider text-white/40">
                   {detail.label}
@@ -79,10 +82,10 @@ export default function ContactPage() {
       <div className="flex flex-col justify-center px-5 py-16 md:px-10">
         <div className="mx-auto w-full max-w-[480px]">
           <p className="mb-3 font-mono text-xs uppercase tracking-wider text-ink-muted">
-            Questions · bookings · guiding
+            {t("kicker")}
           </p>
           <h1 className="tracking-display text-4xl font-bold text-balance text-ink md:text-5xl">
-            <TextReveal text="Contact us" />
+            <TextReveal text={t("title")} />
           </h1>
           <hr className="my-8 border-hairline" />
           <ContactForm />

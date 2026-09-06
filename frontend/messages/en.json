@@ -1,5 +1,9 @@
 {
   "about": {
+    "intro": [
+      "Farhaven started in 2014 as three friends splitting a spreadsheet of favorite trips. Today we design small-group and tailor-made itineraries, and every route is one we've walked ourselves.",
+      "No packed buses, no commission-driven detours. We cap most groups at ten travelers and work with local guides who live where you're going."
+    ],
     "stats": [
       {
         "label": "Founded",
@@ -14,6 +18,7 @@
         "value": "46"
       }
     ],
+    "title": "We plan trips the way we'd want to travel ourselves.",
     "values": [
       {
         "text": "Every guide lives where your trip happens.",
@@ -29,7 +34,15 @@
       }
     ]
   },
+  "accessibility": {
+    "p1": "We want everyone to be able to browse tours, read the journal, and book a trip on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.",
+    "p2": "This is an ongoing effort. If you run into a page or feature that isn't accessible to you, we want to know so we can fix it.",
+    "p3": "Reach us at {email} with the page and a description of the issue, and we'll get back to you.",
+    "title": "Accessibility"
+  },
   "cancellations": {
+    "intro": "How much of your payment is refunded depends on how close to departure you cancel.",
+    "reschedule": "Instead of cancelling, most trips can be rescheduled once for free up to 30 days before departure. Contact us and we'll move your booking to a new date at no extra cost.",
     "tiers": [
       {
         "detail": "Cancel for any reason and get 100% of what you've paid back.",
@@ -46,7 +59,8 @@
         "refund": "No refund",
         "window": "0-14 days before departure"
       }
-    ]
+    ],
+    "title": "Cancellation options"
   },
   "contact": {
     "details": [
@@ -66,7 +80,12 @@
         "label": "Hours",
         "value": "Mon-Fri, 9:00-18:00 WET"
       }
-    ]
+    ],
+    "kicker": "Questions · bookings · guiding",
+    "panelKicker": "Get in touch",
+    "panelTitle": "Tell us about the trip.",
+    "photoAlt": "Two travellers comparing notes",
+    "title": "Contact us"
   },
   "destinations": {
     "browseByDestination": "Browse by destination",
@@ -213,6 +232,7 @@
     "tabRegister": "Create account"
   },
   "help": {
+    "contactCta": "Contact us",
     "faqs": [
       {
         "answer": "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day.",
@@ -234,7 +254,10 @@
         "answer": "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure.",
         "question": "How do I reach a guide during my trip?"
       }
-    ]
+    ],
+    "intro": "Answers to the questions we hear most. Can't find yours? Reach us at {email}.",
+    "stuck": "Still stuck? Our team replies within one business day.",
+    "title": "Help center"
   },
   "home": {
     "ctaButton": "Find your tour",
@@ -278,6 +301,60 @@
     "heading": "Journal",
     "kicker": "Stories · guides · trip notes"
   },
+  "legal": {
+    "privacySections": [
+      {
+        "text": "Your name, email, and travel preferences when you register or book, plus basic usage data (pages viewed, device type) to keep the site working well.",
+        "title": "What we collect"
+      },
+      {
+        "text": "To process bookings, send trip-related updates, and personalize the tours and destinations we show you. We don't sell your data to third parties.",
+        "title": "How we use it"
+      },
+      {
+        "text": "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information.",
+        "title": "Sharing with partners"
+      },
+      {
+        "text": "You can request a copy of your data, ask us to correct it, or delete your account at any time from your profile settings or by contacting us.",
+        "title": "Your rights"
+      },
+      {
+        "text": "We use essential cookies to keep you signed in and lightweight analytics cookies to understand which pages are useful. You can disable non-essential cookies in your browser at any time.",
+        "title": "Cookies"
+      }
+    ],
+    "privacyTitle": "Privacy policy",
+    "privacyUpdated": "Last updated August 2026.",
+    "termsSections": [
+      {
+        "text": "A booking is confirmed once your deposit is received. Prices are per person and may change until the deposit is paid, but are locked in after confirmation.",
+        "title": "Bookings"
+      },
+      {
+        "text": "The remaining balance is due 30 days before departure unless stated otherwise. We accept major cards; payments are processed by PCI-compliant third parties.",
+        "title": "Payments"
+      },
+      {
+        "text": "Refund amounts depend on how close to departure you cancel. See our Cancellation options page for the exact windows.",
+        "title": "Cancellations & changes"
+      },
+      {
+        "text": "Travelers are expected to follow guide instructions and local laws. We reserve the right to remove a traveler from a trip without refund for unsafe or disruptive behavior.",
+        "title": "Traveler conduct"
+      },
+      {
+        "text": "We work with vetted local operators but aren't liable for delays, weather, or third-party service disruptions outside our control. Travel insurance is strongly recommended.",
+        "title": "Liability"
+      },
+      {
+        "text": "We may update these terms occasionally; the version in effect at the time of your booking applies to that trip.",
+        "title": "Changes to these terms"
+      }
+    ],
+    "termsTitle": "Terms of service",
+    "termsUpdated": "Last updated August 2026."
+  },
   "nav": {
     "about": "About",
     "backToSearch": "Back to search",
@@ -291,6 +368,12 @@
     "register": "Register",
     "signOut": "Sign out",
     "toggleMenu": "Toggle menu"
+  },
+  "notFound": {
+    "body": "This page wandered off the map. Head back and pick up the trail.",
+    "cta": "Back home",
+    "label": "404",
+    "title": "Lost your way?"
   },
   "search": {
     "addDates": "Add dates",
@@ -339,6 +422,7 @@
     "siteTitle": "Farhaven: small-group trips and tailor-made itineraries"
   },
   "sitemap": {
+    "intro": "Every page on Farhaven, in one place.",
     "sections": [
       {
         "links": [
@@ -421,7 +505,8 @@
         ],
         "title": "Account"
       }
-    ]
+    ],
+    "title": "Sitemap"
   },
   "tour": {
     "alsoLike": "You might also like",
@@ -466,6 +551,7 @@
     "yourName": "Your name"
   },
   "trust": {
+    "intro": "We put the same checks in place we'd want as travelers ourselves: vetted guides, secure payments, and someone reachable at any hour while you're on a trip.",
     "pillars": [
       {
         "text": "Every guide is interviewed, background-checked, and re-certified each year.",
@@ -483,6 +569,7 @@
         "text": "Ratings come only from travelers who completed a booked trip with us.",
         "title": "Transparent reviews"
       }
-    ]
+    ],
+    "title": "Trust & safety"
   }
 }

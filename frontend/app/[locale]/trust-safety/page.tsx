@@ -1,31 +1,30 @@
 import type { Metadata } from "next";
 import { ShieldCheck, Lock, PhoneCall, Star } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
 import { CtaBand } from "@/components/home/cta-band";
-import { TRUST_PILLARS } from "@/lib/seed-data";
 
 export const metadata: Metadata = { title: "Trust & safety" };
 
 const ICONS = [ShieldCheck, Lock, PhoneCall, Star];
 
-export default function TrustSafetyPage() {
+export default async function TrustSafetyPage() {
+  const t = await getTranslations("trust");
+  const pillars = t.raw("pillars") as { title: string; text: string }[];
+
   return (
     <>
       <div className="px-5 py-12 md:px-10 lg:px-20">
         <Reveal>
           <h1 className="mb-6 max-w-[680px] text-[34px] font-bold leading-tight tracking-tight text-ink">
-            Trust & safety
+            {t("title")}
           </h1>
-          <p className="max-w-[600px] text-ink-body">
-            We put the same checks in place we&apos;d want as travelers
-            ourselves: vetted guides, secure payments, and someone
-            reachable at any hour while you&apos;re on a trip.
-          </p>
+          <p className="max-w-[600px] text-ink-body">{t("intro")}</p>
         </Reveal>
 
         <Reveal delay={100}>
           <div className="mt-12 grid gap-8 border-t border-hairline pt-12 sm:grid-cols-2">
-            {TRUST_PILLARS.map((pillar, i) => {
+            {pillars.map((pillar, i) => {
               const Icon = ICONS[i];
               return (
                 <div key={pillar.title}>

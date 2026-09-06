@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AuroraGrain } from "@/components/ui/aurora-grain";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("notFound");
   return (
     <section
       className="relative flex flex-col items-center justify-center overflow-hidden bg-ink px-6 py-24 text-center"
@@ -15,14 +17,12 @@ export default function NotFound() {
           className="font-mono text-xs text-white/40"
           style={{ letterSpacing: "0.2em" }}
         >
-          404
+          {t("label")}
         </p>
         <h1 className="tracking-display max-w-2xl text-4xl font-bold text-balance text-white md:text-6xl">
-          Lost your way?
+          {t("title")}
         </h1>
-        <p className="max-w-sm text-sm text-white/60 md:text-base">
-          This page wandered off the map. Head back and pick up the trail.
-        </p>
+        <p className="max-w-sm text-sm text-white/60 md:text-base">{t("body")}</p>
         <Link
           href="/"
           className={cn(
@@ -30,7 +30,7 @@ export default function NotFound() {
             "bg-white text-ink shadow-float hover:bg-white/90",
           )}
         >
-          Back home
+          {t("cta")}
         </Link>
       </div>
     </section>
