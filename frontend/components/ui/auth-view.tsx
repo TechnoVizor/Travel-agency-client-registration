@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AuthPanel } from "@/components/ui/auth-panel";
 import { LoginForm } from "@/components/forms/login-form";
 import { RegisterForm } from "@/components/forms/register-form";
@@ -30,12 +31,6 @@ export function AuthShellFallback() {
   );
 }
 
-const CAPTION: Record<Mode, string> = {
-  register:
-    "Your account keeps every itinerary, saved trip, and confirmation in one place.",
-  login: "Welcome back. Your trips are right where you left them.",
-};
-
 /**
  * One shell for both auth routes. `/register` and `/login` each render it
  * with their own initialMode, so the page is dimensionally identical. Both
@@ -43,6 +38,7 @@ const CAPTION: Record<Mode, string> = {
  * keeps the URL honest via router.replace, with no full navigation.
  */
 export function AuthView({ initialMode }: { initialMode: Mode }) {
+  const t = useTranslations("forms");
   const [mode, setMode] = useState<Mode>(initialMode);
   const searchParams = useSearchParams();
   const defaultTour = searchParams.get("tour") ?? undefined;
@@ -80,7 +76,12 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
       className="grid md:grid-cols-2"
       style={{ minHeight: SHELL_MIN_HEIGHT }}
     >
-      <AuthPanel photo={AUTH_PHOTO} alt="Traveler portrait" caption={CAPTION[mode]} />
+      <AuthPanel
+        photo={AUTH_PHOTO}
+        alt={t("authAlt")}
+        headline={[t("authHeadline1"), t("authHeadline2")]}
+        caption={mode === "register" ? t("captionRegister") : t("captionLogin")}
+      />
 
       <div className="flex flex-col justify-center px-5 py-16 md:px-10">
         <div className="mx-auto w-full max-w-[480px]">
@@ -98,8 +99,8 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
                 transitionTimingFunction: "cubic-bezier(0.2,0,0,1)",
               }}
             />
-            {tab("register", "Create account")}
-            {tab("login", "Log in")}
+            {tab("register", t("tabRegister"))}
+            {tab("login", t("tabLogin"))}
           </div>
 
           {/* The two forms sit side by side on a track that slides; only

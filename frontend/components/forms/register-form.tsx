@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
@@ -17,6 +18,7 @@ export function RegisterForm({
   defaultTour?: string;
   onSwitch?: () => void;
 }) {
+  const t = useTranslations("forms");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,10 +30,10 @@ export function RegisterForm({
   function validate(): boolean {
     const next: FieldErrors = {};
     const trimmedName = fullName.trim();
-    if (!trimmedName) next.fullName = "Enter your full name";
-    else if (!isValidName(trimmedName)) next.fullName = "Name can only contain letters";
-    if (!isEmail(email)) next.email = "Enter a valid email address";
-    if (password.length < 8) next.password = "Use at least 8 characters";
+    if (!trimmedName) next.fullName = t("errNameRequired");
+    else if (!isValidName(trimmedName)) next.fullName = t("errNameLetters");
+    if (!isEmail(email)) next.email = t("errEmail");
+    if (password.length < 8) next.password = t("errPasswordShort");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -52,8 +54,7 @@ export function RegisterForm({
       window.dispatchEvent(new Event("storage"));
       setDone(true);
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : "Something went wrong. Try again.";
+      const message = err instanceof ApiError ? err.message : t("submitError");
       toast.error(message);
       if (err instanceof ApiError && err.status === 409) {
         setErrors({ email: message });
@@ -66,12 +67,12 @@ export function RegisterForm({
   if (done) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-ink">You&apos;re all set</h1>
+        <h1 className="text-2xl font-bold text-ink">{t("registerDoneTitle")}</h1>
         <p className="mt-2 mb-8 text-ink-muted">
-          Check {email} to confirm your email. We&apos;ll send trip details there.
+          {t("registerDoneBody", { email })}
         </p>
         <Link href="/" className="text-sm font-medium text-ink underline">
-          Back to home
+          {t("backToHome")}
         </Link>
       </div>
     );
@@ -81,22 +82,22 @@ export function RegisterForm({
     <form onSubmit={onSubmit} className="grid gap-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">
-          Create your account
+          {t("registerTitle")}
         </h1>
-        <p className="mt-1 text-ink-muted">Free to join. Takes less than a minute.</p>
+        <p className="mt-1 text-ink-muted">{t("registerSubtitle")}</p>
       </div>
 
       {tour && (
         <div className="flex items-center justify-between rounded-sm bg-surface-soft px-4 py-3 text-sm">
           <span className="text-ink">
-            Booking interest: <strong>{tour.replace(/-/g, " ")}</strong>
+            {t("bookingInterest")} <strong>{tour.replace(/-/g, " ")}</strong>
           </span>
           <button
             type="button"
             onClick={() => setTour(undefined)}
             className="text-ink-muted underline"
           >
-            Change
+            {t("change")}
           </button>
         </div>
       )}
@@ -105,34 +106,34 @@ export function RegisterForm({
 
       <div className="flex items-center gap-3 text-[13px] text-ink-muted">
         <span className="h-px flex-1 bg-hairline" />
-        or
+        {t("orDivider")}
         <span className="h-px flex-1 bg-hairline" />
       </div>
 
       <Field
-        label="Full name"
+        label={t("nameLabel")}
         name="fullName"
-        placeholder="Jamie Rivera"
+        placeholder={t("namePlaceholder")}
         value={fullName}
         onChange={(e) => setFullName(sanitizeName(e.target.value))}
         error={errors.fullName}
         autoComplete="name"
       />
       <Field
-        label="Email"
+        label={t("emailLabel")}
         name="email"
         type="email"
-        placeholder="jamie@example.com"
+        placeholder={t("emailPlaceholder")}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         error={errors.email}
         autoComplete="email"
       />
       <Field
-        label="Password"
+        label={t("passwordLabel")}
         name="password"
         type="password"
-        placeholder="At least 8 characters"
+        placeholder={t("registerPasswordPlaceholder")}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={errors.password}
@@ -140,21 +141,19 @@ export function RegisterForm({
       />
 
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
-        {submitting ? "Creating account…" : "Create account"}
+        {submitting ? t("creatingAccount") : t("registerCta")}
       </Button>
 
-      <p className="text-[13px] text-ink-muted">
-        We&apos;ll only use your email to send trip confirmations.
-      </p>
+      <p className="text-[13px] text-ink-muted">{t("emailNote")}</p>
       <p className="text-sm text-ink">
-        Already have an account?{" "}
+        {t("haveAccount")}{" "}
         {onSwitch ? (
           <button type="button" onClick={onSwitch} className="underline">
-            Log in
+            {t("logInLink")}
           </button>
         ) : (
           <Link href="/login" className="underline">
-            Log in
+            {t("logInLink")}
           </Link>
         )}
       </p>

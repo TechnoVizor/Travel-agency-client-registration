@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -27,18 +28,17 @@ function GoogleG() {
 }
 
 export function GoogleButton() {
+  const t = useTranslations("forms");
   return (
     <Button
       type="button"
       variant="outline"
       size="cta"
       className="w-full gap-2.5"
-      onClick={() =>
-        toast("Google sign-in isn't available in this demo yet.")
-      }
+      onClick={() => toast(t("googleDemoToast"))}
     >
       <GoogleG />
-      Continue with Google
+      {t("continueWithGoogle")}
     </Button>
   );
 }

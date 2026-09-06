@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
@@ -22,6 +23,7 @@ import {
 const MIN_FILL_TIME_MS = 1500;
 
 export function ContactForm() {
+  const t = useTranslations("forms");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -39,18 +41,18 @@ export function ContactForm() {
     const trimmedName = name.trim();
     const trimmedMessage = message.trim();
 
-    if (!trimmedName) next.name = "Enter your name";
-    else if (trimmedName.length > NAME_MAX_LENGTH) next.name = "Name is too long";
-    else if (!isValidName(trimmedName)) next.name = "Name can only contain letters";
+    if (!trimmedName) next.name = t("errNameRequiredShort");
+    else if (trimmedName.length > NAME_MAX_LENGTH) next.name = t("errNameLong");
+    else if (!isValidName(trimmedName)) next.name = t("errNameLetters");
 
-    if (!isEmail(email)) next.email = "Enter a valid email address";
+    if (!isEmail(email)) next.email = t("errEmail");
 
     if (trimmedMessage.length < MESSAGE_MIN_LENGTH) {
-      next.message = `Enter at least ${MESSAGE_MIN_LENGTH} characters`;
+      next.message = t("errMessageShort", { min: MESSAGE_MIN_LENGTH });
     } else if (trimmedMessage.length > MESSAGE_MAX_LENGTH) {
-      next.message = "Message is too long";
+      next.message = t("errMessageLong");
     } else if (looksLikeSpam(trimmedName, trimmedMessage)) {
-      next.message = "Please remove links from your message";
+      next.message = t("errMessageLinks");
     }
 
     setErrors(next);
@@ -71,9 +73,9 @@ export function ContactForm() {
       await inquiriesApi.create({ name: name.trim(), email: email.trim(), message: message.trim() });
       setDone(true);
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : "Something went wrong. Try again.";
-      toast.error(message);
+      const errorMessage =
+        err instanceof ApiError ? err.message : t("submitError");
+      toast.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
@@ -82,8 +84,8 @@ export function ContactForm() {
   if (done) {
     return (
       <div>
-        <h2 className="text-xl font-bold text-ink">Message sent</h2>
-        <p className="mt-2 text-ink-muted">We reply within one business day.</p>
+        <h2 className="text-xl font-bold text-ink">{t("contactDoneTitle")}</h2>
+        <p className="mt-2 text-ink-muted">{t("contactDoneBody")}</p>
       </div>
     );
   }
@@ -95,7 +97,7 @@ export function ContactForm() {
           "website" field to fill in. Any value here marks the submission
           as spam. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Leave this field empty</label>
+        <label htmlFor="website">{t("honeypotLabel")}</label>
         <input
           id="website"
           name="website"
@@ -108,9 +110,9 @@ export function ContactForm() {
       </div>
 
       <Field
-        label="Name"
+        label={t("contactNameLabel")}
         name="name"
-        placeholder="Your name"
+        placeholder={t("contactNamePlaceholder")}
         value={name}
         onChange={(e) => setName(sanitizeName(e.target.value))}
         error={errors.name}
@@ -118,10 +120,10 @@ export function ContactForm() {
         maxLength={NAME_MAX_LENGTH}
       />
       <Field
-        label="Email"
+        label={t("emailLabel")}
         name="email"
         type="email"
-        placeholder="you@example.com"
+        placeholder={t("contactEmailPlaceholder")}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         error={errors.email}
@@ -129,7 +131,7 @@ export function ContactForm() {
       />
       <label className="grid gap-1.5">
         <div className="flex items-baseline justify-between">
-          <span className="text-[13px] text-ink-muted">Message</span>
+          <span className="text-[13px] text-ink-muted">{t("messageLabel")}</span>
           <span className="text-[12px] text-ink-muted-soft">
             {message.length} / {MESSAGE_MAX_LENGTH}
           </span>
@@ -137,7 +139,7 @@ export function ContactForm() {
         <textarea
           value={message}
           onChange={(e) => setMessage(sanitizeMessage(e.target.value))}
-          placeholder="How can we help?"
+          placeholder={t("messagePlaceholder")}
           rows={5}
           maxLength={MESSAGE_MAX_LENGTH}
           className="max-h-64 min-h-[120px] resize-y rounded-sm border border-hairline bg-transparent px-3 py-2.5 text-base text-ink outline-none transition-colors focus:border-ink"
@@ -145,7 +147,7 @@ export function ContactForm() {
         {errors.message && <p className="text-sm text-destructive">{errors.message}</p>}
       </label>
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
-        {submitting ? "Sending…" : "Send message"}
+        {submitting ? t("sending") : t("sendMessage")}
       </Button>
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
@@ -11,6 +12,7 @@ import { saveSession } from "@/lib/session";
 import { isEmail, type FieldErrors } from "@/lib/validation";
 
 export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
+  const t = useTranslations("forms");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -19,8 +21,8 @@ export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!isEmail(email)) next.email = "Enter a valid email address";
-    if (!password) next.password = "Enter your password";
+    if (!isEmail(email)) next.email = t("errEmail");
+    if (!password) next.password = t("errPasswordRequired");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -35,8 +37,7 @@ export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
       window.dispatchEvent(new Event("storage"));
       setDone(true);
     } catch (err) {
-      const message =
-        err instanceof ApiError ? err.message : "Something went wrong. Try again.";
+      const message = err instanceof ApiError ? err.message : t("submitError");
       toast.error(message);
       setErrors({ password: message });
     } finally {
@@ -47,10 +48,12 @@ export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
   if (done) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-ink">Welcome back</h1>
-        <p className="mt-2 mb-8 text-ink-muted">You&apos;re logged in as {email}.</p>
+        <h1 className="text-2xl font-bold text-ink">{t("loginDoneTitle")}</h1>
+        <p className="mt-2 mb-8 text-ink-muted">
+          {t("loginDoneBody", { email })}
+        </p>
         <Link href="/" className="text-sm font-medium text-ink underline">
-          Back to home
+          {t("backToHome")}
         </Link>
       </div>
     );
@@ -59,33 +62,35 @@ export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
   return (
     <form onSubmit={onSubmit} className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Log in</h1>
-        <p className="mt-1 text-ink-muted">Welcome back to Farhaven.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          {t("loginTitle")}
+        </h1>
+        <p className="mt-1 text-ink-muted">{t("loginSubtitle")}</p>
       </div>
 
       <GoogleButton />
 
       <div className="flex items-center gap-3 text-[13px] text-ink-muted">
         <span className="h-px flex-1 bg-hairline" />
-        or
+        {t("orDivider")}
         <span className="h-px flex-1 bg-hairline" />
       </div>
 
       <Field
-        label="Email"
+        label={t("emailLabel")}
         name="email"
         type="email"
-        placeholder="jamie@example.com"
+        placeholder={t("emailPlaceholder")}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         error={errors.email}
         autoComplete="email"
       />
       <Field
-        label="Password"
+        label={t("passwordLabel")}
         name="password"
         type="password"
-        placeholder="Your password"
+        placeholder={t("loginPasswordPlaceholder")}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={errors.password}
@@ -93,18 +98,18 @@ export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
       />
 
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
-        {submitting ? "Logging in…" : "Log in"}
+        {submitting ? t("loggingIn") : t("loginTitle")}
       </Button>
 
       <p className="text-sm text-ink">
-        New to Farhaven?{" "}
+        {t("noAccount")}{" "}
         {onSwitch ? (
           <button type="button" onClick={onSwitch} className="underline">
-            Create an account
+            {t("createAccountLink")}
           </button>
         ) : (
           <Link href="/register" className="underline">
-            Create an account
+            {t("createAccountLink")}
           </Link>
         )}
       </p>
