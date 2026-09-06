@@ -7,6 +7,7 @@ import { Compass, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { WhereField, WhenField, WhoField, SearchButton } from "@/components/home/search-fields";
 import { AccountControls } from "@/components/site/account-controls";
+import { SiteDock } from "@/components/site/site-dock";
 import { useSearchDock } from "@/lib/search-dock-context";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -44,12 +45,11 @@ export function SiteHeader() {
   const showSearch = docked && isHome && !open;
 
   // Once merged, scrolling another COLLAPSE_DISTANCE past the point where
-  // docking happened folds the whole pill away into a small globe tab
-  // pinned to the right edge, a second, further stage of the same scroll
-  // gesture rather than a separate trigger.
+  // docking happened slides the whole pill up off the top of the screen
+  // and brings the bottom dock up in its place, a second, further stage of
+  // the same scroll gesture rather than a separate trigger.
   const COLLAPSE_DISTANCE = 160;
   const [collapsed, setCollapsed] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const dockScrollRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -58,7 +58,6 @@ export function SiteHeader() {
     } else {
       dockScrollRef.current = null;
       setCollapsed(false);
-      setMenuOpen(false);
     }
   }, [showSearch]);
 
@@ -70,19 +69,6 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => {
-    if (!collapsed) setMenuOpen(false);
-  }, [collapsed]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
 
   // A brief window where the pill goes gooey (SVG blur+contrast, the
   // classic metaball trick) right as the second row grows in or collapses
@@ -298,65 +284,9 @@ export function SiteHeader() {
         )}
       </div>
 
-      {/* Globe bookmark: grows in from the right edge on the same timing as
-          the pill fades away, so the two read as one shape handing off
-          rather than an unrelated element appearing. Click expands a flyout
-          menu in place, no scrolling, the page position doesn't move. */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-20" onClick={() => setMenuOpen(false)} />
-      )}
-      <button
-        type="button"
-        onClick={() => setMenuOpen((v) => !v)}
-        aria-label="Open menu"
-        aria-expanded={menuOpen}
-        className={cn(
-          "fixed right-0 top-1/2 z-30 flex size-14 -translate-y-1/2 items-center justify-center rounded-l-full bg-rausch text-white shadow-float transition-all duration-300 ease-out hover:bg-rausch-active",
-          collapsed
-            ? "translate-x-0 scale-100 opacity-100"
-            : "pointer-events-none translate-x-16 scale-75 opacity-0",
-        )}
-      >
-        <Compass className="size-6" strokeWidth={2} />
-      </button>
-
-      <div
-        className={cn(
-          "fixed right-4 top-1/2 z-30 w-72 origin-right -translate-y-1/2 rounded-2xl border border-hairline bg-white p-3 shadow-float transition-all duration-200 ease-out",
-          menuOpen && collapsed
-            ? "translate-x-0 scale-100 opacity-100"
-            : "pointer-events-none translate-x-4 scale-95 opacity-0",
-        )}
-      >
-        <nav className="flex flex-col gap-0.5 border-b border-hairline-soft pb-2">
-          {NAV.map((item) => {
-            const active =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={cn(
-                  "rounded-lg px-3 py-2 text-sm",
-                  active ? "font-semibold text-rausch" : "text-ink-body hover:bg-surface-soft",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="flex flex-wrap items-center justify-center gap-1 border-b border-hairline-soft py-2">
-          <WhereField compact />
-          <WhenField compact />
-          <WhoField compact />
-          <SearchButton compact />
-        </div>
-        <div className="pt-2">
-          <AccountControls client={client} signOut={signOut} className="flex-col items-stretch" />
-        </div>
-      </div>
+      {/* Once the pill has slid up off the top, the dock rises from the
+          bottom edge to carry navigation for the rest of the page. */}
+      <SiteDock open={collapsed} pathname={pathname} client={client} />
     </header>
   );
 }
