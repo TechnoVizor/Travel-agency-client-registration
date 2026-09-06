@@ -5,7 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ArticleHero } from "@/components/ui/article-hero";
 import { getJournalPost } from "@/lib/catalog";
-import { pageMeta, clampDescription } from "@/lib/seo";
+import { pageMeta, clampDescription, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export async function generateMetadata({
   params,
@@ -39,8 +40,21 @@ export default async function JournalPostPage({
 
   const paragraphs = (post.body ?? post.excerpt).split("\n\n");
 
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt,
+    image: [post.photoUrl],
+    url: `${SITE_URL}/journal/${slug}`,
+    ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
+    author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  };
+
   return (
     <>
+      <JsonLd data={articleLd} />
       <div className="mx-auto max-w-[720px] px-5 pt-8 md:px-10">
         <Link
           href="/journal"

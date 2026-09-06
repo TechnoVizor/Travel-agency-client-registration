@@ -11,7 +11,8 @@ import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
 import { getTranslations } from "next-intl/server";
 import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
-import { pageMeta, clampDescription } from "@/lib/seo";
+import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import type { ItineraryStop, Review } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -92,8 +93,63 @@ export default async function TourDetailPage({
   const shownReviews = reviews.slice(0, 4);
   const restReviews = reviews.slice(4);
 
+  const canonicalUrl = `${SITE_URL}/tours/${slug}`;
+  const abs = (u: string) => (u.startsWith("http") ? u : `${SITE_URL}${u}`);
+  const tourLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: tour.title,
+    description: clampDescription(tour.summary, 300),
+    url: canonicalUrl,
+    image: tour.gallery.map(abs),
+    touristType: tour.groupType,
+    offers: {
+      "@type": "Offer",
+      price: Math.round(tour.priceCents / 100),
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: canonicalUrl,
+    },
+    itinerary: {
+      "@type": "ItemList",
+      numberOfItems: tour.itinerary.length,
+      itemListElement: tour.itinerary.map((stop, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "TouristAttraction",
+          name: stop.title,
+          description: stop.text,
+        },
+      })),
+    },
+    ...(stats.total > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(stats.average.toFixed(2)),
+            reviewCount: stats.total,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          review: reviews.map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.authorName },
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: r.rating,
+              bestRating: 5,
+              worstRating: 1,
+            },
+            reviewBody: r.text,
+          })),
+        }
+      : {}),
+  };
+
   return (
     <>
+      <JsonLd data={tourLd} />
       <div className="mx-auto max-w-[1100px] px-5 pt-8 md:px-10">
         <Link
           href="/destinations"
