@@ -214,6 +214,11 @@
     ],
     "whyTitle": "Why travel with us"
   },
+  "journal": {
+    "backToJournal": "Back to journal",
+    "heading": "Journal",
+    "kicker": "Stories · guides · trip notes"
+  },
   "nav": {
     "about": "About",
     "backToSearch": "Back to search",

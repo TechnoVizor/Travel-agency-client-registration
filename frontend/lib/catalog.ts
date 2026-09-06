@@ -13,12 +13,12 @@ import type {
   TourDetail,
 } from "./types";
 
-// Catalogue reads for Server Components. Revalidate hourly; fall back to the
+// Catalogue reads for Server Components. Revalidate every 60s; fall back to the
 // bundled seed data if the API is unreachable so pages always render.
 
 async function safe<T>(path: string, fallback: T): Promise<T> {
   try {
-    return await api<T>(path, { next: { revalidate: 3600 } } as RequestInit);
+    return await api<T>(path, { next: { revalidate: 60 } } as RequestInit);
   } catch {
     return fallback;
   }
@@ -34,7 +34,7 @@ export const getJournal = () =>
 
 export async function getTour(slug: string): Promise<Tour | undefined> {
   try {
-    return await api<Tour>(`/tours/${slug}`, { next: { revalidate: 3600 } } as RequestInit);
+    return await api<Tour>(`/tours/${slug}`, { next: { revalidate: 60 } } as RequestInit);
   } catch {
     return FALLBACK_TOURS.find((t) => t.slug === slug);
   }
@@ -47,7 +47,7 @@ export async function getTourDetail(
   const locale = await getLocale();
   try {
     return await api<TourDetail>(`/tours/${slug}?locale=${locale}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 60 },
     } as RequestInit);
   } catch {
     return undefined;
@@ -57,7 +57,7 @@ export async function getTourDetail(
 export async function getTourReviews(slug: string): Promise<Review[]> {
   try {
     return await api<Review[]>(`/tours/${slug}/reviews`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 60 },
     } as RequestInit);
   } catch {
     return [];

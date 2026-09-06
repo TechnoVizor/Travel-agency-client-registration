@@ -137,6 +137,10 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "howWasTrip", "How was the trip?"),
 		cb("tour", "postReview", "Post review"),
 		cb("tour", "starAria", "{count, plural, one {# star} other {# stars}}"),
+
+		cb("journal", "kicker", "Stories · guides · trip notes"),
+		cb("journal", "heading", "Journal"),
+		cb("journal", "backToJournal", "Back to journal"),
 		cb("destinations", "heading", "Tours & destinations"),
 		cb("destinations", "subtitle", "{count} small-group trips · 6 continents"),
 		cb("destinations", "filteredCount", "{count, plural, one {# trip} other {# trips}} in {where}"),
