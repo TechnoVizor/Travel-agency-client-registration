@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Hero } from "@/components/home/hero";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { SectionHeading } from "@/components/home/section-heading";
@@ -13,7 +14,8 @@ import { getTours, getExperiences, getJournal } from "@/lib/catalog";
 import { DESTINATIONS } from "@/lib/seed-data";
 
 export default async function Home() {
-  const [tours, experiences, journal] = await Promise.all([
+  const [t, tours, experiences, journal] = await Promise.all([
+    getTranslations("home"),
     getTours(),
     getExperiences(),
     getJournal(),
@@ -34,14 +36,14 @@ export default async function Home() {
         <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
-            <TourCarousel tours={tours} title="Popular tours" seeAllHref="/destinations" />
+            <TourCarousel tours={tours} title={t("popularTours")} seeAllHref="/destinations" seeAllLabel={t("seeAll")} />
           </section>
         </Reveal>
 
         <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
-            <SectionHeading title="New experiences" />
+            <SectionHeading title={t("newExperiences")} />
             <div className="grid auto-rows-[200px] grid-flow-dense grid-cols-2 gap-4 sm:grid-cols-4 sm:auto-rows-[220px]">
               {experiences.map((experience, index) => (
                 <ExperienceCard key={experience.id} experience={experience} index={index} />
@@ -53,7 +55,7 @@ export default async function Home() {
         <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
-            <SectionHeading title="Popular destinations" seeAllHref="/destinations" />
+            <SectionHeading title={t("popularDestinations")} seeAllHref="/destinations" seeAllLabel={t("seeAll")} />
           </section>
         </Reveal>
       </div>
@@ -66,7 +68,7 @@ export default async function Home() {
         <hr className="mt-12 border-hairline" />
         <Reveal className="pb-4 pt-12">
           <section>
-            <SectionHeading title="From the journal" seeAllHref="/journal" />
+            <SectionHeading title={t("fromTheJournal")} seeAllHref="/journal" seeAllLabel={t("seeAll")} />
             <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
               {journal.map((post, i) => (
                 <JournalCard key={post.id} post={post} index={i} />

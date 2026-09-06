@@ -1,23 +1,22 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { NearbyMap } from "@/components/home/nearby-map";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { formatPrice } from "@/lib/catalog";
 import type { Tour } from "@/lib/types";
 
-export function NearbySection({ shortTrips }: { shortTrips: Tour[] }) {
+export async function NearbySection({ shortTrips }: { shortTrips: Tour[] }) {
+  const t = await getTranslations("home");
   return (
     <section className="mt-16 overflow-hidden bg-surface-soft py-16 lg:py-20">
       <div className="mx-auto max-w-xl px-5 text-center md:px-10">
         <p className="mb-3 font-mono text-xs uppercase tracking-wider text-ink-muted">
-          Weekend trips
+          {t("weekendTrips")}
         </p>
         <h2 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
-          <TextReveal text="Short trips near you" />
+          <TextReveal text={t("shortTripsTitle")} />
         </h2>
-        <p className="mt-2 text-ink-muted">
-          Weekend-length getaways you can book on short notice. See
-          what&apos;s close by.
-        </p>
+        <p className="mt-2 text-ink-muted">{t("shortTripsSubtitle")}</p>
       </div>
 
       {/* Full-bleed map, edges dissolved into the band. */}

@@ -11,10 +11,12 @@ export function TourCarousel({
   tours,
   title,
   seeAllHref,
+  seeAllLabel = "See all",
 }: {
   tours: Tour[];
   title: string;
   seeAllHref?: string;
+  seeAllLabel?: string;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -66,7 +68,7 @@ export function TourCarousel({
             href={seeAllHref}
             className="text-sm font-medium text-ink underline-offset-4 hover:underline"
           >
-            See all
+            {seeAllLabel}
           </Link>
         )}
       </div>

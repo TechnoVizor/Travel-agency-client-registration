@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { HeroSearch } from "@/components/home/hero-search";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ const TRANSITION_MS = 700;
 type Layer = { id: number; index: number };
 
 export function Hero() {
+  const t = useTranslations("home");
   const [index, setIndex] = useState(0);
   const [layers, setLayers] = useState<Layer[]>([{ id: 0, index: 0 }]);
   const [activeId, setActiveId] = useState(0);
@@ -64,12 +66,9 @@ export function Hero() {
 
           <div className="absolute inset-0 z-10 flex flex-col justify-center gap-5 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-14 lg:px-16">
             <h1 className="tracking-display max-w-2xl text-3xl font-bold leading-[1.05] text-white md:text-5xl lg:text-6xl">
-              <TextReveal text="Inspiration for future getaways" />
+              <TextReveal text={t("heroTitle")} />
             </h1>
-            <p className="max-w-md text-white/90">
-              Small-group trips and tailor-made itineraries, planned by travelers
-              who&apos;ve been there.
-            </p>
+            <p className="max-w-md text-white/90">{t("heroSubtitle")}</p>
           </div>
 
           {/* Slim progress ticks: the current one fills over the auto-advance

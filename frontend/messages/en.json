@@ -170,6 +170,43 @@
       }
     ]
   },
+  "home": {
+    "ctaButton": "Find your tour",
+    "ctaSubtitle": "Browse the full catalogue and find the trip that fits.",
+    "ctaTitle": "Your next trip is one click away",
+    "fromTheJournal": "From the journal",
+    "heroSubtitle": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
+    "heroTitle": "Inspiration for future getaways",
+    "mapEnable": "Enable location",
+    "mapPrompt": "Allow location access to see trips near you",
+    "mapUnavailable": "Location unavailable, showing Lisbon",
+    "newExperiences": "New experiences",
+    "popularDestinations": "Popular destinations",
+    "popularTours": "Popular tours",
+    "seeAll": "See all",
+    "shortTripsSubtitle": "Weekend-length getaways you can book on short notice. See what's close by.",
+    "shortTripsTitle": "Short trips near you",
+    "weekendTrips": "Weekend trips",
+    "whyPoints": [
+      {
+        "text": "Capped at ten travellers, always.",
+        "title": "Small groups"
+      },
+      {
+        "text": "People who live where you're going.",
+        "title": "Local guides"
+      },
+      {
+        "text": "Every itinerary tested by our own team.",
+        "title": "Routes we've walked"
+      },
+      {
+        "text": "No packed buses, no commission-driven stops.",
+        "title": "No hidden detours"
+      }
+    ],
+    "whyTitle": "Why travel with us"
+  },
   "nav": {
     "about": "About",
     "backToSearch": "Back to search",

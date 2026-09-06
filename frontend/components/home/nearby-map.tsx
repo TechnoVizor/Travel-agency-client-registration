@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Loader2, MapPin } from "lucide-react";
@@ -22,6 +23,7 @@ const YOU_ARE_HERE_HTML = `
 type Status = "idle" | "locating" | "granted" | "denied";
 
 export function NearbyMap({ className }: { className?: string } = {}) {
+  const t = useTranslations("home");
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -127,7 +129,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
               <MapPin className="size-6" />
             </span>
             <p className="text-sm font-medium text-ink">
-              Allow location access to see trips near you
+              {t("mapPrompt")}
             </p>
             <button
               type="button"
@@ -138,7 +140,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
               {status === "locating" ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
-                "Enable location"
+                t("mapEnable")
               )}
             </button>
           </div>
@@ -147,7 +149,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
 
       {status === "denied" && (
         <p className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs text-ink-muted shadow-float">
-          Location unavailable, showing Lisbon
+          {t("mapUnavailable")}
         </p>
       )}
     </div>
