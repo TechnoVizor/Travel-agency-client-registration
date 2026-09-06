@@ -8,6 +8,7 @@ import { TourCard } from "@/components/home/tour-card";
 import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
+import { getTranslations } from "next-intl/server";
 import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
 import type { ItineraryStop, Review } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,8 @@ export default async function TourDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [tour, reviews, allTours] = await Promise.all([
+  const [t, tour, reviews, allTours] = await Promise.all([
+    getTranslations("tour"),
     getTourDetail(slug),
     getTourReviews(slug),
     getTours(),
@@ -55,16 +57,16 @@ export default async function TourDetailPage({
   ].slice(0, 3);
 
   const gettingThere: [string, string][] = [
-    ["Meeting point", tour.meetingPoint.address],
-    ["Directions", tour.meetingPoint.directions],
-    ["Getting around", tour.meetingPoint.transit],
+    [t("meetingPoint"), tour.meetingPoint.address],
+    [t("directions"), tour.meetingPoint.directions],
+    [t("gettingAround"), tour.meetingPoint.transit],
   ];
 
   const facts = [
-    { label: "Duration", value: `${tour.durationDays} days` },
-    { label: "Group", value: tour.groupType },
-    { label: "Languages", value: "English" },
-    { label: "Cancellation", value: "Free 48h" },
+    { label: t("factDuration"), value: t("daysCount", { count: tour.durationDays }) },
+    { label: t("factGroup"), value: tour.groupType },
+    { label: t("factLanguages"), value: t("valLanguages") },
+    { label: t("factCancellation"), value: t("valCancellation") },
   ];
 
   const previewStops = tour.itinerary.slice(0, ITINERARY_PREVIEW);
@@ -80,14 +82,14 @@ export default async function TourDetailPage({
           className="inline-flex items-center gap-1.5 text-sm text-ink"
         >
           <ArrowLeft className="size-4" />
-          Back to destinations
+          {t("backToDestinations")}
         </Link>
       </div>
 
       <TourGallery
         photos={tour.gallery}
         title={tour.title}
-        kicker={`${tour.country} · ${tour.durationDays} days`}
+        kicker={`${tour.country} · ${t("daysCount", { count: tour.durationDays })}`}
         alt={tour.title}
       />
 
@@ -100,7 +102,7 @@ export default async function TourDetailPage({
           >
             <Star className="size-4 fill-ink text-ink" />
             <span className="font-semibold">{stats.average.toFixed(2)}</span>
-            <span className="text-ink-muted">· {stats.total} reviews</span>
+            <span className="text-ink-muted">· {t("reviewsCount", { count: stats.total })}</span>
           </a>
           <dl className="flex flex-wrap divide-x divide-hairline">
             {facts.map((f) => (
@@ -122,7 +124,7 @@ export default async function TourDetailPage({
               <hr className="border-hairline" />
               <Reveal className="pt-10">
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text="Overview" />
+                  <TextReveal text={t("overview")} />
                 </h2>
                 <p className="mt-4 max-w-prose text-ink-body">{tour.summary}</p>
                 <ul className="mt-6 grid gap-2.5">
@@ -144,7 +146,7 @@ export default async function TourDetailPage({
               <hr className="mt-12 border-hairline" />
               <Reveal className="pt-10">
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text="What's included" />
+                  <TextReveal text={t("included")} />
                 </h2>
                 <div className="mt-5 grid gap-x-10 gap-y-3 sm:grid-cols-2">
                   <ul className="grid gap-3">
@@ -175,7 +177,7 @@ export default async function TourDetailPage({
               <hr className="mt-12 border-hairline" />
               <Reveal className="pt-10">
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text="Day by day" />
+                  <TextReveal text={t("dayByDay")} />
                 </h2>
                 <ol className="mt-6 divide-y divide-hairline">
                   {previewStops.map((stop, i) => (
@@ -186,9 +188,9 @@ export default async function TourDetailPage({
                   <details className="group">
                     <summary className="mt-5 inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
                       <span className="group-open:hidden">
-                        Show {restStops.length} more {restStops.length === 1 ? "day" : "days"}
+                        {t("showMoreDays", { count: restStops.length })}
                       </span>
-                      <span className="hidden group-open:inline">Show less</span>
+                      <span className="hidden group-open:inline">{t("showLess")}</span>
                     </summary>
                     <ol className="divide-y divide-hairline border-t border-hairline">
                       {restStops.map((stop, i) => (
@@ -209,7 +211,7 @@ export default async function TourDetailPage({
               <hr className="mt-12 border-hairline" />
               <Reveal className="pt-10">
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text="Getting there" />
+                  <TextReveal text={t("gettingThere")} />
                 </h2>
                 <dl className="mt-6 divide-y divide-hairline border-t border-hairline">
                   {gettingThere.map(([k, v]) => (
@@ -223,7 +225,7 @@ export default async function TourDetailPage({
                 </dl>
 
                 <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                  What to bring
+                  {t("whatToBring")}
                 </p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {tour.whatToBring.map((item) => (
@@ -244,7 +246,7 @@ export default async function TourDetailPage({
                     rel="noreferrer"
                     className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
                   >
-                    Open in Google Maps
+                    {t("openInMaps")}
                     <ArrowUpRight className="size-3.5" />
                   </a>
                 </div>
@@ -256,7 +258,7 @@ export default async function TourDetailPage({
               <hr className="mt-12 border-hairline" />
               <Reveal className="pt-10">
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text="Reviews" />
+                  <TextReveal text={t("reviews")} />
                 </h2>
 
                 <div className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
@@ -268,10 +270,10 @@ export default async function TourDetailPage({
                       <Star className="mb-1.5 size-5 fill-ink text-ink" />
                     </div>
                     <p className="mt-1 text-sm text-ink-muted">
-                      {stats.total} reviews
+                      {t("reviewsCount", { count: stats.total })}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted-soft">
-                      Verified travellers only
+                      {t("verifiedOnly")}
                     </p>
                   </div>
 
@@ -307,9 +309,9 @@ export default async function TourDetailPage({
                   <details className="group">
                     <summary className="mt-5 inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
                       <span className="group-open:hidden">
-                        Show {restReviews.length} more reviews
+                        {t("showMoreReviews", { count: restReviews.length })}
                       </span>
-                      <span className="hidden group-open:inline">Show less</span>
+                      <span className="hidden group-open:inline">{t("showLess")}</span>
                     </summary>
                     <ul className="border-t border-hairline">
                       {restReviews.map((review) => (
@@ -321,10 +323,10 @@ export default async function TourDetailPage({
 
                 <div className="mt-10 rounded-lg border border-hairline p-6">
                   <h3 className="text-base font-semibold text-ink">
-                    Leave a review
+                    {t("leaveReview")}
                   </h3>
                   <p className="mt-1 text-sm text-ink-muted">
-                    You can review a trip once you have travelled with us.
+                    {t("leaveReviewNote")}
                   </p>
                   <ReviewForm className="mt-5" />
                 </div>
@@ -336,7 +338,7 @@ export default async function TourDetailPage({
               <hr className="mt-12 border-hairline" />
               <Reveal className="pt-10">
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text="Good to know" />
+                  <TextReveal text={t("goodToKnow")} />
                 </h2>
                 <div className="mt-4 border-t border-hairline">
                   {tour.faqs.map((faq) => (
@@ -365,27 +367,27 @@ export default async function TourDetailPage({
                 <span className="text-2xl font-bold text-ink">
                   {formatPrice(tour.priceCents)}
                 </span>
-                <span className="text-sm text-ink-muted">/ person</span>
+                <span className="text-sm text-ink-muted">{t("perPerson")}</span>
               </div>
               <Link
                 href={`/register?tour=${tour.slug}`}
                 className={cn(buttonVariants({ size: "cta" }), "mt-4 w-full")}
               >
-                Reserve
+                {t("reserve")}
               </Link>
               <p className="mt-3 text-center text-sm text-ink-muted">
-                You won&apos;t be charged yet
+                {t("notChargedYet")}
               </p>
               <ul className="mt-5 grid gap-2 border-t border-hairline pt-5 font-mono text-xs text-ink-muted">
-                <li>Free cancellation up to 48h before</li>
-                <li>Reserve now, pay later</li>
+                <li>{t("freeCancellation")}</li>
+                <li>{t("payLater")}</li>
                 <li>{tour.durationDays} days · {tour.groupType}</li>
               </ul>
             </div>
             <p className="mt-4 text-center text-sm text-ink-muted">
-              Questions?{" "}
+              {t("questions")}{" "}
               <Link href="/contact" className="text-ink underline underline-offset-4">
-                Contact us
+                {t("contactUs")}
               </Link>
             </p>
           </aside>
@@ -396,7 +398,7 @@ export default async function TourDetailPage({
             <hr className="border-hairline" />
             <Reveal className="pt-10">
               <h2 className="text-2xl font-bold tracking-tight text-ink">
-                <TextReveal text="You might also like" />
+                <TextReveal text={t("alsoLike")} />
               </h2>
               <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map((t) => (

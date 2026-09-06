@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,16 +15,17 @@ import { cn } from "@/lib/utils";
  * on a completed booking, which this front-end has no notion of.
  */
 export function ReviewForm({ className }: { className?: string }) {
+  const t = useTranslations("tour");
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!rating) {
-      toast("Pick a star rating first.");
+      toast(t("pickRating"));
       return;
     }
-    toast("Thanks. Your review is in moderation.");
+    toast(t("reviewSubmitted"));
     event.currentTarget.reset();
     setRating(0);
   }
@@ -42,7 +44,7 @@ export function ReviewForm({ className }: { className?: string }) {
             <button
               key={value}
               type="button"
-              aria-label={`${value} star${value > 1 ? "s" : ""}`}
+              aria-label={t("starAria", { count: value })}
               aria-pressed={rating === value}
               onMouseEnter={() => setHover(value)}
               onClick={() => setRating(value)}
@@ -61,18 +63,23 @@ export function ReviewForm({ className }: { className?: string }) {
         })}
       </div>
 
-      <Input name="name" placeholder="Your name" aria-label="Your name" required />
+      <Input
+        name="name"
+        placeholder={t("yourName")}
+        aria-label={t("yourName")}
+        required
+      />
 
       <textarea
         name="review"
         rows={4}
         required
-        placeholder="How was the trip?"
+        placeholder={t("howWasTrip")}
         className="w-full rounded-lg border border-hairline bg-transparent px-3 py-2 text-sm text-ink transition-colors placeholder:text-ink-muted-soft focus:border-ink focus:outline-none"
       />
 
       <Button type="submit" size="cta" className="w-fit px-8">
-        Post review
+        {t("postReview")}
       </Button>
     </form>
   );
