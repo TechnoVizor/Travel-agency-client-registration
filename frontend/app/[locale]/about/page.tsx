@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { MapPin, Users, BadgeCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { CountUp } from "@/components/ui/count-up";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "About" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("about") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/about" });
+}
 
 const ICONS = [MapPin, Users, BadgeCheck];
 

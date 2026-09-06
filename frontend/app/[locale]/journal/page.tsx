@@ -3,8 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { JournalCard } from "@/components/home/journal-card";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { getJournal } from "@/lib/catalog";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Journal" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("journal") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/journal" });
+}
 
 export default async function JournalPage() {
   const [t, posts] = await Promise.all([

@@ -8,9 +8,14 @@ import { CityLink } from "@/components/home/city-link";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { getTours } from "@/lib/catalog";
+import { pageMeta } from "@/lib/seo";
 import type { DestinationCity } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Destinations" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("destinations") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/destinations" });
+}
 
 export default async function DestinationsPage({
   searchParams,

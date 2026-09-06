@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { Accessibility as AccessibilityIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Accessibility" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("accessibility") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/accessibility" });
+}
 
 export default async function AccessibilityPage() {
   const [t, tc] = await Promise.all([

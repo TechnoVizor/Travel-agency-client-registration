@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 import { AuthView, AuthShellFallback } from "@/components/ui/auth-view";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Register" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("register") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/register", noIndex: true });
+}
 
 export default function RegisterPage() {
   return (

@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms of service" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("terms") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/terms" });
+}
 
 export default async function TermsPage() {
   const t = await getTranslations("legal");

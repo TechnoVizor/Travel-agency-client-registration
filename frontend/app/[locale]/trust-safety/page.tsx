@@ -3,8 +3,13 @@ import { ShieldCheck, Lock, PhoneCall, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
 import { CtaBand } from "@/components/home/cta-band";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Trust & safety" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("trust") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/trust-safety" });
+}
 
 const ICONS = [ShieldCheck, Lock, PhoneCall, Star];
 

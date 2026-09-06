@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ContactForm } from "@/components/forms/contact-form";
 import { TextReveal } from "@/components/ui/text-reveal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Contact" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("contact") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/contact" });
+}
 
 const CONTACT_PHOTO = "/contact-photo.jpg";
 const WINDOW_INSET = { top: "12%", right: "54%", bottom: "34%", left: "12%" };

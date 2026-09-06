@@ -418,8 +418,68 @@
     "who": "Who"
   },
   "seo": {
+    "about": {
+      "description": "Farhaven has designed small-group and tailor-made trips since 2014, run with local guides on routes we've walked ourselves.",
+      "title": "About Farhaven"
+    },
+    "accessibility": {
+      "description": "Farhaven works toward WCAG 2.1 AA: keyboard navigation, sufficient contrast, and screen-reader-friendly markup. Tell us where we fall short.",
+      "title": "Accessibility"
+    },
+    "cancellations": {
+      "description": "How Farhaven refunds work: full refund 30+ days before departure, 50% at 15-29 days, plus free one-time rescheduling.",
+      "title": "Cancellation options"
+    },
+    "contact": {
+      "description": "Questions about a trip or a booking? Reach the Farhaven team by phone, email, or the contact form. We reply within one business day.",
+      "title": "Contact"
+    },
+    "destinations": {
+      "description": "Browse every Farhaven small-group trip by destination, from beach escapes to mountain treks and city breaks across six continents.",
+      "title": "Tours & destinations"
+    },
+    "help": {
+      "description": "Answers to common questions about booking, changing dates, what's included, group discounts, and reaching your guide.",
+      "title": "Help center"
+    },
+    "home": {
+      "description": "Small-group trips and tailor-made itineraries, planned by travelers who've been there. Browse tours, destinations, and trip notes from the road.",
+      "title": "Farhaven: small-group trips and tailor-made itineraries"
+    },
+    "journal": {
+      "description": "Travel stories, destination guides, and trip notes from the Farhaven team, written from the road.",
+      "title": "Journal"
+    },
+    "login": {
+      "description": "Log in to your Farhaven account to see your itineraries, saved trips, and booking confirmations.",
+      "title": "Log in"
+    },
+    "privacy": {
+      "description": "What Farhaven collects, how we use it, who we share booking details with, and how to access or delete your data.",
+      "title": "Privacy policy"
+    },
+    "profile": {
+      "description": "Manage your Farhaven account, saved trips, and trip history.",
+      "title": "Your profile"
+    },
+    "register": {
+      "description": "Create a free Farhaven account to save trips and keep every itinerary and confirmation in one place.",
+      "title": "Create your account"
+    },
     "siteDescription": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
-    "siteTitle": "Farhaven: small-group trips and tailor-made itineraries"
+    "siteTitle": "Farhaven: small-group trips and tailor-made itineraries",
+    "sitemap": {
+      "description": "Every page on Farhaven in one place: tours, destinations, journal, help, and account pages.",
+      "title": "Sitemap"
+    },
+    "terms": {
+      "description": "The terms that apply to booking a trip with Farhaven: bookings, payments, cancellations, traveler conduct, and liability.",
+      "title": "Terms of service"
+    },
+    "trust": {
+      "description": "Vetted local guides, PCI-compliant payments, 24/7 traveler support, and reviews only from travelers who completed a trip.",
+      "title": "Trust & safety"
+    }
   },
   "sitemap": {
     "intro": "Every page on Farhaven, in one place.",

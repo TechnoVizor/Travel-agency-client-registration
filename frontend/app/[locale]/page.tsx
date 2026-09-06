@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { DestinationCity } from "@/lib/types";
+import { pageMeta } from "@/lib/seo";
 import { Hero } from "@/components/home/hero";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { SectionHeading } from "@/components/home/section-heading";
@@ -12,6 +14,12 @@ import { WhyStrip } from "@/components/home/why-strip";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("home") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/", absoluteTitle: true });
+}
 
 export default async function Home() {
   const [t, td, tours, experiences, journal] = await Promise.all([

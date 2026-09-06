@@ -21,6 +21,68 @@ func seedContentBlocks(db *gorm.DB) error {
 	blocks := []models.ContentBlock{
 		cb("seo", "siteTitle", "Farhaven: small-group trips and tailor-made itineraries"),
 		cb("seo", "siteDescription", "Small-group trips and tailor-made itineraries, planned by travelers who've been there."),
+		// Per-route <title> + meta description. Dynamic routes (tour, journal
+		// post) build these from their own content instead.
+		cb("seo", "home", map[string]string{
+			"title":       "Farhaven: small-group trips and tailor-made itineraries",
+			"description": "Small-group trips and tailor-made itineraries, planned by travelers who've been there. Browse tours, destinations, and trip notes from the road.",
+		}),
+		cb("seo", "destinations", map[string]string{
+			"title":       "Tours & destinations",
+			"description": "Browse every Farhaven small-group trip by destination, from beach escapes to mountain treks and city breaks across six continents.",
+		}),
+		cb("seo", "journal", map[string]string{
+			"title":       "Journal",
+			"description": "Travel stories, destination guides, and trip notes from the Farhaven team, written from the road.",
+		}),
+		cb("seo", "about", map[string]string{
+			"title":       "About Farhaven",
+			"description": "Farhaven has designed small-group and tailor-made trips since 2014, run with local guides on routes we've walked ourselves.",
+		}),
+		cb("seo", "contact", map[string]string{
+			"title":       "Contact",
+			"description": "Questions about a trip or a booking? Reach the Farhaven team by phone, email, or the contact form. We reply within one business day.",
+		}),
+		cb("seo", "help", map[string]string{
+			"title":       "Help center",
+			"description": "Answers to common questions about booking, changing dates, what's included, group discounts, and reaching your guide.",
+		}),
+		cb("seo", "cancellations", map[string]string{
+			"title":       "Cancellation options",
+			"description": "How Farhaven refunds work: full refund 30+ days before departure, 50% at 15-29 days, plus free one-time rescheduling.",
+		}),
+		cb("seo", "trust", map[string]string{
+			"title":       "Trust & safety",
+			"description": "Vetted local guides, PCI-compliant payments, 24/7 traveler support, and reviews only from travelers who completed a trip.",
+		}),
+		cb("seo", "accessibility", map[string]string{
+			"title":       "Accessibility",
+			"description": "Farhaven works toward WCAG 2.1 AA: keyboard navigation, sufficient contrast, and screen-reader-friendly markup. Tell us where we fall short.",
+		}),
+		cb("seo", "sitemap", map[string]string{
+			"title":       "Sitemap",
+			"description": "Every page on Farhaven in one place: tours, destinations, journal, help, and account pages.",
+		}),
+		cb("seo", "privacy", map[string]string{
+			"title":       "Privacy policy",
+			"description": "What Farhaven collects, how we use it, who we share booking details with, and how to access or delete your data.",
+		}),
+		cb("seo", "terms", map[string]string{
+			"title":       "Terms of service",
+			"description": "The terms that apply to booking a trip with Farhaven: bookings, payments, cancellations, traveler conduct, and liability.",
+		}),
+		cb("seo", "login", map[string]string{
+			"title":       "Log in",
+			"description": "Log in to your Farhaven account to see your itineraries, saved trips, and booking confirmations.",
+		}),
+		cb("seo", "register", map[string]string{
+			"title":       "Create your account",
+			"description": "Create a free Farhaven account to save trips and keep every itinerary and confirmation in one place.",
+		}),
+		cb("seo", "profile", map[string]string{
+			"title":       "Your profile",
+			"description": "Manage your Farhaven account, saved trips, and trip history.",
+		}),
 
 		cb("nav", "home", "Home"),
 		cb("nav", "destinations", "Destinations"),

@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("privacy") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/privacy" });
+}
 
 export default async function PrivacyPage() {
   const t = await getTranslations("legal");

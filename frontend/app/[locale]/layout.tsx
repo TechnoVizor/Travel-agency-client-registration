@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale, getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { SITE_NAME } from "@/lib/seo";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
@@ -38,8 +39,18 @@ export async function generateMetadata({
     messages.seo?.siteDescription ??
     "Small-group trips and tailor-made itineraries, planned by travelers who've been there.";
   return {
-    title: { default: title, template: "%s · Farhaven" },
+    title: { default: title, template: `%s · ${SITE_NAME}` },
     description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      siteName: SITE_NAME,
+      type: "website",
+      images: ["/tours/bali-1.jpg"],
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

@@ -6,8 +6,13 @@ import { Reveal } from "@/components/ui/reveal";
 import { CtaBand } from "@/components/home/cta-band";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Help center" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("help") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/help" });
+}
 
 export default async function HelpPage() {
   const [t, tc] = await Promise.all([

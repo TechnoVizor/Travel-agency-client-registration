@@ -3,8 +3,13 @@ import Link from "next/link";
 import { Compass, Building2, LifeBuoy, Scale, UserCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Sitemap" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo");
+  const m = t.raw("sitemap") as { title: string; description: string };
+  return pageMeta({ ...m, path: "/sitemap" });
+}
 
 const ICONS = [Compass, Building2, LifeBuoy, Scale, UserCircle];
 
