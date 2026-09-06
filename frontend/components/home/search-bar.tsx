@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
 import { SearchCalendar } from "@/components/home/search-calendar";
+import { scrollToTop } from "@/lib/lenis";
 import { DESTINATIONS } from "@/lib/seed-data";
 import {
   useSearchDock,
@@ -78,8 +79,10 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
     measure();
     setActive(s);
   };
+  // In the docked pill there's no room to drop a panel (and its container
+  // clips it), so a tap just sends you back up to the full hero bar.
   const toggle = (s: Segment) =>
-    active === s ? setActive(null) : open(s);
+    compact ? scrollToTop() : active === s ? setActive(null) : open(s);
 
   const rangeLabel =
     range.from && range.to
@@ -120,7 +123,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
         className={cn(
           "relative z-40 flex items-center rounded-full border border-hairline bg-white transition-shadow",
           active ? "shadow-lg" : "shadow-float hover:shadow-lg",
-          compact ? "gap-0.5 p-1" : "divide-x divide-hairline-soft",
+          compact ? "gap-0.5 p-1" : !active && "divide-x divide-hairline-soft",
         )}
       >
         {(["where", "when", "who"] as Segment[]).map((seg) => {
