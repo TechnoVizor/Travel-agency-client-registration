@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, Plus, Star, X } from "lucide-react";
@@ -10,11 +11,28 @@ import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
 import { getTranslations } from "next-intl/server";
 import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
+import { pageMeta, clampDescription } from "@/lib/seo";
 import type { ItineraryStop, Review } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ITINERARY_PREVIEW = 4;
 const FALLBACK_COORDS: [number, number] = [38.7223, -9.1393]; // Lisbon
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const tour = await getTourDetail(slug);
+  if (!tour) return { title: "Tour not found" };
+  return pageMeta({
+    title: `${tour.title}, ${tour.country}`,
+    description: clampDescription(tour.summary),
+    path: `/tours/${slug}`,
+    images: [tour.gallery[0] ?? tour.photoUrl],
+  });
+}
 
 function mapsLink([lat, lng]: [number, number]) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;

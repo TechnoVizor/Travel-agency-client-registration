@@ -1,9 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ArticleHero } from "@/components/ui/article-hero";
 import { getJournalPost } from "@/lib/catalog";
+import { pageMeta, clampDescription } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getJournalPost(slug);
+  if (!post) return { title: "Post not found" };
+  return pageMeta({
+    title: post.title,
+    description: clampDescription(post.excerpt),
+    path: `/journal/${slug}`,
+    images: [post.photoUrl],
+    type: "article",
+    publishedTime: post.publishedAt,
+  });
+}
 
 export default async function JournalPostPage({
   params,
