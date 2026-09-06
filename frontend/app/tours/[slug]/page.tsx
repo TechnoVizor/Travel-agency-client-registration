@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Star, X } from "lucide-react";
 import { ArticleHero } from "@/components/ui/article-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { buttonVariants } from "@/components/ui/button";
+import { TourMap } from "@/components/tours/tour-map";
 import { getTour, formatPrice } from "@/lib/catalog";
-import { getTourContent, reviewStats } from "@/lib/tour-content";
+import {
+  getTourContent,
+  mapsLink,
+  reviewStats,
+  tourCoords,
+} from "@/lib/tour-content";
 import { cn } from "@/lib/utils";
 
 const ITINERARY_PREVIEW = 4;
@@ -22,6 +28,13 @@ export default async function TourDetailPage({
 
   const content = getTourContent(tour);
   const stats = reviewStats(tour);
+  const coords = tourCoords(slug);
+
+  const gettingThere: [string, string][] = [
+    ["Meeting point", content.meetingPoint.address],
+    ["Directions", content.meetingPoint.directions],
+    ["Getting around", content.meetingPoint.transit],
+  ];
 
   const facts = [
     { label: "Duration", value: `${tour.durationDays} days` },
@@ -161,6 +174,53 @@ export default async function TourDetailPage({
                     </ol>
                   </details>
                 )}
+              </Reveal>
+            </section>
+
+            {/* Getting there */}
+            <section>
+              <hr className="mt-12 border-hairline" />
+              <Reveal className="pt-10">
+                <h2 className="text-2xl font-bold tracking-tight text-ink">
+                  <TextReveal text="Getting there" />
+                </h2>
+                <dl className="mt-6 divide-y divide-hairline border-t border-hairline">
+                  {gettingThere.map(([k, v]) => (
+                    <div key={k} className="grid gap-1 py-3 sm:grid-cols-4">
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                        {k}
+                      </dt>
+                      <dd className="text-sm text-ink-body sm:col-span-3">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                  What to bring
+                </p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {content.whatToBring.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-full border border-hairline px-3 py-1 text-xs text-ink-body"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-6">
+                  <TourMap coords={coords} label={tour.title} />
+                  <a
+                    href={mapsLink(coords, tour.title)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
+                  >
+                    Open in Google Maps
+                    <ArrowUpRight className="size-3.5" />
+                  </a>
+                </div>
               </Reveal>
             </section>
           </div>
