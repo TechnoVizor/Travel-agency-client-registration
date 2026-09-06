@@ -20,8 +20,8 @@ export function TourCarousel({
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   // Cards are photo (1:1) + text below, so centering on the card's full
-  // height would sit the arrows too low. Measure the actual photo height —
-  // same as the card's width, since the ratio is square — and center on
+  // height would sit the arrows too low. Measure the actual photo height,
+  // same as the card's width, since the ratio is square, and center on
   // that instead.
   const [photoCenter, setPhotoCenter] = useState<number | null>(null);
 

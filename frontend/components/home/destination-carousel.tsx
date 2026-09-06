@@ -5,7 +5,7 @@ type Destination = { city: string; detail: string };
 /**
  * Typographic destination index: a horizontal, snap-scrolling row of
  * oversized city names with a monospace counter and a small meta label.
- * No auto-marquee, no icons — the type carries it. An edge-fade mask keeps
+ * No auto-marquee, no icons, the type carries it. An edge-fade mask keeps
  * the scroll boundaries soft.
  */
 export function DestinationCarousel({

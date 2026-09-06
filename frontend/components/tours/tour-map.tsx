@@ -14,7 +14,7 @@ const PIN_HTML = `
 
 /**
  * A quiet, fixed location map for the tour detail page. Unlike the home
- * page's NearbyMap it never asks for geolocation and never pans — it just
+ * page's NearbyMap it never asks for geolocation and never pans. It just
  * shows where the trip happens. Scroll-wheel zoom is off so the map
  * doesn't trap the page scroll; the +/- control and drag still work.
  */

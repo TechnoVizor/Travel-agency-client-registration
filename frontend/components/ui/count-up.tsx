@@ -54,7 +54,7 @@ export function CountUp({
         const start = performance.now();
         const step = (now: number) => {
           const progress = Math.min(Math.max((now - start) / duration, 0), 1);
-          // easeOutCubic — fast out of the gate, gentle settle onto the target
+          // easeOutCubic, fast out of the gate, gentle settle onto the target
           const eased = 1 - Math.pow(1 - progress, 3);
           setDisplay(format(Math.round(parsed.target * eased), parsed));
           if (progress < 1) frame = requestAnimationFrame(step);

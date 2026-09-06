@@ -13,7 +13,7 @@ const AUTH_PHOTO = "/auth-portrait.jpg";
 const SHELL_MIN_HEIGHT = "clamp(660px, 86vh, 860px)";
 
 /**
- * Suspense fallback for the auth routes — reserves the exact shell so the
+ * Suspense fallback for the auth routes: reserves the exact shell so the
  * footer never floats up to the top of an empty page while <AuthView>
  * (which reads useSearchParams) resolves.
  */
@@ -33,7 +33,7 @@ export function AuthShellFallback() {
 const CAPTION: Record<Mode, string> = {
   register:
     "Your account keeps every itinerary, saved trip, and confirmation in one place.",
-  login: "Welcome back — your trips are right where you left them.",
+  login: "Welcome back. Your trips are right where you left them.",
 };
 
 /**
@@ -50,7 +50,7 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
   const switchTo = useCallback((next: Mode) => {
     setMode((current) => {
       if (current === next) return current;
-      // Update the URL bar only — a real router navigation would remount
+      // Update the URL bar only. A real router navigation would remount
       // the page (separate /login and /register routes) and kill the slide.
       window.history.replaceState(
         null,

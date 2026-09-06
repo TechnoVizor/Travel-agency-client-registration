@@ -8,7 +8,7 @@ export type FieldErrors = Record<string, string>;
 
 // Mirrors the link-drop heuristic the API applies server-side, so obvious
 // spam is caught before a round trip: a URL in the name, or several URLs
-// dropped into the message. Two separate (non-stateful) regexes — reusing
+// dropped into the message. Two separate (non-stateful) regexes, reusing
 // one `g`-flagged RegExp across both a `.test()` and a `.match()` call would
 // leak `lastIndex` state between them.
 const URL_LIKE_RE = /https?:\/\/|www\.[a-z0-9-]+\.[a-z]{2,}/i;
@@ -25,7 +25,7 @@ export function looksLikeSpam(name: string, message: string): boolean {
 
 // A person's name: letters in any script, spaces, and the handful of marks
 // real names use (hyphen, apostrophe, period for initials). No digits, no
-// markup characters — which also means something like "<script>" can't be
+// markup characters, which also means something like "<script>" can't be
 // typed or pasted in as-is, it just gets stripped down to inert letters.
 const NAME_DISALLOWED_RE = /[^\p{L} .'-]/gu;
 const NAME_VALID_RE = /^[\p{L} .'-]+$/u;
@@ -40,7 +40,7 @@ export function isValidName(value: string): boolean {
 
 // The message field allows normal punctuation and digits (unlike the name
 // field), so it can't be locked down to a small character set the same way.
-// Strip just `<`/`>` — enough to make it impossible to type or paste in a
+// Strip just `<`/`>`, enough to make it impossible to type or paste in a
 // tag, without touching anything a real message would actually use. This is
 // defense-in-depth: the backend applies the same stripping independently,
 // since this client-side pass is trivially bypassed by calling the API

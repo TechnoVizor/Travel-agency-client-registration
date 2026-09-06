@@ -3,7 +3,7 @@
  * fully blurred and dimmed, with one sharp rectangular window cut back
  * into it over the subject's face, a film-grain overlay and an overlapping
  * poster headline. Hidden below md. Drop it as one column of a two-column
- * auth layout. Uses a plain <img> — it's a decorative backdrop and the
+ * auth layout. Uses a plain <img>, it's a decorative backdrop and the
  * Next image optimizer is skipped on purpose.
  */
 export function AuthPanel({
@@ -17,7 +17,7 @@ export function AuthPanel({
   headline?: [string, string];
   caption?: string;
 }) {
-  // top / right / bottom / left — the sharp window framing the subject's
+  // top / right / bottom / left, the sharp window framing the subject's
   // face in the upper-left, so the headline below stays clear of it.
   const windowInset = { top: "9%", right: "46%", bottom: "42%", left: "14%" };
   const clip = `inset(${windowInset.top} ${windowInset.right} ${windowInset.bottom} ${windowInset.left})`;

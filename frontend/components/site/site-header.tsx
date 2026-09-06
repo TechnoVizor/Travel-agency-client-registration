@@ -45,7 +45,7 @@ export function SiteHeader() {
 
   // Once merged, scrolling another COLLAPSE_DISTANCE past the point where
   // docking happened folds the whole pill away into a small globe tab
-  // pinned to the right edge — a second, further stage of the same scroll
+  // pinned to the right edge, a second, further stage of the same scroll
   // gesture rather than a separate trigger.
   const COLLAPSE_DISTANCE = 160;
   const [collapsed, setCollapsed] = useState(false);
@@ -301,7 +301,7 @@ export function SiteHeader() {
       {/* Globe bookmark: grows in from the right edge on the same timing as
           the pill fades away, so the two read as one shape handing off
           rather than an unrelated element appearing. Click expands a flyout
-          menu in place — no scrolling, the page position doesn't move. */}
+          menu in place, no scrolling, the page position doesn't move. */}
       {menuOpen && (
         <div className="fixed inset-0 z-20" onClick={() => setMenuOpen(false)} />
       )}

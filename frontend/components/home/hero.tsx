@@ -73,7 +73,7 @@ export function Hero() {
           </div>
 
           {/* Slim progress ticks: the current one fills over the auto-advance
-              interval; the rest sit as quiet empty bars. No manual arrows —
+              interval; the rest sit as quiet empty bars. No manual arrows,
               a hero doesn't need paging. */}
           <div className="absolute bottom-20 left-8 z-10 flex gap-2 md:left-14 lg:left-16">
             {CLIPS.map((clip, i) => (

@@ -3,8 +3,8 @@ import type { Tour } from "./types";
 /**
  * Front-end-only supplementary content for the tour detail page. The API's
  * Tour record is intentionally thin (no coordinates, itinerary, inclusions
- * or reviews), so the richer sections a booking page needs — a location
- * map, "what's included", a day-by-day, verified reviews — are sourced
+ * or reviews), so the richer sections a booking page needs (a location
+ * map, "what's included", a day-by-day, verified reviews) are sourced
  * here. Three marquee tours get hand-written copy; the rest fall back to a
  * generic builder keyed off the tour's own fields.
  */
@@ -102,7 +102,7 @@ const REVIEW_POOL: Review[] = [
     country: "Ireland",
     date: "Jun 2026",
     rating: 4,
-    text: "Solid, honest trip. The itinerary is accurate — what's listed is what you get. Bring proper shoes, there is more walking than the summary lets on.",
+    text: "Solid, honest trip. The itinerary is accurate, and what's listed is what you get. Bring proper shoes, there is more walking than the summary lets on.",
   },
   {
     name: "Nadia Haddad",
@@ -123,7 +123,7 @@ const REVIEW_POOL: Review[] = [
     country: "India",
     date: "May 2026",
     rating: 4,
-    text: "Beautiful route and a knowledgeable guide. One morning felt a little rushed to fit everything in — I'd have traded a stop for more time at the main site. Still very much worth it.",
+    text: "Beautiful route and a knowledgeable guide. One morning felt a little rushed to fit everything in, and I'd have traded a stop for more time at the main site. Still very much worth it.",
   },
   {
     name: "Elena Rossi",
@@ -193,7 +193,7 @@ function genericContent(tour: Tour): TourContent {
         };
       return {
         title: `Day ${i + 1}`,
-        text: `A full day on the route — the main sights at an unhurried pace, a local lunch stop, and unscheduled time in the afternoon to explore on your own.`,
+        text: `A full day on the route: the main sights at an unhurried pace, a local lunch stop, and unscheduled time in the afternoon to explore on your own.`,
       };
     },
   );
@@ -222,11 +222,11 @@ function genericContent(tour: Tour): TourContent {
     ],
     itinerary,
     meetingPoint: {
-      address: `${country} — the exact meeting point is confirmed in your booking email`,
+      address: `${country}. The exact meeting point is confirmed in your booking email`,
       directions:
         "Your confirmation includes a pinned map, the guide's phone number, and a nearby landmark to aim for. Aim to arrive ten minutes early.",
       transit:
-        "Public transport gets you within a short walk. If you're driving, paid parking is usually available nearby — ask us and we'll send options.",
+        "Public transport gets you within a short walk. If you're driving, paid parking is usually available nearby, so ask us and we'll send options.",
     },
     whatToBring: [
       "Comfortable walking shoes",
@@ -238,7 +238,7 @@ function genericContent(tour: Tour): TourContent {
       {
         q: "How large is the group?",
         a: groupType.includes("Private")
-          ? "This departure is private — just you and the people you book with, plus your guide."
+          ? "This departure is private: just you and the people you book with, plus your guide."
           : "Small-group departures are capped so everyone can hear the guide and move at one pace. Most run with six to ten travellers.",
       },
       {
@@ -260,7 +260,7 @@ function genericContent(tour: Tour): TourContent {
 const RICH: Record<string, TourContent> = {
   "new-york-city-lights": {
     summary:
-      "Five self-guided days built around New York after dark. You get a tuned route, timed tips for the views that are worth the queue, and a local on call — then you walk it at your own speed. Made for travellers who want the city without a flag to follow.",
+      "Five self-guided days built around New York after dark. You get a tuned route, timed tips for the views that are worth the queue, and a local on call, then you walk it at your own speed. Made for travellers who want the city without a flag to follow.",
     highlights: [
       "Rooftop and skyline viewpoints timed for golden hour and blue hour",
       "A walkable evening route through Midtown, the Village and DUMBO",
@@ -298,13 +298,13 @@ const RICH: Record<string, TourContent> = {
       },
       {
         title: "Your New York",
-        text: "A short list of neighbourhood options — Harlem, Williamsburg, Long Island City — to pick from, then an easy route back for onward travel.",
+        text: "A short list of neighbourhood options (Harlem, Williamsburg, Long Island City) to pick from, then an easy route back for onward travel.",
       },
     ],
     meetingPoint: {
       address: "Bryant Park, 42nd St entrance, New York, NY 10018",
       directions:
-        "No fixed meeting — the trip is self-guided from day one. The welcome call happens the evening before by phone, and the route notes start at the Bryant Park fountain.",
+        "No fixed meeting. The trip is self-guided from day one. The welcome call happens the evening before by phone, and the route notes start at the Bryant Park fountain.",
       transit:
         "B, D, F or M to 42 St–Bryant Pk, or the 7 to 5 Av. From JFK take the AirTrain to the E train; from Newark take the train to Penn Station and walk five minutes.",
     },
@@ -377,7 +377,7 @@ const RICH: Record<string, TourContent> = {
       },
       {
         title: "Free day with options",
-        text: "Nothing scheduled. Your guide leaves a shortlist — Daitoku-ji's sub-temples, a day trip to Nara, or Nishiki Market — and is reachable if plans change.",
+        text: "Nothing scheduled. Your guide leaves a shortlist (Daitoku-ji's sub-temples, a day trip to Nara, or Nishiki Market) and is reachable if plans change.",
       },
     ],
     meetingPoint: {
@@ -388,7 +388,7 @@ const RICH: Record<string, TourContent> = {
         "Kyoto Station is the terminus for the Haruka express from Kansai Airport (about 75 minutes) and every city bus line. Most Higashiyama hotels are a 10-minute taxi from the station.",
     },
     whatToBring: [
-      "Slip-on shoes — you'll remove them at temples",
+      "Slip-on shoes, since you'll remove them at temples",
       "Socks without holes, for the same reason",
       "A small cash amount for lunches and offerings",
       "A light rain layer in the June–July season",
@@ -400,7 +400,7 @@ const RICH: Record<string, TourContent> = {
       },
       {
         q: "Is six days of temples too many?",
-        a: "The route is built to vary — gardens, mountain shrines, a market, a tea ceremony — so it doesn't blur. The free day also breaks it up.",
+        a: "The route is built to vary across gardens, mountain shrines, a market and a tea ceremony, so it doesn't blur. The free day also breaks it up.",
       },
       {
         q: "Can the guide handle dietary needs?",
@@ -440,7 +440,7 @@ const RICH: Record<string, TourContent> = {
       },
       {
         title: "Bukit beaches",
-        text: "A slow day between the peninsula's coves — Padang Padang, Bingin, Nyang Nyang if the tide allows — with the afternoon left open.",
+        text: "A slow day between the peninsula's coves (Padang Padang, Bingin, Nyang Nyang if the tide allows), with the afternoon left open.",
       },
       {
         title: "East to Amed",
@@ -456,7 +456,7 @@ const RICH: Record<string, TourContent> = {
       },
       {
         title: "Free day",
-        text: "Nothing planned. Dive course, a spa afternoon, or simply the beach — the guide helps you book whatever you choose.",
+        text: "Nothing planned. Dive course, a spa afternoon, or simply the beach, and the guide helps you book whatever you choose.",
       },
       {
         title: "Slow morning and departure",
@@ -483,7 +483,7 @@ const RICH: Record<string, TourContent> = {
       },
       {
         q: "Do I need to be a strong swimmer?",
-        a: "For the snorkel day, basic confidence in open water is enough — the captain stays close and floatation is provided. Beach days are up to you.",
+        a: "For the snorkel day, basic confidence in open water is enough. The captain stays close and floatation is provided. Beach days are up to you.",
       },
       {
         q: "Why isn't accommodation included?",

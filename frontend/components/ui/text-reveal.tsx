@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Reveals a line of text word by word — each word fades up out of a light
+ * Reveals a line of text word by word, each word fades up out of a light
  * blur, staggered by its position. Pure CSS: the `.words-reveal` keyframe
  * in globals.css runs once on mount, so there's no scroll-observer that
  * could leave a heading invisible. Renders as a plain inline run of

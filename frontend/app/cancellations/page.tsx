@@ -42,7 +42,7 @@ export default function CancellationsPage() {
         <Reveal delay={150}>
           <p className="mt-10 max-w-[600px] text-sm text-ink-muted">
             Instead of cancelling, most trips can be rescheduled once for
-            free up to 30 days before departure — contact us and we&apos;ll
+            free up to 30 days before departure. Contact us and we&apos;ll
             move your booking to a new date at no extra cost.
           </p>
         </Reveal>

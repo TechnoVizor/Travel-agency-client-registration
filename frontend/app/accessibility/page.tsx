@@ -20,7 +20,7 @@ export default function AccessibilityPage() {
           <p>
             We want everyone to be able to browse tours, read the journal, and
             book a trip on this site, regardless of ability. We work toward
-            conformance with WCAG 2.1 level AA across our pages — keyboard
+            conformance with WCAG 2.1 level AA across our pages: keyboard
             navigation, sufficient color contrast, and screen-reader-friendly
             markup.
           </p>

@@ -5,7 +5,7 @@ import Lenis from "lenis";
 import { registerLenis } from "@/lib/lenis";
 
 // Matches primefold.ai's own Lenis setup (duration 1.4, Lenis's default
-// expo-out easing) for the same weighted, inertial scroll feel — the
+// expo-out easing) for the same weighted, inertial scroll feel, the
 // footer wordmark's scroll-driven dissolve rides on top of this for free,
 // since Lenis drives the real `window.scrollY` rather than a transformed
 // wrapper, so it doesn't fight `position: sticky` or existing scroll

@@ -8,7 +8,7 @@ import { scrollToTop } from "@/lib/lenis";
 
 const LEGAL = ["Privacy", "Terms", "Sitemap"];
 
-// Inline brand glyphs — lucide has no X icon and drops brand marks between
+// Inline brand glyphs, lucide has no X icon and drops brand marks between
 // versions, so keep them local. 24-grid, fill: currentColor.
 const SOCIAL_ICON: Record<string, string> = {
   Instagram:
@@ -48,7 +48,7 @@ const LINK_HREFS: Record<string, string> = {
 };
 
 // A footer link whose underline draws in from the left on hover, rather
-// than just switching color — same restrained, no-bounce motion as the
+// than just switching color, same restrained, no-bounce motion as the
 // header's nav-item roll, so the two navigation systems read as one voice.
 function FooterLink({ label }: { label: string }) {
   return (

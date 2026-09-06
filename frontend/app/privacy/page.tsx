@@ -15,7 +15,7 @@ const SECTIONS = [
   },
   {
     title: "Sharing with partners",
-    text: "Local guides and accommodation partners only receive the booking details needed to host your trip — never your full account information.",
+    text: "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information.",
   },
   {
     title: "Your rights",

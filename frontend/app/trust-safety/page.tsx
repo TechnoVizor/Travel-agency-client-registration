@@ -18,7 +18,7 @@ export default function TrustSafetyPage() {
           </h1>
           <p className="max-w-[600px] text-ink-body">
             We put the same checks in place we&apos;d want as travelers
-            ourselves — vetted guides, secure payments, and someone
+            ourselves: vetted guides, secure payments, and someone
             reachable at any hour while you&apos;re on a trip.
           </p>
         </Reveal>

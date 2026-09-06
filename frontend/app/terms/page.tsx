@@ -15,7 +15,7 @@ const SECTIONS = [
   },
   {
     title: "Cancellations & changes",
-    text: "Refund amounts depend on how close to departure you cancel — see our Cancellation options page for the exact windows.",
+    text: "Refund amounts depend on how close to departure you cancel. See our Cancellation options page for the exact windows.",
   },
   {
     title: "Traveler conduct",

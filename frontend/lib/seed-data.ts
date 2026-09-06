@@ -136,7 +136,7 @@ export const TRUST_PILLARS = [
   },
   {
     title: "Secure payments",
-    text: "Payments are processed by PCI-compliant providers — we never store card details.",
+    text: "Payments are processed by PCI-compliant providers, and we never store card details.",
   },
   {
     title: "24/7 traveler support",
