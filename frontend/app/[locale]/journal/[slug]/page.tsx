@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ArticleHero } from "@/components/ui/article-hero";
-import { getJournalPost } from "@/lib/catalog";
+import { formatJournalDate, getJournalPost } from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
@@ -68,7 +68,7 @@ export default async function JournalPostPage({
       <ArticleHero
         photo={post.photoUrl}
         title={post.title}
-        kicker={post.publishedOn}
+        kicker={formatJournalDate(post.publishedAt)}
       />
 
       <div className="mx-auto grid max-w-[720px] gap-5 px-5 py-12 md:px-10">

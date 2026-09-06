@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/technovizor/travel-agency/internal/models"
 	"gorm.io/datatypes"
 )
 
@@ -63,5 +64,17 @@ func localized(model any, tx datatypes.JSON, locale string) map[string]any {
 	for k, v := range mergedFields(tx, locale) {
 		m[k] = v
 	}
+	return m
+}
+
+// withLocalizedTour marshals an item that embeds a Tour under its "tour"
+// JSON key (WishlistItem, TripHistoryEntry) and replaces that nested object
+// with its localized() form, so the embedded tour's title/country/... come
+// from Translations instead of the (now-removed) fallback columns.
+func withLocalizedTour(item any, tour models.Tour, locale string) map[string]any {
+	b, _ := json.Marshal(item)
+	var m map[string]any
+	_ = json.Unmarshal(b, &m)
+	m["tour"] = localized(tour, tour.Translations, locale)
 	return m
 }

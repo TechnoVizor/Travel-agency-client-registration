@@ -67,15 +67,15 @@ func NewDashboard(db *gorm.DB) func(ctx *context.Context) (types.Panel, error) {
 		).GetContent()
 
 		type tourRow struct {
-			Title      string
+			Slug       string
 			PriceCents int
 		}
 		var tours []tourRow
-		db.Table("tours").Select("title, price_cents").Order("price_cents desc").Scan(&tours)
+		db.Table("tours").Select("slug, price_cents").Order("price_cents desc").Scan(&tours)
 		priceLabels := make([]string, len(tours))
 		priceData := make([]float64, len(tours))
 		for i, t := range tours {
-			priceLabels[i] = t.Title
+			priceLabels[i] = t.Slug
 			priceData[i] = float64(t.PriceCents) / 100
 		}
 		priceChart := barChart("tourPrices", "#E34B26", priceLabels, priceData)

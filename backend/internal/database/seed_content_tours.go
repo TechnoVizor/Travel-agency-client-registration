@@ -17,9 +17,6 @@ func gal(prefix string) []string {
 func tourContent(base map[string]models.Tour) []tourSeed {
 	g := func(slug string) []string { return []string{base[slug].PhotoURL} }
 	d := func(slug string) int { return base[slug].DurationDays }
-	gt := func(slug string) string { return base[slug].GroupType }
-	tt := func(slug string) string { return base[slug].Title }
-	ct := func(slug string) string { return base[slug].Country }
 
 	nyc := tourSeed{
 		slug: "new-york-city-lights", title: "New York city lights", country: "United States", groupType: "Self-guided", category: "city",
@@ -156,10 +153,37 @@ func tourContent(base map[string]models.Tour) []tourSeed {
 		"cape-town-safari":      "safari",
 		"sydney-harbour-cruise": "beach",
 	}
+	titles := map[string]string{
+		"swiss-alps-trek":       "Swiss Alps trek",
+		"marrakech-medina":      "Marrakech medina",
+		"santorini-caldera":     "Santorini caldera",
+		"lisbon-coastal-drive":  "Lisbon coastal drive",
+		"prague-old-town-walk":  "Prague old town walk",
+		"cape-town-safari":      "Cape Town safari",
+		"sydney-harbour-cruise": "Sydney harbour cruise",
+	}
+	countries := map[string]string{
+		"swiss-alps-trek":       "Switzerland",
+		"marrakech-medina":      "Morocco",
+		"santorini-caldera":     "Greece",
+		"lisbon-coastal-drive":  "Portugal",
+		"prague-old-town-walk":  "Czechia",
+		"cape-town-safari":      "South Africa",
+		"sydney-harbour-cruise": "Australia",
+	}
+	groupTypes := map[string]string{
+		"swiss-alps-trek":       "Active",
+		"marrakech-medina":      "Small group",
+		"santorini-caldera":     "Couples",
+		"lisbon-coastal-drive":  "Self-drive",
+		"prague-old-town-walk":  "Small group",
+		"cape-town-safari":      "Guided",
+		"sydney-harbour-cruise": "Couples",
+	}
 
 	out := []tourSeed{nyc, kyoto, bali}
 	for slug, c := range coords {
-		out = append(out, genericTour(slug, tt(slug), ct(slug), gt(slug), categories[slug], d(slug), c[0], c[1], g(slug)))
+		out = append(out, genericTour(slug, titles[slug], countries[slug], groupTypes[slug], categories[slug], d(slug), c[0], c[1], g(slug)))
 	}
 	return out
 }

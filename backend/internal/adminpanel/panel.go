@@ -127,8 +127,7 @@ func toursTable(ctx *context.Context) table.Table {
 
 	info := t.GetInfo().HideFilterArea()
 	info.AddField("ID", "id", db.Int).FieldSortable()
-	info.AddField("Title", "title", db.Varchar)
-	info.AddField("Country", "country", db.Varchar)
+	info.AddField("Slug", "slug", db.Varchar)
 	info.AddField("Days", "duration_days", db.Int)
 	info.AddField("Category", "category", db.Varchar)
 	info.AddField("Price (cents)", "price_cents", db.Int)
@@ -138,10 +137,7 @@ func toursTable(ctx *context.Context) table.Table {
 
 	fl := t.GetForm()
 	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Country", "country", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Duration (days)", "duration_days", db.Int, form.Number).FieldMust()
-	fl.AddField("Group type", "group_type", db.Varchar, form.Text)
 	fl.AddField("Category", "category", db.Varchar, form.SelectSingle).
 		FieldOptions(categoryOptions).FieldDefault("beach")
 	fl.AddField("Price (cents)", "price_cents", db.Int, form.Number).FieldMust()
@@ -150,6 +146,8 @@ func toursTable(ctx *context.Context) table.Table {
 		FieldPostFilterFn(photoURLFilter)
 	fl.AddField("Featured", "featured", db.Bool, form.SelectSingle).
 		FieldOptions(boolOptions).FieldDefault("false")
+	fl.AddField("Translations (JSON)", "translations", db.JSON, form.TextArea).
+		FieldHelpMsg(`Raw { "en": { "title": "...", "country": "...", "groupType": "...", "summary": "...", ... } }. No per-locale editor yet - edit the JSON directly.`)
 	fl.SetTable("tours").SetTitle("Tours").SetDescription("Trip catalogue")
 
 	return t
@@ -160,21 +158,18 @@ func experiencesTable(ctx *context.Context) table.Table {
 
 	info := t.GetInfo().HideFilterArea()
 	info.AddField("ID", "id", db.Int).FieldSortable()
-	info.AddField("Title", "title", db.Varchar)
-	info.AddField("Location", "location", db.Varchar)
-	info.AddField("Price", "price_label", db.Varchar)
+	info.AddField("Slug", "slug", db.Varchar)
 	info.AddField("New", "is_new", db.Bool)
 	info.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
 
 	fl := t.GetForm()
 	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Location", "location", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Price label", "price_label", db.Varchar, form.Text)
 	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
 		FieldPostFilterFn(photoURLFilter)
 	fl.AddField("New", "is_new", db.Bool, form.SelectSingle).
 		FieldOptions(boolOptions).FieldDefault("false")
+	fl.AddField("Translations (JSON)", "translations", db.JSON, form.TextArea).
+		FieldHelpMsg(`Raw { "en": { "title": "...", "location": "...", "priceLabel": "..." } }. No per-locale editor yet - edit the JSON directly.`)
 	fl.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
 
 	return t
@@ -185,17 +180,17 @@ func journalTable(ctx *context.Context) table.Table {
 
 	info := t.GetInfo().HideFilterArea()
 	info.AddField("ID", "id", db.Int).FieldSortable()
-	info.AddField("Title", "title", db.Varchar)
-	info.AddField("Published", "published_on", db.Varchar)
+	info.AddField("Slug", "slug", db.Varchar)
+	info.AddField("Published", "published_at", db.Timestamp)
 	info.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
 
 	fl := t.GetForm()
 	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Published on", "published_on", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Excerpt", "excerpt", db.Varchar, form.TextArea)
+	fl.AddField("Published at", "published_at", db.Timestamp, form.Datetime)
 	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
 		FieldPostFilterFn(photoURLFilter)
+	fl.AddField("Translations (JSON)", "translations", db.JSON, form.TextArea).
+		FieldHelpMsg(`Raw { "en": { "title": "...", "excerpt": "...", "body": "..." } }. No per-locale editor yet - edit the JSON directly.`)
 	fl.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
 
 	return t

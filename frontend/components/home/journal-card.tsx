@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PhotoPlate } from "@/components/photo-plate";
+import { formatJournalDate } from "@/lib/catalog";
 import type { JournalPost } from "@/lib/types";
 
 export function JournalCard({
@@ -23,7 +24,7 @@ export function JournalCard({
         className="transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-float"
       />
       <div className="pt-3">
-        <div className="mb-0.5 text-[13px] text-ink-muted">{post.publishedOn}</div>
+        <div className="mb-0.5 text-[13px] text-ink-muted">{formatJournalDate(post.publishedAt)}</div>
         <h3 className="mb-0.5 text-base font-semibold text-ink">{post.title}</h3>
         <p className="text-sm text-ink-muted">{post.excerpt}</p>
       </div>

@@ -63,7 +63,7 @@ func (s *Server) handleListTourReviews(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleListExperiences(w http.ResponseWriter, r *http.Request) {
 	locale := resolveLocale(r)
 	var experiences []models.Experience
-	if err := s.db.Order("is_new DESC, title ASC").Find(&experiences).Error; err != nil {
+	if err := s.db.Order("is_new DESC, id ASC").Find(&experiences).Error; err != nil {
 		writeError(w, http.StatusInternalServerError, "could not load experiences")
 		return
 	}

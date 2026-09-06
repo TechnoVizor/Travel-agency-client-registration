@@ -56,8 +56,7 @@ export type JournalPost = {
   id: number;
   slug: string;
   title: string;
-  publishedOn: string;
-  publishedAt?: string;
+  publishedAt: string;
   excerpt: string;
   body?: string;
   photoUrl: string;

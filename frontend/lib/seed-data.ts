@@ -35,7 +35,7 @@ export const FALLBACK_EXPERIENCES: Experience[] = [
 ];
 
 export const FALLBACK_JOURNAL: JournalPost[] = [
-  { id: 1, slug: "best-time-to-visit-the-greek-islands", title: "Best time to visit the Greek islands", publishedOn: "Aug 12, 2026", excerpt: "Shoulder-season crowds are thinner and the light is better for photos.", photoUrl: img("photo-1519046904884-53103b34b206") },
-  { id: 2, slug: "packing-light-for-a-two-week-trip", title: "Packing light for a two-week trip", publishedOn: "Jul 28, 2026", excerpt: "One carry-on, three outfits you can mix, and a packable rain shell.", photoUrl: img("photo-1553531384-cc64ac80f931") },
-  { id: 3, slug: "inside-our-kyoto-small-group-trail", title: "Inside our Kyoto small-group trail", publishedOn: "Jul 9, 2026", excerpt: "Why we cap this trip at eight travelers and start before sunrise.", photoUrl: img("photo-1528164344705-47542687000d") },
+  { id: 1, slug: "best-time-to-visit-the-greek-islands", title: "Best time to visit the Greek islands", publishedAt: "2026-08-12", excerpt: "Shoulder-season crowds are thinner and the light is better for photos.", photoUrl: img("photo-1519046904884-53103b34b206") },
+  { id: 2, slug: "packing-light-for-a-two-week-trip", title: "Packing light for a two-week trip", publishedAt: "2026-07-28", excerpt: "One carry-on, three outfits you can mix, and a packable rain shell.", photoUrl: img("photo-1553531384-cc64ac80f931") },
+  { id: 3, slug: "inside-our-kyoto-small-group-trail", title: "Inside our Kyoto small-group trail", publishedAt: "2026-07-09", excerpt: "Why we cap this trip at eight travelers and start before sunrise.", photoUrl: img("photo-1528164344705-47542687000d") },
 ];

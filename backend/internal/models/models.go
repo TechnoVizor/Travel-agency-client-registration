@@ -12,10 +12,7 @@ import (
 //	{ "<locale>": { "<field>": <string | array | object> } }
 //
 // Handlers flatten the requested locale onto the response (see
-// httpapi/i18n.go), falling back to "en" per field. The plain string
-// columns (Title, Country, ...) stay for one release as a read fallback
-// and are dropped in a later migration once the frontend no longer reads
-// them.
+// httpapi/i18n.go), falling back to "en" per field.
 
 // Client is a registered travel-agency customer.
 type Client struct {
@@ -60,11 +57,6 @@ type Tour struct {
 	// included, excluded, itinerary, meetingPoint, whatToBring, faqs.
 	Translations datatypes.JSON `gorm:"type:jsonb;not null;default:'{}'" json:"-"`
 
-	// Deprecated read-fallback columns (dropped in a later migration).
-	Title     string `gorm:"size:160" json:"title"`
-	Country   string `gorm:"size:80" json:"country"`
-	GroupType string `gorm:"size:60" json:"groupType"`
-
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }
@@ -79,11 +71,6 @@ type Experience struct {
 	// Localised text: title, location, priceLabel.
 	Translations datatypes.JSON `gorm:"type:jsonb;not null;default:'{}'" json:"-"`
 
-	// Deprecated read-fallback columns.
-	Title      string `gorm:"size:160" json:"title"`
-	Location   string `gorm:"size:120" json:"location"`
-	PriceLabel string `gorm:"size:60" json:"priceLabel"`
-
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }
@@ -97,11 +84,6 @@ type JournalPost struct {
 
 	// Localised text: title, excerpt, body.
 	Translations datatypes.JSON `gorm:"type:jsonb;not null;default:'{}'" json:"-"`
-
-	// Deprecated read-fallback columns.
-	Title       string `gorm:"size:200" json:"title"`
-	PublishedOn string `gorm:"size:40" json:"publishedOn"`
-	Excerpt     string `gorm:"size:400" json:"excerpt"`
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`

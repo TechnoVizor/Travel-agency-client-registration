@@ -72,3 +72,11 @@ export async function getJournalPost(slug: string): Promise<JournalPost | undefi
 export function formatPrice(cents: number): string {
   return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
 }
+
+export function formatJournalDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}

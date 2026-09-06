@@ -159,7 +159,12 @@ func (s *Server) handleListWishlist(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load wishlist")
 		return
 	}
-	writeJSON(w, http.StatusOK, items)
+	locale := resolveLocale(r)
+	out := make([]map[string]any, len(items))
+	for i, it := range items {
+		out[i] = withLocalizedTour(it, it.Tour, locale)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (s *Server) handleAddWishlistItem(w http.ResponseWriter, r *http.Request) {
@@ -210,5 +215,10 @@ func (s *Server) handleListTrips(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load trip history")
 		return
 	}
-	writeJSON(w, http.StatusOK, trips)
+	locale := resolveLocale(r)
+	out := make([]map[string]any, len(trips))
+	for i, t := range trips {
+		out[i] = withLocalizedTour(t, t.Tour, locale)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
