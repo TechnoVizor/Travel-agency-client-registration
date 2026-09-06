@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowUp, Compass } from "lucide-react";
 import { BrandReveal } from "@/components/site/brand-reveal";
 import { Tooltip } from "@/components/ui/tooltip";
+import { usePathname } from "@/i18n/navigation";
 import { scrollToTop } from "@/lib/lenis";
 
 type FooterColumn = { title: string; links: string[] };
@@ -86,6 +87,7 @@ function CompassMark() {
 
 export function SiteFooter() {
   const t = useTranslations("footer");
+  const pathname = usePathname();
   const columns = t.raw("columns") as FooterColumn[];
   const legal = t.raw("legal") as string[];
   return (
@@ -95,7 +97,19 @@ export function SiteFooter() {
 
         <div className="grid gap-12 pb-14 lg:grid-cols-[1fr_1.6fr] lg:gap-8">
           <div className="flex max-w-xs flex-col gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link
+              href="/"
+              onClick={(e) => {
+                // Already on the home route: next/link would no-op on the
+                // identical URL, leaving the click dead. Smooth-scroll to the
+                // top instead, same as the "back to top" control.
+                if (pathname === "/") {
+                  e.preventDefault();
+                  scrollToTop();
+                }
+              }}
+              className="flex items-center gap-2.5"
+            >
               <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-white">
                 <Compass className="size-5" strokeWidth={2} />
               </span>

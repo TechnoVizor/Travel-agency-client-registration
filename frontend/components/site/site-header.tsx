@@ -11,6 +11,7 @@ import { AccountControls } from "@/components/site/account-controls";
 import { SiteDock } from "@/components/site/site-dock";
 import { useSearchDock } from "@/lib/search-dock-context";
 import { useSession } from "@/lib/session";
+import { scrollToTop } from "@/lib/lenis";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -161,7 +162,19 @@ export function SiteHeader() {
             showSearch && "min-h-14",
           )}
         >
-          <Link ref={logoRef} href="/" className="flex items-center gap-2.5">
+          <Link
+            ref={logoRef}
+            href="/"
+            onClick={(e) => {
+              // On the home route next/link no-ops the identical URL; scroll
+              // back to the top instead so the click still does something.
+              if (isHome) {
+                e.preventDefault();
+                scrollToTop();
+              }
+            }}
+            className="flex items-center gap-2.5"
+          >
             <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-white">
               <Compass className="size-5" strokeWidth={2} />
             </span>
