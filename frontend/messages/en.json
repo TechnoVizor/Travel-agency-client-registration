@@ -69,6 +69,7 @@
     ]
   },
   "destinations": {
+    "browseByDestination": "Browse by destination",
     "categories": [
       "Beach & coastal",
       "Mountain & trekking",
@@ -108,7 +109,13 @@
         "detail": "23 tours",
         "icon": "🕌"
       }
-    ]
+    ],
+    "clearFilter": "Clear filter",
+    "filteredCount": "{count, plural, one {# trip} other {# trips}} in {where}",
+    "heading": "Tours & destinations",
+    "noMatch": "No trips match {where}.",
+    "seeAll": "See all destinations",
+    "subtitle": "{count} small-group trips · 6 continents"
   },
   "footer": {
     "backToTop": "Back to top",

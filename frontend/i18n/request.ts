@@ -16,8 +16,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   let messages: Record<string, unknown> = fallbackMessages;
   try {
+    // Short revalidate so admin copy edits propagate within a minute
+    // (and dev iteration isn't stuck behind an hour-long cache).
     const res = await fetch(`${API_BASE}/api/v1/messages/${locale}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 60 },
     });
     if (res.ok) {
       const data = await res.json();

@@ -13,6 +13,7 @@ export type Tour = {
 
 export type ItineraryStop = { title: string; text: string };
 export type Faq = { q: string; a: string };
+export type DestinationCity = { city: string; detail: string; icon: string };
 
 // The full tour payload from GET /tours/:slug — the lean Tour fields plus
 // the localised long-form content merged in by the API.

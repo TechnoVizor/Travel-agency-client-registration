@@ -137,6 +137,13 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "howWasTrip", "How was the trip?"),
 		cb("tour", "postReview", "Post review"),
 		cb("tour", "starAria", "{count, plural, one {# star} other {# stars}}"),
+		cb("destinations", "heading", "Tours & destinations"),
+		cb("destinations", "subtitle", "{count} small-group trips · 6 continents"),
+		cb("destinations", "filteredCount", "{count, plural, one {# trip} other {# trips}} in {where}"),
+		cb("destinations", "clearFilter", "Clear filter"),
+		cb("destinations", "browseByDestination", "Browse by destination"),
+		cb("destinations", "noMatch", "No trips match {where}."),
+		cb("destinations", "seeAll", "See all destinations"),
 		cb("destinations", "cities", []map[string]string{
 			{"city": "Lisbon", "detail": "42 tours", "icon": "\U0001F68B"},
 			{"city": "Kyoto", "detail": "31 tours", "icon": "⛩️"},

@@ -8,7 +8,7 @@ import { MapPin, CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
 import { SearchCalendar } from "@/components/home/search-calendar";
 import { Tooltip } from "@/components/ui/tooltip";
 import { scrollToTop } from "@/lib/lenis";
-import { DESTINATIONS } from "@/lib/seed-data";
+import type { DestinationCity } from "@/lib/types";
 import {
   useSearchDock,
   type DateRange,
@@ -286,8 +286,10 @@ function WherePanel({
   onPick: (city: string) => void;
 }) {
   const t = useTranslations("search");
+  const td = useTranslations("destinations");
+  const cities = td.raw("cities") as DestinationCity[];
   const [q, setQ] = useState("");
-  const list = DESTINATIONS.filter((d) =>
+  const list = cities.filter((d) =>
     d.city.toLowerCase().includes(q.trim().toLowerCase()),
   );
   return (

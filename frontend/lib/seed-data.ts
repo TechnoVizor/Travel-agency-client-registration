@@ -40,24 +40,6 @@ export const FALLBACK_JOURNAL: JournalPost[] = [
   { id: 3, slug: "inside-our-kyoto-small-group-trail", title: "Inside our Kyoto small-group trail", publishedOn: "Jul 9, 2026", excerpt: "Why we cap this trip at eight travelers and start before sunrise.", photoUrl: img("photo-1528164344705-47542687000d") },
 ];
 
-export const DESTINATIONS = [
-  { city: "Lisbon", detail: "42 tours", icon: "🚋" },
-  { city: "Kyoto", detail: "31 tours", icon: "⛩️" },
-  { city: "Cape Town", detail: "27 tours", icon: "⛰️" },
-  { city: "Reykjavik", detail: "19 tours", icon: "🌋" },
-  { city: "Bali", detail: "58 tours", icon: "🛕" },
-  { city: "Marrakech", detail: "23 tours", icon: "🕌" },
-];
-
-export const CATEGORIES = [
-  "Beach & coastal",
-  "Mountain & trekking",
-  "City breaks",
-  "Cultural & heritage",
-  "Wildlife & safari",
-  "Luxury & wellness",
-];
-
 export const ABOUT_STATS = [
   { value: "2014", label: "Founded" },
   { value: "12,000+", label: "Travelers hosted" },

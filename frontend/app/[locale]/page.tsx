@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import type { DestinationCity } from "@/lib/types";
 import { Hero } from "@/components/home/hero";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { SectionHeading } from "@/components/home/section-heading";
@@ -11,15 +12,16 @@ import { WhyStrip } from "@/components/home/why-strip";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
-import { DESTINATIONS } from "@/lib/seed-data";
 
 export default async function Home() {
-  const [t, tours, experiences, journal] = await Promise.all([
+  const [t, td, tours, experiences, journal] = await Promise.all([
     getTranslations("home"),
+    getTranslations("destinations"),
     getTours(),
     getExperiences(),
     getJournal(),
   ]);
+  const cities = td.raw("cities") as DestinationCity[];
   const shortTrips = [...tours]
     .sort((a, b) => a.durationDays - b.durationDays)
     .slice(0, 3);
@@ -61,7 +63,7 @@ export default async function Home() {
       </div>
 
       <div className="mt-8 mb-4">
-        <DestinationCarousel destinations={DESTINATIONS} />
+        <DestinationCarousel destinations={cities} />
       </div>
 
       <div className="px-5 md:px-10 lg:px-20">

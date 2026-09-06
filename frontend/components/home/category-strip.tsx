@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/seed-data";
+import { getTranslations } from "next-intl/server";
 
-export function CategoryStrip() {
+export async function CategoryStrip() {
+  const t = await getTranslations("destinations");
+  const categories = t.raw("categories") as string[];
   return (
     <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-      {CATEGORIES.map((label) => (
+      {categories.map((label) => (
         <Link
           key={label}
           href="/destinations"
