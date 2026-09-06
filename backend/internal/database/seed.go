@@ -32,6 +32,10 @@ func Seed(db *gorm.DB) error {
 		return err
 	}
 
+	if err := seedTourContent(db); err != nil {
+		return err
+	}
+
 	experiences := []models.Experience{
 		{Slug: "sunset-dhow-cruise", Title: "Sunset dhow cruise", Location: "Zanzibar", PriceLabel: "$68 person", IsNew: true, PhotoURL: img("photo-1500375592092-40eb2168fd21")},
 		{Slug: "pasta-making-class", Title: "Pasta making class", Location: "Bologna", PriceLabel: "$54 person", IsNew: true, PhotoURL: img("photo-1473093295043-cdd812d0e601")},
@@ -52,6 +56,54 @@ func Seed(db *gorm.DB) error {
 	}
 
 	return seedDemoClient(db)
+}
+
+// seedTourContent merges localised text, gallery and coordinates onto every
+// tour row (keyed by slug), and seeds the review pool once. Runs on every
+// boot so the seed stays the source of truth for catalog content in dev.
+func seedTourContent(db *gorm.DB) error {
+	var rows []models.Tour
+	if err := db.Find(&rows).Error; err != nil {
+		return err
+	}
+	base := make(map[string]models.Tour, len(rows))
+	for _, r := range rows {
+		base[r.Slug] = r
+	}
+
+	for _, c := range tourContent(base) {
+		row, ok := base[c.slug]
+		if !ok {
+			continue
+		}
+		updates := map[string]any{
+			"translations": c.translations(),
+			"gallery":      jsonArr(c.gallery),
+			"lat":          f(c.lat),
+			"lng":          f(c.lng),
+			// keep the deprecated columns filled until the frontend stops reading them
+			"title":      c.title,
+			"country":    c.country,
+			"group_type": c.groupType,
+		}
+		if err := db.Model(&models.Tour{}).Where("id = ?", row.ID).Updates(updates).Error; err != nil {
+			return err
+		}
+	}
+
+	var reviewCount int64
+	if err := db.Model(&models.Review{}).Count(&reviewCount).Error; err != nil {
+		return err
+	}
+	if reviewCount == 0 {
+		for _, r := range rows {
+			batch := reviewsForTour(r.ID)
+			if err := db.Create(&batch).Error; err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // seedDemoClient inserts the Jamie Rivera demo login, but only when
