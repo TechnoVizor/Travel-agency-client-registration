@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { WishlistProvider } from "@/lib/wishlist-context";
 import { SearchDockProvider } from "@/lib/search-dock-context";
 
@@ -30,15 +31,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
-        <WishlistProvider>
-          <SearchDockProvider>
-            <SmoothScroll />
-            <SiteHeader />
-            <main className="flex-1 pt-16">{children}</main>
-            <SiteFooter />
-            <Toaster position="top-center" />
-          </SearchDockProvider>
-        </WishlistProvider>
+        <TooltipProvider>
+          <WishlistProvider>
+            <SearchDockProvider>
+              <SmoothScroll />
+              <SiteHeader />
+              <main className="flex-1 pt-16">{children}</main>
+              <SiteFooter />
+              <Toaster position="top-center" />
+            </SearchDockProvider>
+          </WishlistProvider>
+        </TooltipProvider>
       </body>
     </html>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUp, Compass } from "lucide-react";
 import { BrandReveal } from "@/components/site/brand-reveal";
+import { Tooltip } from "@/components/ui/tooltip";
 import { FOOTER_COLUMNS } from "@/lib/seed-data";
 import { scrollToTop } from "@/lib/lenis";
 
@@ -103,16 +104,17 @@ export function SiteFooter() {
             </p>
             <div className="-ml-1.5 flex gap-1">
               {SOCIALS.map(({ key, label, href }) => (
-                <a
-                  key={key}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  className="flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink"
-                >
-                  <SocialIcon path={SOCIAL_ICON[key]} />
-                </a>
+                <Tooltip key={key} label={label} side="top">
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    className="flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink"
+                  >
+                    <SocialIcon path={SOCIAL_ICON[key]} />
+                  </a>
+                </Tooltip>
               ))}
             </div>
           </div>

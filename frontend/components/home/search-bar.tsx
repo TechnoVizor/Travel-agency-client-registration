@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
 import { SearchCalendar } from "@/components/home/search-calendar";
+import { Tooltip } from "@/components/ui/tooltip";
 import { scrollToTop } from "@/lib/lenis";
 import { DESTINATIONS } from "@/lib/seed-data";
 import {
@@ -108,6 +109,22 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
     compact ? "size-4" : "hidden size-4 sm:block",
   );
 
+  const searchButton = (
+    <button
+      type="button"
+      onClick={submit}
+      aria-label="Search"
+      className={cn(
+        "m-1 inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink font-medium text-white transition-all hover:bg-rausch",
+        compact ? "size-8" : "h-11 sm:h-12",
+        compact ? "" : active ? "px-5" : "aspect-square px-0",
+      )}
+    >
+      <Search className={compact ? "size-3.5" : "size-4 sm:size-[18px]"} />
+      {!compact && active && <span className="text-sm">Search</span>}
+    </button>
+  );
+
   return (
     <div ref={barRef} className={cn("relative", compact ? "w-max" : "w-full max-w-[640px] sm:max-w-[820px] lg:max-w-[900px]")}>
       {active && (
@@ -136,9 +153,8 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
                 ? rangeLabel
                 : guestSummary(guests);
           const Icon = seg === "where" ? MapPin : seg === "when" ? CalendarDays : Users;
-          return (
+          const btn = (
             <button
-              key={seg}
               type="button"
               data-active={isActive}
               onClick={() => toggle(seg)}
@@ -177,21 +193,22 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
               </span>
             </button>
           );
+          return compact ? (
+            <Tooltip key={seg} label={`${label}: ${value}`} side="bottom">
+              {btn}
+            </Tooltip>
+          ) : (
+            <Fragment key={seg}>{btn}</Fragment>
+          );
         })}
 
-        <button
-          type="button"
-          onClick={submit}
-          aria-label="Search"
-          className={cn(
-            "group/s m-1 inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink font-medium text-white transition-all hover:bg-rausch",
-            compact ? "size-8" : "h-11 sm:h-12",
-            compact ? "" : active ? "px-5" : "aspect-square px-0",
-          )}
-        >
-          <Search className={compact ? "size-3.5" : "size-4 sm:size-[18px]"} />
-          {!compact && active && <span className="text-sm">Search</span>}
-        </button>
+        {compact ? (
+          <Tooltip label="Search" side="bottom">
+            {searchButton}
+          </Tooltip>
+        ) : (
+          searchButton
+        )}
       </div>
 
       <AnimatePresence>

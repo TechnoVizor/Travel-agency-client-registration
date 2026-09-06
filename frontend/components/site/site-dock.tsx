@@ -28,6 +28,18 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+// CSS-only label above a dock icon. The Magic UI DockIcon sizes its inner
+// element with a live width/height, which makes base-ui's Tooltip anchoring
+// unreliable here; group-hover on the fixed dock layout is simpler and just
+// as good.
+function DockLabel({ text }: { text: string }) {
+  return (
+    <span className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 scale-90 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-white opacity-0 shadow-float transition-all duration-150 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
+      {text}
+    </span>
+  );
+}
+
 /**
  * The bottom dock that takes over once the top header has scrolled fully
  * away. macOS-style proximity magnification (Magic UI's Dock), slid up
@@ -42,6 +54,7 @@ export function SiteDock({
   pathname: string;
   client: Client | null;
 }) {
+  const accountLabel = client ? "Profile" : "Log in";
   return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center transition-all duration-300 ease-out"
@@ -70,10 +83,11 @@ export function SiteDock({
                 aria-label={label}
                 tabIndex={open ? 0 : -1}
                 className={cn(
-                  "absolute inset-0 flex items-center justify-center transition-colors",
+                  "group absolute inset-0 flex items-center justify-center transition-colors",
                   active ? "text-ink" : "text-ink-muted hover:text-ink",
                 )}
               >
+                <DockLabel text={label} />
                 <Icon className="size-3/5" strokeWidth={1.75} />
                 {active && (
                   <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-rausch" />
@@ -89,10 +103,11 @@ export function SiteDock({
           <button
             type="button"
             onClick={scrollToTop}
-            aria-label="Search"
+            aria-label="Back to search"
             tabIndex={open ? 0 : -1}
-            className="absolute inset-0 flex items-center justify-center text-ink-muted transition-colors hover:text-ink"
+            className="group absolute inset-0 flex items-center justify-center text-ink-muted transition-colors hover:text-ink"
           >
+            <DockLabel text="Back to search" />
             <Search className="size-3/5" strokeWidth={1.75} />
           </button>
         </DockIcon>
@@ -100,15 +115,16 @@ export function SiteDock({
         <DockIcon className="relative">
           <Link
             href={client ? "/profile" : "/login"}
-            aria-label={client ? "Profile" : "Log in"}
+            aria-label={accountLabel}
             tabIndex={open ? 0 : -1}
             className={cn(
-              "absolute inset-0 flex items-center justify-center transition-colors",
+              "group absolute inset-0 flex items-center justify-center transition-colors",
               isActive(pathname, client ? "/profile" : "/login")
                 ? "text-ink"
                 : "text-ink-muted hover:text-ink",
             )}
           >
+            <DockLabel text={accountLabel} />
             {client?.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
