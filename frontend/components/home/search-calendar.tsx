@@ -1,11 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { DateRange } from "@/lib/search-dock-context";
 import { cn } from "@/lib/utils";
-
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -38,6 +37,8 @@ export function SearchCalendar({
   range: DateRange;
   onChange: (r: DateRange) => void;
 }) {
+  const t = useTranslations("search");
+  const weekdays = t.raw("weekdays") as string[];
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -63,7 +64,7 @@ export function SearchCalendar({
       <div className="mb-1 flex items-center justify-between px-1">
         <button
           type="button"
-          aria-label="Previous month"
+          aria-label={t("prevMonth")}
           disabled={!canBack}
           onClick={() => setView((v) => addMonths(v, -1))}
           className="grid size-8 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-soft disabled:opacity-30"
@@ -72,7 +73,7 @@ export function SearchCalendar({
         </button>
         <button
           type="button"
-          aria-label="Next month"
+          aria-label={t("nextMonth")}
           onClick={() => setView((v) => addMonths(v, 1))}
           className="grid size-8 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-soft"
         >
@@ -84,6 +85,7 @@ export function SearchCalendar({
         <Month
           view={view}
           today={today}
+          weekdays={weekdays}
           from={from}
           to={to}
           previewTo={previewTo}
@@ -94,6 +96,7 @@ export function SearchCalendar({
           <Month
             view={addMonths(view, 1)}
             today={today}
+            weekdays={weekdays}
             from={from}
             to={to}
             previewTo={previewTo}
@@ -109,6 +112,7 @@ export function SearchCalendar({
 function Month({
   view,
   today,
+  weekdays,
   from,
   to,
   previewTo,
@@ -117,6 +121,7 @@ function Month({
 }: {
   view: Date;
   today: Date;
+  weekdays: string[];
   from: Date | null;
   to: Date | null;
   previewTo: Date | null;
@@ -132,7 +137,7 @@ function Month({
     <div className="w-64 shrink-0">
       <p className="mb-2 text-center text-sm font-semibold text-ink">{label}</p>
       <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-medium text-ink-muted-soft">
-        {WEEKDAYS.map((d) => (
+        {weekdays.map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>

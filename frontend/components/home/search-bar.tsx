@@ -2,6 +2,7 @@
 
 import { Fragment, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
 import { SearchCalendar } from "@/components/home/search-calendar";
@@ -16,29 +17,30 @@ import {
 import { cn } from "@/lib/utils";
 
 type Segment = "where" | "when" | "who";
+type T = ReturnType<typeof useTranslations>;
 
 const EASE = [0.2, 0, 0, 1] as const;
 
 const FLEX_OPTIONS = [
-  { id: "weekend", label: "A weekend" },
-  { id: "week", label: "A week" },
-  { id: "month", label: "A month" },
+  { id: "weekend", key: "flexWeekend" },
+  { id: "week", key: "flexWeek" },
+  { id: "month", key: "flexMonth" },
 ];
 
-const GUEST_ROWS: { key: keyof Guests; label: string; sub: string }[] = [
-  { key: "adults", label: "Adults", sub: "Ages 13 or above" },
-  { key: "children", label: "Children", sub: "Ages 2 – 12" },
-  { key: "infants", label: "Infants", sub: "Under 2" },
-  { key: "pets", label: "Pets", sub: "Travelling with an animal" },
+const GUEST_ROWS: { key: keyof Guests; subKey: string }[] = [
+  { key: "adults", subKey: "adultsSub" },
+  { key: "children", subKey: "childrenSub" },
+  { key: "infants", subKey: "infantsSub" },
+  { key: "pets", subKey: "petsSub" },
 ];
 
-function guestSummary(g: Guests) {
+function guestSummary(g: Guests, t: T) {
   const people = g.adults + g.children;
-  if (people === 0 && g.infants === 0 && g.pets === 0) return "Add guests";
+  if (people === 0 && g.infants === 0 && g.pets === 0) return t("addGuests");
   const parts: string[] = [];
-  if (people) parts.push(`${people} guest${people === 1 ? "" : "s"}`);
-  if (g.infants) parts.push(`${g.infants} infant${g.infants === 1 ? "" : "s"}`);
-  if (g.pets) parts.push(`${g.pets} pet${g.pets === 1 ? "" : "s"}`);
+  if (people) parts.push(t("guestsCount", { count: people }));
+  if (g.infants) parts.push(t("infantsCount", { count: g.infants }));
+  if (g.pets) parts.push(t("petsCount", { count: g.pets }));
   return parts.join(", ");
 }
 
@@ -55,6 +57,7 @@ function RollLabel({ text, compact }: { text: string; compact?: boolean }) {
 }
 
 export function SearchBar({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations("search");
   const router = useRouter();
   const {
     where,
@@ -85,12 +88,14 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
   const toggle = (s: Segment) =>
     compact ? scrollToTop() : active === s ? setActive(null) : open(s);
 
+  const hasGuests =
+    guests.adults + guests.children + guests.infants + guests.pets > 0;
   const rangeLabel =
     range.from && range.to
       ? `${fmt(range.from)} – ${fmt(range.to)}`
       : flexible
-        ? FLEX_OPTIONS.find((o) => o.id === flexible)?.label ?? "Add dates"
-        : "Add dates";
+        ? t(FLEX_OPTIONS.find((o) => o.id === flexible)?.key ?? "addDates")
+        : t("addDates");
 
   function submit() {
     const params = new URLSearchParams();
@@ -113,7 +118,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
     <button
       type="button"
       onClick={submit}
-      aria-label="Search"
+      aria-label={t("search")}
       className={cn(
         "m-1 inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink font-medium text-white transition-all hover:bg-rausch",
         compact ? "size-8" : "h-11 sm:h-12",
@@ -121,7 +126,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       )}
     >
       <Search className={compact ? "size-3.5" : "size-4 sm:size-[18px]"} />
-      {!compact && active && <span className="text-sm">Search</span>}
+      {!compact && active && <span className="text-sm">{t("search")}</span>}
     </button>
   );
 
@@ -130,7 +135,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       {active && (
         <button
           type="button"
-          aria-label="Close search"
+          aria-label={t("close")}
           onClick={close}
           className="fixed inset-0 z-30 cursor-default"
         />
@@ -145,13 +150,17 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       >
         {(["where", "when", "who"] as Segment[]).map((seg) => {
           const isActive = active === seg;
-          const label = seg === "where" ? "Where" : seg === "when" ? "When" : "Who";
+          const label = t(seg);
           const value =
             seg === "where"
-              ? where ?? "Anywhere"
+              ? (where ?? t("anywhere"))
               : seg === "when"
                 ? rangeLabel
-                : guestSummary(guests);
+                : guestSummary(guests, t);
+          const filled =
+            (seg === "where" && !!where) ||
+            (seg === "when" && !!(range.from || flexible)) ||
+            (seg === "who" && hasGuests);
           const Icon = seg === "where" ? MapPin : seg === "when" ? CalendarDays : Users;
           const btn = (
             <button
@@ -180,11 +189,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
                   <span
                     className={cn(
                       "block truncate text-sm",
-                      (seg === "where" && where) ||
-                        (seg === "when" && (range.from || flexible)) ||
-                        (seg === "who" && guestSummary(guests) !== "Add guests")
-                        ? "text-ink"
-                        : "text-ink-muted",
+                      filled ? "text-ink" : "text-ink-muted",
                     )}
                   >
                     {value}
@@ -203,7 +208,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
         })}
 
         {compact ? (
-          <Tooltip label="Search" side="bottom">
+          <Tooltip label={t("search")} side="bottom">
             {searchButton}
           </Tooltip>
         ) : (
@@ -280,6 +285,7 @@ function WherePanel({
   value: string | null;
   onPick: (city: string) => void;
 }) {
+  const t = useTranslations("search");
   const [q, setQ] = useState("");
   const list = DESTINATIONS.filter((d) =>
     d.city.toLowerCase().includes(q.trim().toLowerCase()),
@@ -292,12 +298,12 @@ function WherePanel({
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search destinations"
+          placeholder={t("searchDestinations")}
           className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted-soft"
         />
       </div>
       <p className="px-2 pb-1 pt-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-        Suggested destinations
+        {t("suggestedDestinations")}
       </p>
       <ul className="max-h-72 overflow-y-auto">
         {list.map((d) => (
@@ -321,7 +327,9 @@ function WherePanel({
           </li>
         ))}
         {list.length === 0 && (
-          <li className="px-2 py-6 text-center text-sm text-ink-muted">No matches</li>
+          <li className="px-2 py-6 text-center text-sm text-ink-muted">
+            {t("noMatches")}
+          </li>
         )}
       </ul>
     </div>
@@ -339,23 +347,24 @@ function WhenPanel({
   onRange: (r: DateRange) => void;
   onFlex: (id: string) => void;
 }) {
+  const t = useTranslations("search");
   const [tab, setTab] = useState<"dates" | "flexible">(
     flexible && !range.from ? "flexible" : "dates",
   );
   return (
     <div className="p-1">
       <div className="mx-auto mb-1 flex w-max rounded-full bg-surface-soft p-1">
-        {(["dates", "flexible"] as const).map((t) => (
+        {(["dates", "flexible"] as const).map((key) => (
           <button
-            key={t}
+            key={key}
             type="button"
-            onClick={() => setTab(t)}
+            onClick={() => setTab(key)}
             className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors",
-              tab === t ? "bg-white text-ink shadow-float" : "text-ink-muted",
+              "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+              tab === key ? "bg-white text-ink shadow-float" : "text-ink-muted",
             )}
           >
-            {t === "dates" ? "Dates" : "Flexible"}
+            {key === "dates" ? t("tabDates") : t("tabFlexible")}
           </button>
         ))}
       </div>
@@ -376,7 +385,7 @@ function WhenPanel({
                   : "border-hairline text-ink-body hover:border-ink",
               )}
             >
-              {o.label}
+              {t(o.key)}
             </button>
           ))}
         </div>
@@ -392,6 +401,7 @@ function WhoPanel({
   guests: Guests;
   onChange: (g: Guests) => void;
 }) {
+  const t = useTranslations("search");
   const set = (key: keyof Guests, delta: number) => {
     const next = { ...guests, [key]: Math.max(0, guests[key] + delta) };
     // Can't have children/infants/pets without an adult.
@@ -405,36 +415,39 @@ function WhoPanel({
   };
   return (
     <div className="divide-y divide-hairline px-3">
-      {GUEST_ROWS.map((row) => (
-        <div key={row.key} className="flex items-center justify-between py-3.5">
-          <div>
-            <div className="text-sm font-semibold text-ink">{row.label}</div>
-            <div className="text-xs text-ink-muted">{row.sub}</div>
+      {GUEST_ROWS.map((row) => {
+        const label = t(row.key);
+        return (
+          <div key={row.key} className="flex items-center justify-between py-3.5">
+            <div>
+              <div className="text-sm font-semibold text-ink">{label}</div>
+              <div className="text-xs text-ink-muted">{t(row.subKey)}</div>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label={t("decrease", { label })}
+                disabled={guests[row.key] === 0}
+                onClick={() => set(row.key, -1)}
+                className="grid size-8 place-items-center rounded-full border border-border-strong text-ink-muted transition-colors hover:border-ink disabled:opacity-40"
+              >
+                <Minus className="size-3.5" />
+              </button>
+              <span className="min-w-5 text-center text-sm tabular-nums text-ink">
+                {guests[row.key]}
+              </span>
+              <button
+                type="button"
+                aria-label={t("increase", { label })}
+                onClick={() => set(row.key, 1)}
+                className="grid size-8 place-items-center rounded-full border border-border-strong text-ink-muted transition-colors hover:border-ink"
+              >
+                <Plus className="size-3.5" />
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label={`Decrease ${row.label}`}
-              disabled={guests[row.key] === 0}
-              onClick={() => set(row.key, -1)}
-              className="grid size-8 place-items-center rounded-full border border-border-strong text-ink-muted transition-colors hover:border-ink disabled:opacity-40"
-            >
-              <Minus className="size-3.5" />
-            </button>
-            <span className="min-w-5 text-center text-sm tabular-nums text-ink">
-              {guests[row.key]}
-            </span>
-            <button
-              type="button"
-              aria-label={`Increase ${row.label}`}
-              onClick={() => set(row.key, 1)}
-              className="grid size-8 place-items-center rounded-full border border-border-strong text-ink-muted transition-colors hover:border-ink"
-            >
-              <Plus className="size-3.5" />
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
