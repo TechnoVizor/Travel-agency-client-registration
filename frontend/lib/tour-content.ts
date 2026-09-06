@@ -28,6 +28,11 @@ export type TourContent = {
   meetingPoint: { address: string; directions: string; transit: string };
   whatToBring: string[];
   faqs: Faq[];
+  /** Photo URLs of the place. 5 for the marquee tours (served from
+   *  /public/tours, since a burst of remote Unsplash requests is
+   *  unreliable against the dockerised dev server); the generic builder
+   *  returns just the tour's own photo. */
+  gallery: string[];
 };
 
 // City-centre coordinates matching each seed tour, for the location map.
@@ -254,6 +259,7 @@ function genericContent(tour: Tour): TourContent {
         a: "Guides carry a wet-weather version of each day and will reorder the route to make the most of conditions. Trips run rain or shine.",
       },
     ],
+    gallery: [tour.photoUrl],
   };
 }
 
@@ -331,6 +337,13 @@ const RICH: Record<string, TourContent> = {
         q: "Is it safe to walk the route at night?",
         a: "The route sticks to busy, well-lit areas and ends each evening by a reasonable hour. Your guide flags anything to skip if you're travelling solo.",
       },
+    ],
+    gallery: [
+      "/tours/nyc-1.jpg",
+      "/tours/nyc-2.jpg",
+      "/tours/nyc-3.jpg",
+      "/tours/nyc-4.jpg",
+      "/tours/nyc-5.jpg",
     ],
   },
   "kyoto-temple-trail": {
@@ -410,6 +423,13 @@ const RICH: Record<string, TourContent> = {
         q: "What if it rains?",
         a: "Kyoto in the rain is quieter and the moss is at its best. The guide shifts the order to favour covered walks and interiors, and carries spare umbrellas.",
       },
+    ],
+    gallery: [
+      "/tours/kyoto-1.jpg",
+      "/tours/kyoto-2.jpg",
+      "/tours/kyoto-3.jpg",
+      "/tours/kyoto-4.jpg",
+      "/tours/kyoto-5.jpg",
     ],
   },
   "bali-beach-retreat": {
@@ -493,6 +513,13 @@ const RICH: Record<string, TourContent> = {
         q: "When is the best time to go?",
         a: "The dry season, April to October, has the calmest water for snorkelling. Departures run year-round; the guide works around afternoon rain in the wet months.",
       },
+    ],
+    gallery: [
+      "/tours/bali-1.jpg",
+      "/tours/bali-2.jpg",
+      "/tours/bali-3.jpg",
+      "/tours/bali-4.jpg",
+      "/tours/bali-5.jpg",
     ],
   },
 };

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, Plus, Star, X } from "lucide-react";
-import { ArticleHero } from "@/components/ui/article-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { TourCard } from "@/components/home/tour-card";
+import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
 import { getTour, getTours, formatPrice } from "@/lib/catalog";
@@ -67,13 +67,14 @@ export default async function TourDetailPage({
         </Link>
       </div>
 
-      <ArticleHero
-        photo={tour.photoUrl}
+      <TourGallery
+        photos={content.gallery}
         title={tour.title}
         kicker={`${tour.country} · ${tour.durationDays} days`}
+        alt={tour.title}
       />
 
-      <div className="mx-auto max-w-[1100px] px-5 py-10 md:px-10">
+      <div className="mx-auto max-w-[1100px] px-5 pt-8 pb-10 md:px-10">
         {/* Rating + quick facts bar */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <a
