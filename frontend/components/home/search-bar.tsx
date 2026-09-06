@@ -4,8 +4,13 @@ import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
+import { SearchCalendar } from "@/components/home/search-calendar";
 import { DESTINATIONS } from "@/lib/seed-data";
-import { useSearchDock, type Guests } from "@/lib/search-dock-context";
+import {
+  useSearchDock,
+  type DateRange,
+  type Guests,
+} from "@/lib/search-dock-context";
 import { cn } from "@/lib/utils";
 
 type Segment = "where" | "when" | "who";
@@ -53,6 +58,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
     where,
     setWhere,
     range,
+    setRange,
     flexible,
     setFlexible,
     guests,
@@ -198,7 +204,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
               "absolute z-40 overflow-hidden rounded-3xl border border-hairline bg-white p-2 shadow-float",
               openUp ? "bottom-[calc(100%+12px)]" : "top-[calc(100%+12px)]",
               active === "where" && "left-0 w-[min(90vw,380px)]",
-              active === "when" && "left-1/2 w-[min(92vw,420px)] -translate-x-1/2",
+              active === "when" && "left-1/2 w-[min(94vw,600px)] -translate-x-1/2",
               active === "who" && "right-0 w-[min(90vw,420px)]",
             )}
           >
@@ -221,9 +227,16 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
                 )}
                 {active === "when" && (
                   <WhenPanel
+                    range={range}
                     flexible={flexible}
-                    onPick={(id) => {
+                    onRange={(r) => {
+                      setRange(r);
+                      setFlexible(null);
+                      if (r.from && r.to) open("who");
+                    }}
+                    onFlex={(id) => {
                       setFlexible(id);
+                      setRange({ from: null, to: null });
                       open("who");
                     }}
                   />
@@ -296,34 +309,58 @@ function WherePanel({
 }
 
 function WhenPanel({
+  range,
   flexible,
-  onPick,
+  onRange,
+  onFlex,
 }: {
+  range: DateRange;
   flexible: string | null;
-  onPick: (id: string) => void;
+  onRange: (r: DateRange) => void;
+  onFlex: (id: string) => void;
 }) {
+  const [tab, setTab] = useState<"dates" | "flexible">(
+    flexible && !range.from ? "flexible" : "dates",
+  );
   return (
-    <div className="p-3">
-      <p className="mb-3 text-sm text-ink-muted">
-        Exact-date calendar is on the way. For now, pick a rough length.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {FLEX_OPTIONS.map((o) => (
+    <div className="p-1">
+      <div className="mx-auto mb-1 flex w-max rounded-full bg-surface-soft p-1">
+        {(["dates", "flexible"] as const).map((t) => (
           <button
-            key={o.id}
+            key={t}
             type="button"
-            onClick={() => onPick(o.id)}
+            onClick={() => setTab(t)}
             className={cn(
-              "rounded-full border px-4 py-2 text-sm transition-colors",
-              flexible === o.id
-                ? "border-ink bg-ink text-white"
-                : "border-hairline text-ink-body hover:border-ink",
+              "rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors",
+              tab === t ? "bg-white text-ink shadow-float" : "text-ink-muted",
             )}
           >
-            {o.label}
+            {t === "dates" ? "Dates" : "Flexible"}
           </button>
         ))}
       </div>
+
+      {tab === "dates" ? (
+        <SearchCalendar range={range} onChange={onRange} />
+      ) : (
+        <div className="flex flex-wrap justify-center gap-2 p-4">
+          {FLEX_OPTIONS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              onClick={() => onFlex(o.id)}
+              className={cn(
+                "rounded-full border px-4 py-2 text-sm transition-colors",
+                flexible === o.id
+                  ? "border-ink bg-ink text-white"
+                  : "border-hairline text-ink-body hover:border-ink",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
