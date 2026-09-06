@@ -111,6 +111,7 @@
     ]
   },
   "footer": {
+    "backToTop": "Back to top",
     "columns": [
       {
         "links": [
@@ -136,7 +137,14 @@
         ],
         "title": "Legal"
       }
-    ]
+    ],
+    "copyright": "© 2026 Farhaven Travel Co.",
+    "legal": [
+      "Privacy",
+      "Terms",
+      "Sitemap"
+    ],
+    "tagline": "Small-group trips and tailor-made itineraries, planned by travelers who've been there."
   },
   "help": {
     "faqs": [
@@ -161,6 +169,20 @@
         "question": "How do I reach a guide during my trip?"
       }
     ]
+  },
+  "nav": {
+    "about": "About",
+    "backToSearch": "Back to search",
+    "contact": "Contact",
+    "destinations": "Destinations",
+    "home": "Home",
+    "journal": "Journal",
+    "logIn": "Log in",
+    "openMenu": "Open menu",
+    "profile": "Profile",
+    "register": "Register",
+    "signOut": "Sign out",
+    "toggleMenu": "Toggle menu"
   },
   "seo": {
     "siteDescription": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",

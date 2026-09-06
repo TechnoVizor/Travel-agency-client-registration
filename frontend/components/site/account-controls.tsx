@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Client } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ export function AccountControls({
   signOut: () => void;
   className?: string;
 }) {
+  const t = useTranslations("nav");
   return (
     <div className={cn("flex gap-3", className)}>
       {client ? (
@@ -37,19 +39,19 @@ export function AccountControls({
             {client.fullName.split(" ")[0]}
           </Link>
           <Button variant="outline" size="pill" onClick={signOut}>
-            Sign out
+            {t("signOut")}
           </Button>
         </>
       ) : (
         <>
           <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "pill" }))}>
-            Log in
+            {t("logIn")}
           </Link>
           <Link
             href="/register"
             className={cn(buttonVariants({ size: "pill" }), "hover:bg-rausch-active")}
           >
-            Register
+            {t("register")}
           </Link>
         </>
       )}

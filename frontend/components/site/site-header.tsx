@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Compass, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SearchBar } from "@/components/home/search-bar";
@@ -13,14 +14,15 @@ import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/destinations", label: "Destinations" },
-  { href: "/journal", label: "Journal" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
+  { href: "/", key: "home" },
+  { href: "/destinations", key: "destinations" },
+  { href: "/journal", key: "journal" },
+  { href: "/about", key: "about" },
+  { href: "/contact", key: "contact" },
+] as const;
 
 export function SiteHeader() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const { client, signOut } = useSession();
   const { docked } = useSearchDock();
@@ -186,9 +188,9 @@ export function SiteHeader() {
                       )}
                     >
                       <span className={active ? "text-rausch" : "text-ink-muted"}>
-                        {item.label}
+                        {t(item.key)}
                       </span>
-                      <span className="text-rausch">{item.label}</span>
+                      <span className="text-rausch">{t(item.key)}</span>
                     </span>
                   </span>
                 </Link>
@@ -203,7 +205,7 @@ export function SiteHeader() {
           <button
             type="button"
             className="relative inline-flex size-10 items-center justify-center rounded-full text-ink md:hidden"
-            aria-label="Toggle menu"
+            aria-label={t("toggleMenu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
@@ -249,14 +251,14 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="rounded-md px-2 py-2 text-sm font-medium text-ink-body hover:bg-surface-soft"
                 >
-                  {item.label}
+                  {t(item.key)}
                 </Link>
               ))}
             </nav>
             <div className="mt-3 flex gap-3">
               {client ? (
                 <Button variant="outline" className="flex-1" onClick={signOut}>
-                  Sign out
+                  {t("signOut")}
                 </Button>
               ) : (
                 <>
@@ -265,14 +267,14 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
                   >
-                    Log in
+                    {t("logIn")}
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setOpen(false)}
                     className={cn(buttonVariants(), "flex-1")}
                   >
-                    Register
+                    {t("register")}
                   </Link>
                 </>
               )}

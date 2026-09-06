@@ -21,6 +21,24 @@ func seedContentBlocks(db *gorm.DB) error {
 	blocks := []models.ContentBlock{
 		cb("seo", "siteTitle", "Farhaven: small-group trips and tailor-made itineraries"),
 		cb("seo", "siteDescription", "Small-group trips and tailor-made itineraries, planned by travelers who've been there."),
+
+		cb("nav", "home", "Home"),
+		cb("nav", "destinations", "Destinations"),
+		cb("nav", "journal", "Journal"),
+		cb("nav", "about", "About"),
+		cb("nav", "contact", "Contact"),
+		cb("nav", "logIn", "Log in"),
+		cb("nav", "register", "Register"),
+		cb("nav", "signOut", "Sign out"),
+		cb("nav", "profile", "Profile"),
+		cb("nav", "backToSearch", "Back to search"),
+		cb("nav", "toggleMenu", "Toggle menu"),
+		cb("nav", "openMenu", "Open menu"),
+
+		cb("footer", "tagline", "Small-group trips and tailor-made itineraries, planned by travelers who've been there."),
+		cb("footer", "backToTop", "Back to top"),
+		cb("footer", "copyright", "© 2026 Farhaven Travel Co."),
+		cb("footer", "legal", []string{"Privacy", "Terms", "Sitemap"}),
 		cb("destinations", "cities", []map[string]string{
 			{"city": "Lisbon", "detail": "42 tours", "icon": "\U0001F68B"},
 			{"city": "Kyoto", "detail": "31 tours", "icon": "⛩️"},

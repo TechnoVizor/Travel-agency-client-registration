@@ -11,18 +11,19 @@ import {
   Search,
   User,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Dock, DockIcon } from "@/components/magicui/dock";
 import { scrollToTop } from "@/lib/lenis";
 import type { Client } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { href: "/", label: "Home", Icon: Home },
-  { href: "/destinations", label: "Destinations", Icon: MapIcon },
-  { href: "/journal", label: "Journal", Icon: Newspaper },
-  { href: "/about", label: "About", Icon: Info },
-  { href: "/contact", label: "Contact", Icon: Mail },
-];
+  { href: "/", key: "home", Icon: Home },
+  { href: "/destinations", key: "destinations", Icon: MapIcon },
+  { href: "/journal", key: "journal", Icon: Newspaper },
+  { href: "/about", key: "about", Icon: Info },
+  { href: "/contact", key: "contact", Icon: Mail },
+] as const;
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -54,7 +55,8 @@ export function SiteDock({
   pathname: string;
   client: Client | null;
 }) {
-  const accountLabel = client ? "Profile" : "Log in";
+  const t = useTranslations("nav");
+  const accountLabel = client ? t("profile") : t("logIn");
   return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center transition-all duration-300 ease-out"
@@ -74,7 +76,8 @@ export function SiteDock({
           !open && "pointer-events-none",
         )}
       >
-        {ITEMS.map(({ href, label, Icon }) => {
+        {ITEMS.map(({ href, key, Icon }) => {
+          const label = t(key);
           const active = isActive(pathname, href);
           return (
             <DockIcon key={href} className="relative">
@@ -103,11 +106,11 @@ export function SiteDock({
           <button
             type="button"
             onClick={scrollToTop}
-            aria-label="Back to search"
+            aria-label={t("backToSearch")}
             tabIndex={open ? 0 : -1}
             className="group absolute inset-0 flex items-center justify-center text-ink-muted transition-colors hover:text-ink"
           >
-            <DockLabel text="Back to search" />
+            <DockLabel text={t("backToSearch")} />
             <Search className="size-3/5" strokeWidth={1.75} />
           </button>
         </DockIcon>

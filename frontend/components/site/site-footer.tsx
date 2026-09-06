@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowUp, Compass } from "lucide-react";
 import { BrandReveal } from "@/components/site/brand-reveal";
 import { Tooltip } from "@/components/ui/tooltip";
-import { FOOTER_COLUMNS } from "@/lib/seed-data";
 import { scrollToTop } from "@/lib/lenis";
 
-const LEGAL = ["Privacy", "Terms", "Sitemap"];
+type FooterColumn = { title: string; links: string[] };
 
 // Inline brand glyphs, lucide has no X icon and drops brand marks between
 // versions, so keep them local. 24-grid, fill: currentColor.
@@ -85,6 +85,9 @@ function CompassMark() {
 }
 
 export function SiteFooter() {
+  const t = useTranslations("footer");
+  const columns = t.raw("columns") as FooterColumn[];
+  const legal = t.raw("legal") as string[];
   return (
     <footer className="relative isolate overflow-clip border-t border-hairline bg-canvas">
       <div className="relative z-10 bg-canvas px-5 pt-16 pb-10 md:px-10 md:pt-20 lg:px-20">
@@ -98,10 +101,7 @@ export function SiteFooter() {
               </span>
               <span className="text-lg font-bold tracking-tight text-ink">Farhaven</span>
             </Link>
-            <p className="text-sm text-ink-body">
-              Small-group trips and tailor-made itineraries, planned by travelers who&rsquo;ve
-              been there.
-            </p>
+            <p className="text-sm text-ink-body">{t("tagline")}</p>
             <div className="-ml-1.5 flex gap-1">
               {SOCIALS.map(({ key, label, href }) => (
                 <Tooltip key={key} label={label} side="top">
@@ -120,7 +120,7 @@ export function SiteFooter() {
           </div>
 
           <div className="grid gap-8 sm:grid-cols-3">
-            {FOOTER_COLUMNS.map((col) => (
+            {columns.map((col) => (
               <div key={col.title}>
                 <h4 className="mb-4 text-sm font-semibold text-ink">{col.title}</h4>
                 <ul className="grid gap-3">
@@ -137,8 +137,8 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6">
           <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink-muted">
-            <span>© 2026 Farhaven Travel Co.</span>
-            {LEGAL.map((item) => (
+            <span>{t("copyright")}</span>
+            {legal.map((item) => (
               <span key={item} className="flex items-center gap-3">
                 <span aria-hidden>·</span>
                 <Link href={LINK_HREFS[item] ?? "#"} className="text-ink-muted hover:text-rausch">
@@ -153,7 +153,7 @@ export function SiteFooter() {
             onClick={scrollToTop}
             className="group flex items-center gap-2 rounded-full border border-hairline bg-white px-4 py-2 text-[13px] font-medium text-ink-body shadow-float transition-colors hover:border-rausch/40 hover:text-rausch"
           >
-            Back to top
+            {t("backToTop")}
             <ArrowUp className="size-3.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5" />
           </button>
         </div>
