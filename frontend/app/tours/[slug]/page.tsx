@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Plus, Star, X } from "lucide-react";
 import { ArticleHero } from "@/components/ui/article-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { buttonVariants } from "@/components/ui/button";
+import { TourCard } from "@/components/home/tour-card";
 import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
-import { getTour, formatPrice } from "@/lib/catalog";
+import { getTour, getTours, formatPrice } from "@/lib/catalog";
 import {
   getTourContent,
   mapsLink,
@@ -31,6 +32,12 @@ export default async function TourDetailPage({
   const content = getTourContent(tour);
   const stats = reviewStats(tour);
   const coords = tourCoords(slug);
+
+  const allTours = await getTours();
+  const related = [
+    ...allTours.filter((t) => t.slug !== slug && t.country === tour.country),
+    ...allTours.filter((t) => t.slug !== slug && t.country !== tour.country),
+  ].slice(0, 3);
 
   const gettingThere: [string, string][] = [
     ["Meeting point", content.meetingPoint.address],
@@ -305,6 +312,32 @@ export default async function TourDetailPage({
                 </div>
               </Reveal>
             </section>
+
+            {/* Good to know */}
+            <section>
+              <hr className="mt-12 border-hairline" />
+              <Reveal className="pt-10">
+                <h2 className="text-2xl font-bold tracking-tight text-ink">
+                  <TextReveal text="Good to know" />
+                </h2>
+                <div className="mt-4 border-t border-hairline">
+                  {content.faqs.map((faq) => (
+                    <details
+                      key={faq.q}
+                      className="group border-b border-hairline py-4"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-ink">
+                        {faq.q}
+                        <Plus className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-open:rotate-45" />
+                      </summary>
+                      <p className="mt-2 max-w-prose text-sm text-ink-body">
+                        {faq.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </Reveal>
+            </section>
           </div>
 
           {/* Booking rail */}
@@ -339,6 +372,22 @@ export default async function TourDetailPage({
             </p>
           </aside>
         </div>
+
+        {related.length > 0 && (
+          <section className="mt-16">
+            <hr className="border-hairline" />
+            <Reveal className="pt-10">
+              <h2 className="text-2xl font-bold tracking-tight text-ink">
+                <TextReveal text="You might also like" />
+              </h2>
+              <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                {related.map((t) => (
+                  <TourCard key={t.id} tour={t} />
+                ))}
+              </div>
+            </Reveal>
+          </section>
+        )}
       </div>
     </>
   );
