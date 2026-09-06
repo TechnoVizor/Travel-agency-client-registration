@@ -11,6 +11,35 @@ export type Tour = {
   featured: boolean;
 };
 
+export type ItineraryStop = { title: string; text: string };
+export type Faq = { q: string; a: string };
+
+// The full tour payload from GET /tours/:slug — the lean Tour fields plus
+// the localised long-form content merged in by the API.
+export type TourDetail = Tour & {
+  gallery: string[];
+  lat?: number;
+  lng?: number;
+  summary: string;
+  highlights: string[];
+  included: string[];
+  excluded: string[];
+  itinerary: ItineraryStop[];
+  meetingPoint: { address: string; directions: string; transit: string };
+  whatToBring: string[];
+  faqs: Faq[];
+};
+
+export type Review = {
+  id: number;
+  tourId: number;
+  authorName: string;
+  country: string;
+  rating: number;
+  date: string;
+  text: string;
+};
+
 export type Experience = {
   id: number;
   slug: string;

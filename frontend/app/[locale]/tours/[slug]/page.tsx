@@ -8,17 +8,29 @@ import { TourCard } from "@/components/home/tour-card";
 import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
-import { getTour, getTours, formatPrice } from "@/lib/catalog";
-import {
-  getTourContent,
-  mapsLink,
-  reviewStats,
-  tourCoords,
-  type Review,
-} from "@/lib/tour-content";
+import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
+import type { ItineraryStop, Review } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ITINERARY_PREVIEW = 4;
+const FALLBACK_COORDS: [number, number] = [38.7223, -9.1393]; // Lisbon
+
+function mapsLink([lat, lng]: [number, number]) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
+function reviewStats(reviews: Review[], fallbackAvg: number) {
+  const total = reviews.length;
+  const average =
+    total > 0
+      ? reviews.reduce((s, r) => s + r.rating, 0) / total
+      : fallbackAvg;
+  const distribution = [5, 4, 3, 2, 1].map((stars) => ({
+    stars,
+    count: reviews.filter((r) => r.rating === stars).length,
+  }));
+  return { total, average, distribution };
+}
 
 export default async function TourDetailPage({
   params,
@@ -26,23 +38,26 @@ export default async function TourDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const tour = await getTour(slug);
+  const [tour, reviews, allTours] = await Promise.all([
+    getTourDetail(slug),
+    getTourReviews(slug),
+    getTours(),
+  ]);
   if (!tour) notFound();
 
-  const content = getTourContent(tour);
-  const stats = reviewStats(tour);
-  const coords = tourCoords(slug);
+  const coords: [number, number] =
+    tour.lat != null && tour.lng != null ? [tour.lat, tour.lng] : FALLBACK_COORDS;
+  const stats = reviewStats(reviews, tour.rating);
 
-  const allTours = await getTours();
   const related = [
     ...allTours.filter((t) => t.slug !== slug && t.country === tour.country),
     ...allTours.filter((t) => t.slug !== slug && t.country !== tour.country),
   ].slice(0, 3);
 
   const gettingThere: [string, string][] = [
-    ["Meeting point", content.meetingPoint.address],
-    ["Directions", content.meetingPoint.directions],
-    ["Getting around", content.meetingPoint.transit],
+    ["Meeting point", tour.meetingPoint.address],
+    ["Directions", tour.meetingPoint.directions],
+    ["Getting around", tour.meetingPoint.transit],
   ];
 
   const facts = [
@@ -52,8 +67,10 @@ export default async function TourDetailPage({
     { label: "Cancellation", value: "Free 48h" },
   ];
 
-  const previewStops = content.itinerary.slice(0, ITINERARY_PREVIEW);
-  const restStops = content.itinerary.slice(ITINERARY_PREVIEW);
+  const previewStops = tour.itinerary.slice(0, ITINERARY_PREVIEW);
+  const restStops = tour.itinerary.slice(ITINERARY_PREVIEW);
+  const shownReviews = reviews.slice(0, 4);
+  const restReviews = reviews.slice(4);
 
   return (
     <>
@@ -68,7 +85,7 @@ export default async function TourDetailPage({
       </div>
 
       <TourGallery
-        photos={content.gallery}
+        photos={tour.gallery}
         title={tour.title}
         kicker={`${tour.country} · ${tour.durationDays} days`}
         alt={tour.title}
@@ -107,9 +124,9 @@ export default async function TourDetailPage({
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
                   <TextReveal text="Overview" />
                 </h2>
-                <p className="mt-4 max-w-prose text-ink-body">{content.summary}</p>
+                <p className="mt-4 max-w-prose text-ink-body">{tour.summary}</p>
                 <ul className="mt-6 grid gap-2.5">
-                  {content.highlights.map((h) => (
+                  {tour.highlights.map((h) => (
                     <li key={h} className="flex gap-3 text-ink-body">
                       <span
                         aria-hidden
@@ -131,7 +148,7 @@ export default async function TourDetailPage({
                 </h2>
                 <div className="mt-5 grid gap-x-10 gap-y-3 sm:grid-cols-2">
                   <ul className="grid gap-3">
-                    {content.included.map((item) => (
+                    {tour.included.map((item) => (
                       <li key={item} className="flex gap-3 text-sm text-ink-body">
                         <Check className="mt-0.5 size-4 shrink-0 text-ink" strokeWidth={1.75} />
                         {item}
@@ -139,7 +156,7 @@ export default async function TourDetailPage({
                     ))}
                   </ul>
                   <ul className="grid gap-3">
-                    {content.excluded.map((item) => (
+                    {tour.excluded.map((item) => (
                       <li
                         key={item}
                         className="flex gap-3 text-sm text-ink-muted"
@@ -209,7 +226,7 @@ export default async function TourDetailPage({
                   What to bring
                 </p>
                 <ul className="mt-2 flex flex-wrap gap-2">
-                  {content.whatToBring.map((item) => (
+                  {tour.whatToBring.map((item) => (
                     <li
                       key={item}
                       className="rounded-full border border-hairline px-3 py-1 text-xs text-ink-body"
@@ -222,7 +239,7 @@ export default async function TourDetailPage({
                 <div className="mt-6">
                   <TourMap coords={coords} label={tour.title} />
                   <a
-                    href={mapsLink(coords, tour.title)}
+                    href={mapsLink(coords)}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
@@ -269,7 +286,7 @@ export default async function TourDetailPage({
                           <span
                             className="block h-full rounded-full bg-ink"
                             style={{
-                              width: `${(count / stats.total) * 100}%`,
+                              width: `${stats.total ? (count / stats.total) * 100 : 0}%`,
                             }}
                           />
                         </span>
@@ -282,21 +299,21 @@ export default async function TourDetailPage({
                 </div>
 
                 <ul className="mt-10 border-t border-hairline">
-                  {stats.cards.slice(0, 4).map((review) => (
-                    <ReviewCard key={review.name} review={review} />
+                  {shownReviews.map((review) => (
+                    <ReviewCard key={review.id} review={review} />
                   ))}
                 </ul>
-                {stats.cards.length > 4 && (
+                {restReviews.length > 0 && (
                   <details className="group">
                     <summary className="mt-5 inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
                       <span className="group-open:hidden">
-                        Show {stats.cards.length - 4} more reviews
+                        Show {restReviews.length} more reviews
                       </span>
                       <span className="hidden group-open:inline">Show less</span>
                     </summary>
                     <ul className="border-t border-hairline">
-                      {stats.cards.slice(4).map((review) => (
-                        <ReviewCard key={review.name} review={review} />
+                      {restReviews.map((review) => (
+                        <ReviewCard key={review.id} review={review} />
                       ))}
                     </ul>
                   </details>
@@ -322,7 +339,7 @@ export default async function TourDetailPage({
                   <TextReveal text="Good to know" />
                 </h2>
                 <div className="mt-4 border-t border-hairline">
-                  {content.faqs.map((faq) => (
+                  {tour.faqs.map((faq) => (
                     <details
                       key={faq.q}
                       className="group border-b border-hairline py-4"
@@ -399,7 +416,7 @@ function ItineraryRow({
   stop,
 }: {
   index: number;
-  stop: { title: string; text: string };
+  stop: ItineraryStop;
 }) {
   return (
     <li className="grid grid-cols-[2rem_1fr] gap-x-5 py-7 sm:grid-cols-[3rem_1fr]">
@@ -420,7 +437,7 @@ function ItineraryRow({
 }
 
 function ReviewCard({ review }: { review: Review }) {
-  const initials = review.name
+  const initials = review.authorName
     .split(" ")
     .map((w) => w[0])
     .slice(0, 2)
@@ -433,7 +450,7 @@ function ReviewCard({ review }: { review: Review }) {
           {initials}
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">{review.name}</p>
+          <p className="text-sm font-semibold text-ink">{review.authorName}</p>
           <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
             {review.country} · {review.date}
           </p>

@@ -1,10 +1,17 @@
+import { getLocale } from "next-intl/server";
 import { api } from "./api";
 import {
   FALLBACK_EXPERIENCES,
   FALLBACK_JOURNAL,
   FALLBACK_TOURS,
 } from "./seed-data";
-import type { Experience, JournalPost, Tour } from "./types";
+import type {
+  Experience,
+  JournalPost,
+  Review,
+  Tour,
+  TourDetail,
+} from "./types";
 
 // Catalogue reads for Server Components. Revalidate hourly; fall back to the
 // bundled seed data if the API is unreachable so pages always render.
@@ -30,6 +37,30 @@ export async function getTour(slug: string): Promise<Tour | undefined> {
     return await api<Tour>(`/tours/${slug}`, { next: { revalidate: 3600 } } as RequestInit);
   } catch {
     return FALLBACK_TOURS.find((t) => t.slug === slug);
+  }
+}
+
+/** Full tour payload (long-form content merged in for the active locale). */
+export async function getTourDetail(
+  slug: string,
+): Promise<TourDetail | undefined> {
+  const locale = await getLocale();
+  try {
+    return await api<TourDetail>(`/tours/${slug}?locale=${locale}`, {
+      next: { revalidate: 3600 },
+    } as RequestInit);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function getTourReviews(slug: string): Promise<Review[]> {
+  try {
+    return await api<Review[]>(`/tours/${slug}/reviews`, {
+      next: { revalidate: 3600 },
+    } as RequestInit);
+  } catch {
+    return [];
   }
 }
 
