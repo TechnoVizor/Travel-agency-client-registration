@@ -315,3 +315,27 @@
     background-image: none;
   }
 }
+
+/* Hero cross-fade (components/home/hero.tsx): the incoming clip fades up
+   from a blurred, transparent state over one transition length. It's a
+   plain mount animation, not a JS opacity flip driven by rAF, so a
+   backgrounded tab that never ran the frame callbacks still settles on the
+   finished (fully visible) state instead of a bare backdrop. */
+@keyframes hero-clip-in {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@utility hero-clip-in {
+  animation: hero-clip-in 0.7s var(--ease-standard) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-clip-in {
+    animation: none;
+  }
+}

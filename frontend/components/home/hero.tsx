@@ -21,33 +21,43 @@ type Layer = { id: number; index: number };
 export function Hero() {
   const t = useTranslations("home");
   const [index, setIndex] = useState(0);
+  // Cross-fade stack: the LAST entry is the clip on screen, earlier entries
+  // are the ones still fading out behind it. Keeping "which clip is visible"
+  // positional (last in the list) instead of a separate id in state means it
+  // can never fall out of sync with the list. An earlier version tracked an
+  // activeId and flipped it a frame after mount via rAF — a burst of tick
+  // clicks, or a backgrounded tab pausing rAF while the cleanup timers kept
+  // running, could leave activeId pointing at a layer already removed,
+  // collapsing the hero to its bare gray backdrop.
   const [layers, setLayers] = useState<Layer[]>([{ id: 0, index: 0 }]);
-  const [activeId, setActiveId] = useState(0);
   const nextLayerId = useRef(1);
+  const indexRef = useRef(0);
 
   const goTo = useCallback((raw: number) => {
     const next = ((raw % CLIPS.length) + CLIPS.length) % CLIPS.length;
-    const id = nextLayerId.current++;
+    if (next === indexRef.current) return;
+    indexRef.current = next;
     setIndex(next);
+    const id = nextLayerId.current++;
     setLayers((ls) => [...ls, { id, index: next }]);
-    // mount the new layer at opacity 0 first, then flip it active a frame
-    // later so the opacity/blur change is actually transitioned.
-    requestAnimationFrame(() => requestAnimationFrame(() => setActiveId(id)));
+    // Once the incoming clip has finished fading in, drop everyone behind
+    // it. slice(-1) always leaves exactly the newest layer standing, so
+    // overlapping timers from rapid clicks can never empty the stack.
     window.setTimeout(() => {
-      setLayers((ls) => ls.filter((l) => l.id === id));
-    }, TRANSITION_MS + 50);
+      setLayers((ls) => (ls.length > 1 ? ls.slice(-1) : ls));
+    }, TRANSITION_MS + 80);
   }, []);
 
   useEffect(() => {
-    const t = window.setInterval(() => goTo(index + 1), AUTO_ADVANCE_MS);
-    return () => window.clearInterval(t);
+    const timer = window.setInterval(() => goTo(index + 1), AUTO_ADVANCE_MS);
+    return () => window.clearInterval(timer);
   }, [index, goTo]);
 
   return (
     <section className="px-5 pt-8 md:px-10 lg:px-20">
       <div>
         <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-surface-strong">
-          {layers.map((layer) => (
+          {layers.map((layer, i) => (
             <video
               key={layer.id}
               src={CLIPS[layer.index]}
@@ -56,10 +66,13 @@ export function Hero() {
               loop
               playsInline
               className={cn(
-                "absolute inset-0 size-full object-cover transition-all duration-700 ease-out",
-                layer.id === activeId
+                "absolute inset-0 size-full object-cover",
+                i === layers.length - 1
                   ? "opacity-100 blur-none"
-                  : "opacity-0 blur-lg",
+                  : "opacity-0 blur-lg transition-all duration-700 ease-out",
+                // no entrance animation on the very first clip so initial
+                // page load looks the same as before
+                i === layers.length - 1 && layer.id !== 0 && "hero-clip-in",
               )}
             />
           ))}
