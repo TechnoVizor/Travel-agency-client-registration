@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,11 +14,11 @@ import { isEmail, type FieldErrors } from "@/lib/validation";
 
 export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
   const t = useTranslations("forms");
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
 
   function validate(): boolean {
     const next: FieldErrors = {};
@@ -35,28 +36,14 @@ export function LoginForm({ onSwitch }: { onSwitch?: () => void } = {}) {
       const res = await authApi.login({ email: email.trim(), password });
       saveSession(res.token, res.client);
       window.dispatchEvent(new Event("storage"));
-      setDone(true);
+      toast.success(t("loginDoneTitle"));
+      router.push("/");
     } catch (err) {
       const message = err instanceof ApiError ? err.message : t("submitError");
       toast.error(message);
       setErrors({ password: message });
-    } finally {
       setSubmitting(false);
     }
-  }
-
-  if (done) {
-    return (
-      <div>
-        <h1 className="text-2xl font-bold text-ink">{t("loginDoneTitle")}</h1>
-        <p className="mt-2 mb-8 text-ink-muted">
-          {t("loginDoneBody", { email })}
-        </p>
-        <Link href="/" className="text-sm font-medium text-ink underline">
-          {t("backToHome")}
-        </Link>
-      </div>
-    );
   }
 
   return (
