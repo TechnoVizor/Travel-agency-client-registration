@@ -77,6 +77,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		r.Get("/messages/{locale}", s.handleMessages)
 
 		r.Post("/inquiries", s.handleCreateInquiry)
+		r.Post("/translate", s.handleTranslate)
 	})
 
 	return r

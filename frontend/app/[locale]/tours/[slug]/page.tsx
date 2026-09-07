@@ -9,6 +9,7 @@ import { TourCard } from "@/components/home/tour-card";
 import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
+import { ReviewCard } from "@/components/tours/review-card";
 import { StarRating } from "@/components/tours/star-rating";
 import { getTranslations } from "next-intl/server";
 import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
@@ -57,9 +58,9 @@ function reviewStats(reviews: Review[], fallbackAvg: number) {
 export default async function TourDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const [t, tour, reviews, allTours] = await Promise.all([
     getTranslations("tour"),
     getTourDetail(slug),
@@ -382,7 +383,7 @@ export default async function TourDetailPage({
 
                 <ul className="mt-10 border-t border-hairline">
                   {shownReviews.map((review) => (
-                    <ReviewCard key={review.id} review={review} />
+                    <ReviewCard key={review.id} review={review} locale={locale} />
                   ))}
                 </ul>
                 {restReviews.length > 0 && (
@@ -395,7 +396,7 @@ export default async function TourDetailPage({
                     </summary>
                     <ul className="border-t border-hairline">
                       {restReviews.map((review) => (
-                        <ReviewCard key={review.id} review={review} />
+                        <ReviewCard key={review.id} review={review} locale={locale} />
                       ))}
                     </ul>
                   </details>
@@ -518,32 +519,3 @@ function ItineraryRow({
   );
 }
 
-function ReviewCard({ review }: { review: Review }) {
-  const initials = review.authorName
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("");
-
-  return (
-    <li className="border-b border-hairline py-6">
-      <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-soft font-mono text-xs text-ink">
-          {initials}
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">{review.authorName}</p>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            {[review.country, review.date].filter(Boolean).join(" · ")}
-          </p>
-        </div>
-        <StarRating
-          value={review.rating}
-          size="size-3.5"
-          className="ml-auto shrink-0"
-        />
-      </div>
-      <p className="mt-3 max-w-prose text-sm text-ink-body">{review.text}</p>
-    </li>
-  );
-}

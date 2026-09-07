@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/technovizor/travel-agency/internal/langdetect"
 	"github.com/technovizor/travel-agency/internal/models"
 	"gorm.io/gorm"
 )
@@ -131,6 +132,7 @@ func (s *Server) handleCreateTourReview(w http.ResponseWriter, r *http.Request) 
 		Rating:     req.Rating,
 		Date:       time.Now().Format("Jan 2006"),
 		Text:       text,
+		Lang:       langdetect.Code(text),
 	}
 	if err := s.db.Create(&review).Error; err != nil {
 		if isUniqueViolation(err) {

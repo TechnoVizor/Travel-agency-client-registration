@@ -85,6 +85,14 @@ export const reviewsApi = {
     }),
 };
 
+export const translateApi = {
+  translate: (payload: { text: string; source: string; target: string }) =>
+    api<{ text: string; source: string; target: string; provider: string }>(
+      "/translate",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+};
+
 export const meApi = {
   changePassword: (token: string, payload: { currentPassword: string; newPassword: string }) =>
     api<{ status: string }>("/me/password", {

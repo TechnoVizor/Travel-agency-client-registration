@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/technovizor/travel-agency/internal/auth"
+	"github.com/technovizor/travel-agency/internal/langdetect"
 	"github.com/technovizor/travel-agency/internal/models"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -129,6 +130,24 @@ func seedTourContent(db *gorm.DB) error {
 		}
 		batch := reviewsForTour(r.ID)
 		if err := db.Create(&batch).Error; err != nil {
+			return err
+		}
+	}
+
+	// Fill in Review.Lang for any row that predates the column (persona
+	// reviews and anything written before language detection was added).
+	// Detect from the text; fall back to "en" when inconclusive, since the
+	// pool is English.
+	var undetected []models.Review
+	if err := db.Where("lang IS NULL OR lang = ''").Find(&undetected).Error; err != nil {
+		return err
+	}
+	for _, rv := range undetected {
+		code := langdetect.Code(rv.Text)
+		if code == "" {
+			code = "en"
+		}
+		if err := db.Model(&models.Review{}).Where("id = ?", rv.ID).Update("lang", code).Error; err != nil {
 			return err
 		}
 	}

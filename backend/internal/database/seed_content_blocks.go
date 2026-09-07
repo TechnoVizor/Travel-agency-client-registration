@@ -205,6 +205,12 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "postReview", "Post review"),
 		cb("tour", "rateOutOf", "Rate {value} out of 5"),
 		cb("tour", "ratingValue", "{value} / 5"),
+		cb("tour", "translateReview", "Translate"),
+		cb("tour", "translating", "Translating…"),
+		cb("tour", "showOriginal", "Show original"),
+		cb("tour", "showTranslation", "Show translation"),
+		cb("tour", "translatedFrom", "Translated from {lang}"),
+		cb("tour", "translateError", "Couldn't translate this review right now."),
 
 		cb("journal", "kicker", "Stories · guides · trip notes"),
 		cb("journal", "heading", "Journal"),

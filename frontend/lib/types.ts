@@ -41,6 +41,8 @@ export type Review = {
   rating: number;
   date: string;
   text: string;
+  /** ISO 639-1 code detected from `text`; "" / absent when inconclusive. */
+  lang?: string;
 };
 
 export type Experience = {
