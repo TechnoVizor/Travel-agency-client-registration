@@ -125,7 +125,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
       {blurred && (
         <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 p-6">
           <div className="flex max-w-xs flex-col items-center gap-3 rounded-2xl border border-hairline bg-white/95 p-6 text-center shadow-float">
-            <span className="flex size-12 items-center justify-center rounded-full bg-rausch text-white">
+            <span className="flex size-12 items-center justify-center rounded-full bg-rausch text-white transition-transform duration-200 hover:scale-105">
               <MapPin className="size-6" />
             </span>
             <p className="text-sm font-medium text-ink">

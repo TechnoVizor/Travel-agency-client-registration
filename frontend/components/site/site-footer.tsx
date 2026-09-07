@@ -73,7 +73,7 @@ function CompassMark() {
     <svg
       aria-hidden="true"
       viewBox="0 0 200 200"
-      className="pointer-events-none absolute -top-16 right-0 size-[26rem] text-ink/[0.035] md:-top-24 md:-right-10"
+      className="pointer-events-none absolute top-0 right-0 size-[26rem] text-ink/[0.035] md:-right-10"
     >
       <circle cx="100" cy="100" r="98" stroke="currentColor" strokeWidth="0.75" fill="none" />
       <circle cx="100" cy="100" r="72" stroke="currentColor" strokeWidth="0.75" fill="none" />
