@@ -155,6 +155,20 @@ type TripHistoryEntry struct {
 // would otherwise land on trip_history_entries).
 func (TripHistoryEntry) TableName() string { return "trip_history" }
 
+// Booking is a reservation request a client makes for a tour. Created
+// through POST /me/bookings; there's no online payment yet, so staff
+// confirm or cancel it from the admin panel.
+type Booking struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	ClientID  uint      `gorm:"index;not null" json:"clientId"`
+	TourID    uint      `gorm:"not null" json:"tourId"`
+	Tour      Tour      `json:"tour"`
+	Travelers int       `gorm:"not null;default:1" json:"travelers"`
+	StartDate string    `gorm:"size:10;not null" json:"startDate"` // ISO yyyy-mm-dd
+	Status    string    `gorm:"size:20;not null;default:'pending'" json:"status"` // pending|confirmed|cancelled
+	CreatedAt time.Time `json:"createdAt"`
+}
+
 // AllModels is the migration set consumed by database.Migrate.
 func AllModels() []any {
 	return []any{
@@ -168,5 +182,6 @@ func AllModels() []any {
 		&Inquiry{},
 		&WishlistItem{},
 		&TripHistoryEntry{},
+		&Booking{},
 	}
 }

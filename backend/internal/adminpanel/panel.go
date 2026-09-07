@@ -45,11 +45,18 @@ var Generators = table.GeneratorList{
 	"journal_posts": journalTable,
 	"inquiries":     inquiriesTable,
 	"trip_history":  tripHistoryTable,
+	"bookings":      bookingsTable,
 }
 
 var boolOptions = types.FieldOptions{
 	{Text: "Yes", Value: "true"},
 	{Text: "No", Value: "false"},
+}
+
+var bookingStatusOptions = types.FieldOptions{
+	{Text: "Pending", Value: "pending"},
+	{Text: "Confirmed", Value: "confirmed"},
+	{Text: "Cancelled", Value: "cancelled"},
 }
 
 var categoryOptions = types.FieldOptions{
@@ -213,6 +220,32 @@ func inquiriesTable(ctx *context.Context) table.Table {
 	fl.AddField("Tour ID", "tour_id", db.Int, form.Number)
 	fl.AddField("Message", "message", db.Text, form.TextArea).FieldMust()
 	fl.SetTable("inquiries").SetTitle("Inquiries").SetDescription("Contact-form messages")
+
+	return t
+}
+
+func bookingsTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Client ID", "client_id", db.Int)
+	info.AddField("Tour ID", "tour_id", db.Int)
+	info.AddField("Travelers", "travelers", db.Int)
+	info.AddField("Start date", "start_date", db.Varchar)
+	info.AddField("Status", "status", db.Varchar)
+	info.AddField("Booked", "created_at", db.Timestamp).FieldSortable()
+	info.SetTable("bookings").SetTitle("Bookings").SetDescription("Tour reservation requests")
+
+	fl := t.GetForm()
+	fl.AddField("Client ID", "client_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Tour ID", "tour_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Travelers", "travelers", db.Int, form.Number).FieldDefault("1")
+	fl.AddField("Start date", "start_date", db.Varchar, form.Text).
+		FieldHelpMsg(`ISO format, e.g. "2026-09-20"`).FieldMust()
+	fl.AddField("Status", "status", db.Varchar, form.SelectSingle).
+		FieldOptions(bookingStatusOptions).FieldDefault("pending")
+	fl.SetTable("bookings").SetTitle("Bookings").SetDescription("Tour reservation requests")
 
 	return t
 }

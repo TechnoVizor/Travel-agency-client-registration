@@ -64,6 +64,8 @@ func (s *Server) Router(webOrigin string) http.Handler {
 			r.Post("/wishlist/{tourID}", s.handleAddWishlistItem)
 			r.Delete("/wishlist/{tourID}", s.handleRemoveWishlistItem)
 			r.Get("/trips", s.handleListTrips)
+			r.Post("/bookings", s.handleCreateBooking)
+			r.Get("/bookings", s.handleListBookings)
 		})
 
 		r.Get("/tours", s.handleListTours)
