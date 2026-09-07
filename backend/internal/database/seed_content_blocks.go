@@ -161,6 +161,11 @@ func seedContentBlocks(db *gorm.DB) error {
 
 		cb("tour", "guestFavorite", "Guest favorite"),
 		cb("tour", "backToDestinations", "Back to destinations"),
+		cb("tour", "startDateLabel", "Start date"),
+		cb("tour", "travelersLabel", "Travelers"),
+		cb("tour", "bookingConfirmedTitle", "Reservation received"),
+		cb("tour", "bookingConfirmedBody", "{travelers, plural, one {# traveler} other {# travelers}} · {date}. We'll be in touch to confirm."),
+		cb("tour", "bookingError", "Could not save your reservation. Please try again."),
 		cb("tour", "factDuration", "Duration"),
 		cb("tour", "factGroup", "Group"),
 		cb("tour", "factLanguages", "Languages"),
@@ -280,6 +285,12 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("destinations", "browseByDestination", "Browse by destination"),
 		cb("destinations", "noMatch", "No trips match {where}."),
 		cb("destinations", "seeAll", "See all destinations"),
+		cb("destinations", "sortBy", "Sort by"),
+		cb("destinations", "sortRecommended", "Recommended"),
+		cb("destinations", "sortPriceAsc", "Price: low to high"),
+		cb("destinations", "sortPriceDesc", "Price: high to low"),
+		cb("destinations", "sortRating", "Top rated"),
+		cb("destinations", "sortPopular", "Most popular"),
 		// detail is "Country · N tours" where N is the real count of tours whose
 		// title or country contains the city string - the destination links
 		// (home carousel + "Browse by destination") point at

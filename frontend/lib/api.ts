@@ -1,5 +1,6 @@
 import type {
   AuthResponse,
+  Booking,
   Review,
   TripHistoryEntry,
   WishlistItem,
@@ -128,5 +129,18 @@ export const meApi = {
 
   trips: {
     list: (token: string) => api<TripHistoryEntry[]>("/me/trips", { token }),
+  },
+
+  bookings: {
+    list: (token: string) => api<Booking[]>("/me/bookings", { token }),
+    create: (
+      token: string,
+      payload: { tourId: number; travelers: number; startDate: string },
+    ) =>
+      api<Booking>("/me/bookings", {
+        method: "POST",
+        token,
+        body: JSON.stringify(payload),
+      }),
   },
 };

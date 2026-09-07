@@ -98,6 +98,18 @@ export type TripHistoryEntry = {
   createdAt: string;
 };
 
+export type Booking = {
+  id: number;
+  clientId: number;
+  tourId: number;
+  tour: Tour;
+  travelers: number;
+  /** ISO yyyy-mm-dd */
+  startDate: string;
+  status: "pending" | "confirmed" | "cancelled";
+  createdAt: string;
+};
+
 export type PreferenceOption = { id: string; label: string };
 
 export const PREFERENCE_OPTIONS: PreferenceOption[] = [

@@ -4,19 +4,18 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, Plus, Star, X } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
-import { buttonVariants } from "@/components/ui/button";
 import { TourCard } from "@/components/home/tour-card";
 import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
+import { BookingPanel } from "@/components/tours/booking-panel";
 import { ReviewForm } from "@/components/tours/review-form";
 import { ReviewCard } from "@/components/tours/review-card";
 import { StarRating } from "@/components/tours/star-rating";
 import { getTranslations } from "next-intl/server";
-import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
+import { getTourDetail, getTourReviews, getTours } from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { ItineraryStop, Review } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 const ITINERARY_PREVIEW = 4;
 const FALLBACK_COORDS: [number, number] = [38.7223, -9.1393]; // Lisbon
@@ -443,28 +442,13 @@ export default async function TourDetailPage({
 
           {/* Booking rail */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-lg border border-hairline p-6 shadow-float">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-bold text-ink">
-                  {formatPrice(tour.priceCents)}
-                </span>
-                <span className="text-sm text-ink-muted">{t("perPerson")}</span>
-              </div>
-              <Link
-                href={`/register?tour=${tour.slug}`}
-                className={cn(buttonVariants({ size: "cta" }), "mt-4 w-full")}
-              >
-                {t("reserve")}
-              </Link>
-              <p className="mt-3 text-center text-sm text-ink-muted">
-                {t("notChargedYet")}
-              </p>
-              <ul className="mt-5 grid gap-2 border-t border-hairline pt-5 font-mono text-xs text-ink-muted">
-                <li>{t("freeCancellation")}</li>
-                <li>{t("payLater")}</li>
-                <li>{tour.durationDays} days · {tour.groupType}</li>
-              </ul>
-            </div>
+            <BookingPanel
+              tourId={tour.id}
+              tourSlug={tour.slug}
+              priceCents={tour.priceCents}
+              durationDays={tour.durationDays}
+              groupType={tour.groupType}
+            />
             <p className="mt-4 text-center text-sm text-ink-muted">
               {t("questions")}{" "}
               <Link href="/contact" className="text-ink underline underline-offset-4">
