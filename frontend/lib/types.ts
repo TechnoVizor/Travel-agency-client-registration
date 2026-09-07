@@ -35,6 +35,7 @@ export type TourDetail = Tour & {
 export type Review = {
   id: number;
   tourId: number;
+  clientId?: number | null;
   authorName: string;
   country: string;
   rating: number;

@@ -2,7 +2,10 @@ package httpapi
 
 import (
 	"errors"
+	"math"
 	"net/http"
+	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/technovizor/travel-agency/internal/models"
@@ -53,11 +56,100 @@ func (s *Server) handleListTourReviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var reviews []models.Review
-	if err := s.db.Where("tour_id = ?", tour.ID).Order("id ASC").Find(&reviews).Error; err != nil {
+	// Newest first, so a review a traveller just posted is the first one they
+	// see rather than being buried behind the seeded persona reviews.
+	if err := s.db.Where("tour_id = ?", tour.ID).Order("created_at DESC, id DESC").Find(&reviews).Error; err != nil {
 		writeError(w, http.StatusInternalServerError, "could not load reviews")
 		return
 	}
 	writeJSON(w, http.StatusOK, reviews)
+}
+
+type createReviewRequest struct {
+	Rating float64 `json:"rating"`
+	Text   string  `json:"text"`
+}
+
+const (
+	reviewTextMin = 10
+	reviewTextMax = 2000
+)
+
+// handleCreateTourReview stores one review for the authenticated client,
+// then recomputes the tour's headline rating. One review per (tour, client),
+// enforced by idx_review_client_tour.
+func (s *Server) handleCreateTourReview(w http.ResponseWriter, r *http.Request) {
+	clientID, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+
+	slug := chi.URLParam(r, "slug")
+	var tour models.Tour
+	if err := s.db.Select("id").Where("slug = ?", slug).First(&tour).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			writeError(w, http.StatusNotFound, "tour not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "could not load tour")
+		return
+	}
+
+	var req createReviewRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+
+	// 0.5 .. 5.0 in half-star steps.
+	steps := req.Rating * 2
+	if req.Rating < 0.5 || req.Rating > 5 || steps != math.Trunc(steps) {
+		writeError(w, http.StatusUnprocessableEntity, "rating must be between 0.5 and 5 in half-star steps")
+		return
+	}
+
+	// Match the inquiry form: strip angle brackets so no tag can be stored,
+	// without touching anything a real review would contain.
+	text := strings.NewReplacer("<", "", ">", "").Replace(strings.TrimSpace(req.Text))
+	if len(text) < reviewTextMin || len(text) > reviewTextMax {
+		writeError(w, http.StatusUnprocessableEntity, "review must be between 10 and 2000 characters")
+		return
+	}
+
+	var client models.Client
+	if err := s.db.Select("full_name").First(&client, clientID).Error; err != nil {
+		writeError(w, http.StatusUnauthorized, "client not found")
+		return
+	}
+
+	cid := clientID
+	review := models.Review{
+		TourID:     tour.ID,
+		ClientID:   &cid,
+		AuthorName: client.FullName,
+		Rating:     req.Rating,
+		Date:       time.Now().Format("Jan 2006"),
+		Text:       text,
+	}
+	if err := s.db.Create(&review).Error; err != nil {
+		if isUniqueViolation(err) {
+			writeError(w, http.StatusConflict, "you've already reviewed this trip")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "could not save your review")
+		return
+	}
+
+	// Keep the tour's headline rating in step with its reviews.
+	var avg float64
+	if err := s.db.Model(&models.Review{}).
+		Where("tour_id = ?", tour.ID).
+		Select("COALESCE(ROUND(AVG(rating), 2), 0)").Scan(&avg).Error; err == nil {
+		s.db.Model(&models.Tour{}).Where("id = ?", tour.ID).Update("rating", avg)
+	}
+
+	writeJSON(w, http.StatusCreated, review)
 }
 
 func (s *Server) handleListExperiences(w http.ResponseWriter, r *http.Request) {

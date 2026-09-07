@@ -9,6 +9,7 @@ import { TourCard } from "@/components/home/tour-card";
 import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { ReviewForm } from "@/components/tours/review-form";
+import { StarRating } from "@/components/tours/star-rating";
 import { getTranslations } from "next-intl/server";
 import { getTourDetail, getTourReviews, getTours, formatPrice } from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
@@ -47,7 +48,8 @@ function reviewStats(reviews: Review[], fallbackAvg: number) {
       : fallbackAvg;
   const distribution = [5, 4, 3, 2, 1].map((stars) => ({
     stars,
-    count: reviews.filter((r) => r.rating === stars).length,
+    // Ratings can be half-stars now, so bucket a 4.5 into the 5-row.
+    count: reviews.filter((r) => Math.round(r.rating) === stars).length,
   }));
   return { total, average, distribution };
 }
@@ -341,7 +343,11 @@ export default async function TourDetailPage({
                       <span className="tracking-display text-5xl font-bold text-ink">
                         {stats.average.toFixed(2)}
                       </span>
-                      <Star className="mb-1.5 size-5 fill-ink text-ink" />
+                      <StarRating
+                        value={stats.average}
+                        size="size-5"
+                        className="mb-1.5"
+                      />
                     </div>
                     <p className="mt-1 text-sm text-ink-muted">
                       {t("reviewsCount", { count: stats.total })}
@@ -402,7 +408,7 @@ export default async function TourDetailPage({
                   <p className="mt-1 text-sm text-ink-muted">
                     {t("leaveReviewNote")}
                   </p>
-                  <ReviewForm className="mt-5" />
+                  <ReviewForm slug={slug} className="mt-5" />
                 </div>
               </Reveal>
             </section>
@@ -528,22 +534,14 @@ function ReviewCard({ review }: { review: Review }) {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">{review.authorName}</p>
           <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            {review.country} · {review.date}
+            {[review.country, review.date].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <span className="ml-auto flex shrink-0 gap-0.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              className={cn(
-                "size-3.5",
-                i < review.rating
-                  ? "fill-ink text-ink"
-                  : "text-ink-muted-soft",
-              )}
-            />
-          ))}
-        </span>
+        <StarRating
+          value={review.rating}
+          size="size-3.5"
+          className="ml-auto shrink-0"
+        />
       </div>
       <p className="mt-3 max-w-prose text-sm text-ink-body">{review.text}</p>
     </li>

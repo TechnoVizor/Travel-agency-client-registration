@@ -1,4 +1,9 @@
-import type { AuthResponse, TripHistoryEntry, WishlistItem } from "./types";
+import type {
+  AuthResponse,
+  Review,
+  TripHistoryEntry,
+  WishlistItem,
+} from "./types";
 
 // Browser-facing base (also used for <Image> host derivation in next.config).
 export const API_URL =
@@ -69,6 +74,15 @@ export const authApi = {
 export const inquiriesApi = {
   create: (payload: { name: string; email: string; message: string; website?: string }) =>
     api("/inquiries", { method: "POST", body: JSON.stringify(payload) }),
+};
+
+export const reviewsApi = {
+  create: (token: string, slug: string, payload: { rating: number; text: string }) =>
+    api<Review>(`/tours/${slug}/reviews`, {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const meApi = {

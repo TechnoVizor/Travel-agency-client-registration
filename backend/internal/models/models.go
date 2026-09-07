@@ -89,14 +89,18 @@ type JournalPost struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// Review is one traveller review shown on a tour page. Persona content, so
-// the text is not localised per row.
+// Review is one traveller review shown on a tour page. Seeded rows are
+// persona content (ClientID nil); rows created through POST
+// /tours/:slug/reviews carry the author's ClientID, capped at one per
+// (tour, client) by idx_review_client_tour. Rating is numeric(2,1) so
+// half-star scores (4.5) round-trip.
 type Review struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
-	TourID     uint      `gorm:"index;not null" json:"tourId"`
+	TourID     uint      `gorm:"index;not null;uniqueIndex:idx_review_client_tour" json:"tourId"`
+	ClientID   *uint     `gorm:"uniqueIndex:idx_review_client_tour" json:"clientId,omitempty"`
 	AuthorName string    `gorm:"size:120;not null" json:"authorName"`
 	Country    string    `gorm:"size:80" json:"country"`
-	Rating     int       `gorm:"not null" json:"rating"`
+	Rating     float64   `gorm:"type:numeric(2,1);not null" json:"rating"`
 	Date       string    `gorm:"size:40" json:"date"`
 	Text       string    `gorm:"type:text;not null" json:"text"`
 	CreatedAt  time.Time `json:"createdAt"`
