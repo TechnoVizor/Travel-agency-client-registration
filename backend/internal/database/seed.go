@@ -57,6 +57,10 @@ func Seed(db *gorm.DB) error {
 		{Slug: "pasta-making-class", IsNew: true, PhotoURL: img("photo-1473093295043-cdd812d0e601")},
 		{Slug: "sahara-stargazing-camp", IsNew: false, PhotoURL: img("photo-1509316785289-025f5b846b35")},
 		{Slug: "fjord-kayak-tour", IsNew: false, PhotoURL: img("photo-1544551763-46a013bb70d5")},
+		{Slug: "night-market-food-crawl", IsNew: true, PhotoURL: img("photo-1504674900247-0877df9cc836")},
+		{Slug: "alpine-via-ferrata-climb", IsNew: false, PhotoURL: img("photo-1522163182402-834f871fd851")},
+		{Slug: "coastal-cliff-paragliding", IsNew: true, PhotoURL: img("photo-1779223853243-d70d2bc67112")},
+		{Slug: "vineyard-sunset-tasting", IsNew: false, PhotoURL: img("photo-1506377247377-2a5b3b417ebb")},
 	}
 	if err := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "slug"}}, DoNothing: true}).Create(&experiences).Error; err != nil {
 		return err
