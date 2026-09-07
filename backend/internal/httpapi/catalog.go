@@ -13,13 +13,39 @@ import (
 	"gorm.io/gorm"
 )
 
+// tourSortOrders maps a ?sort value to its ORDER BY clause. Values not
+// listed here (including an absent/unknown param) keep the default
+// featured-first ordering; the switch is what keeps the query safe from
+// injection, since only these literals ever reach Order().
+var tourSortOrders = map[string]string{
+	"price_asc":  "price_cents ASC",
+	"price_desc": "price_cents DESC",
+	"rating":     "rating DESC",
+	// Popularity has no dedicated counter; review count is the closest signal
+	// already in the schema (every tour is seeded with reviews, so it's
+	// always populated, unlike bookings which start empty).
+	"popular": "COALESCE(review_count, 0) DESC, rating DESC",
+}
+
 func (s *Server) handleListTours(w http.ResponseWriter, r *http.Request) {
 	locale := resolveLocale(r)
 	var tours []models.Tour
-	q := s.db.Order("featured DESC, rating DESC")
+	q := s.db.Model(&models.Tour{})
 	if r.URL.Query().Get("featured") == "true" {
 		q = q.Where("featured = ?", true)
 	}
+
+	sort := r.URL.Query().Get("sort")
+	if sort == "popular" {
+		q = q.Joins("LEFT JOIN (SELECT tour_id, COUNT(*) AS review_count FROM reviews GROUP BY tour_id) rc ON rc.tour_id = tours.id").
+			Select("tours.*, rc.review_count")
+	}
+	if order, ok := tourSortOrders[sort]; ok {
+		q = q.Order(order)
+	} else {
+		q = q.Order("featured DESC, rating DESC")
+	}
+
 	if err := q.Find(&tours).Error; err != nil {
 		writeError(w, http.StatusInternalServerError, "could not load tours")
 		return
