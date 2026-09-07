@@ -228,13 +228,6 @@
   max-width: none;
 }
 
-/* Desaturate the OpenStreetMap tiles so the map reads in the site's
-   monochrome palette instead of fighting it with bright blues/greens.
-   Applied to the whole tile pane (markers/controls live in other panes and
-   keep their colour); the extra selector weight beats leaflet.css. */
-.leaflet-container .leaflet-tile-pane {
-  filter: grayscale(1) contrast(1.04) brightness(1.03);
-}
 
 /* Site-wide scroll reveal (cards, headings): fades and lifts an element in
    as it scrolls into view, tied to actual scroll position via
