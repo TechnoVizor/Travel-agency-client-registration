@@ -110,6 +110,29 @@ export type Booking = {
   createdAt: string;
 };
 
+export type CitySummary = {
+  title: string;
+  description?: string;
+  extract: string;
+  thumbnailUrl?: string;
+  wikipediaUrl?: string;
+};
+
+export type Hotel = {
+  hotelId: string;
+  name: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
+  starRating?: number;
+  rating?: number;
+  reviewCount?: number;
+  photoUrl?: string;
+  provider: string;
+};
+
+export type CityHotels = { hotels: Hotel[]; searchUrl?: string };
+
 export type PreferenceOption = { id: string; label: string };
 
 export const PREFERENCE_OPTIONS: PreferenceOption[] = [

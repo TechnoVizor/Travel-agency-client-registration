@@ -6,6 +6,8 @@ import {
   FALLBACK_TOURS,
 } from "./seed-data";
 import type {
+  CityHotels,
+  CitySummary,
   Experience,
   JournalPost,
   Review,
@@ -47,6 +49,30 @@ export const getExperiences = () =>
   safe<Experience[]>("/experiences", FALLBACK_EXPERIENCES);
 export const getJournal = () =>
   safe<JournalPost[]>("/journal", FALLBACK_JOURNAL);
+
+/** Wikipedia blurb for a destination. Undefined when the city can't be
+ * resolved or the API is unreachable - callers just hide the section. */
+export async function getCitySummary(city: string): Promise<CitySummary | undefined> {
+  try {
+    return await api<CitySummary>(`/cities/${encodeURIComponent(city)}/summary`, {
+      next: { revalidate: 60 * 60 },
+    } as RequestInit);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Real hotels for a destination (StayAPI/Booking.com). Empty when the
+ * integration isn't configured or the city can't be resolved. */
+export async function getCityHotels(city: string): Promise<CityHotels> {
+  try {
+    return await api<CityHotels>(`/cities/${encodeURIComponent(city)}/hotels`, {
+      next: { revalidate: 60 * 60 },
+    } as RequestInit);
+  } catch {
+    return { hotels: [] };
+  }
+}
 
 export async function getTour(slug: string): Promise<Tour | undefined> {
   try {

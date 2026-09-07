@@ -11,8 +11,15 @@ import { BookingPanel } from "@/components/tours/booking-panel";
 import { ReviewForm } from "@/components/tours/review-form";
 import { ReviewCard } from "@/components/tours/review-card";
 import { StarRating } from "@/components/tours/star-rating";
+import { HotelCard } from "@/components/tours/hotel-card";
 import { getTranslations } from "next-intl/server";
-import { getTourDetail, getTourReviews, getTours } from "@/lib/catalog";
+import {
+  getTourDetail,
+  getTourReviews,
+  getTours,
+  getCitySummary,
+  getCityHotels,
+} from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { ItineraryStop, Review } from "@/lib/types";
@@ -38,6 +45,16 @@ export async function generateMetadata({
 
 function mapsLink([lat, lng]: [number, number]) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
+// Tour titles lead with the city name ("Kyoto temple trail", "Lisbon
+// coastal drive"), which is exactly what a hotel search needs - unlike
+// tour.country, "hotels in Japan" is too broad for Booking.com to resolve
+// to anything bookable. A couple of titles lead with a two-word city.
+const TWO_WORD_CITIES = ["Cape Town", "New York"];
+function tourCityQuery(title: string): string {
+  const twoWord = TWO_WORD_CITIES.find((c) => title.startsWith(c));
+  return twoWord ?? title.split(" ")[0];
 }
 
 function reviewStats(reviews: Review[], fallbackAvg: number) {
@@ -67,6 +84,11 @@ export default async function TourDetailPage({
     getTours(),
   ]);
   if (!tour) notFound();
+
+  const [citySummary, cityHotels] = await Promise.all([
+    getCitySummary(tour.country),
+    getCityHotels(tourCityQuery(tour.title)),
+  ]);
 
   const coords: [number, number] =
     tour.lat != null && tour.lng != null ? [tour.lat, tour.lng] : FALLBACK_COORDS;
@@ -328,6 +350,73 @@ export default async function TourDetailPage({
                 </div>
               </Reveal>
             </section>
+
+            {/* About the destination (real Wikipedia summary, always
+                visible - not gated behind a hover card, so it actually
+                gets read) */}
+            {citySummary && (
+              <section>
+                <hr className="mt-12 border-hairline" />
+                <Reveal className="pt-10">
+                  <h2 className="text-2xl font-bold tracking-tight text-ink">
+                    <TextReveal text={t("aboutArea", { country: tour.country })} />
+                  </h2>
+                  <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
+                    {citySummary.thumbnailUrl && (
+                      <img
+                        src={citySummary.thumbnailUrl}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full shrink-0 rounded-lg object-cover sm:w-56"
+                      />
+                    )}
+                    <div>
+                      <p className="max-w-prose text-ink-body">{citySummary.extract}</p>
+                      {citySummary.wikipediaUrl && (
+                        <a
+                          href={citySummary.wikipediaUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
+                        >
+                          {t("readMoreWikipedia")}
+                          <ArrowUpRight className="size-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </Reveal>
+              </section>
+            )}
+
+            {/* Where to stay (real Booking.com listings via StayAPI) */}
+            {cityHotels.hotels.length > 0 && (
+              <section>
+                <hr className="mt-12 border-hairline" />
+                <Reveal className="pt-10">
+                  <h2 className="text-2xl font-bold tracking-tight text-ink">
+                    <TextReveal text={t("whereToStay")} />
+                  </h2>
+                  <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {cityHotels.hotels.map((hotel) => (
+                      <HotelCard key={hotel.hotelId} hotel={hotel} />
+                    ))}
+                  </div>
+                  {cityHotels.searchUrl && (
+                    <a
+                      href={cityHotels.searchUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-6 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
+                    >
+                      {t("moreHotelsOnBooking")}
+                      <ArrowUpRight className="size-3.5" />
+                    </a>
+                  )}
+                </Reveal>
+              </section>
+            )}
 
             {/* Reviews */}
             <section id="reviews" className="scroll-mt-24">

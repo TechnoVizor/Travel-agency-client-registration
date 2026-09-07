@@ -627,6 +627,7 @@
     "title": "Sitemap"
   },
   "tour": {
+    "aboutArea": "About {country}",
     "alsoLike": "You might also like",
     "backToDestinations": "Back to destinations",
     "bookingConfirmedBody": "{travelers, plural, one {# traveler} other {# travelers}} · {date}. We'll be in touch to confirm.",
@@ -650,6 +651,7 @@
     "leaveReview": "Leave a review",
     "leaveReviewNote": "You need an account to leave a review, and can post one per trip.",
     "meetingPoint": "Meeting point",
+    "moreHotelsOnBooking": "See more hotels on Booking.com",
     "notChargedYet": "You won't be charged yet",
     "openInMaps": "Open in Google Maps",
     "overview": "Overview",
@@ -661,6 +663,7 @@
     "questions": "Questions?",
     "rateOutOf": "Rate {value} out of 5",
     "ratingValue": "{value} / 5",
+    "readMoreWikipedia": "Read more on Wikipedia",
     "reserve": "Reserve",
     "reviewError": "Could not post your review. Please try again.",
     "reviewSignedOut": "Sign in to leave a review.",
@@ -683,7 +686,8 @@
     "valCancellation": "Free 48h",
     "valLanguages": "English",
     "verifiedOnly": "Verified travellers only",
-    "whatToBring": "What to bring"
+    "whatToBring": "What to bring",
+    "whereToStay": "Where to stay"
   },
   "trust": {
     "intro": "We put the same checks in place we'd want as travelers ourselves: vetted guides, secure payments, and someone reachable at any hour while you're on a trip.",
