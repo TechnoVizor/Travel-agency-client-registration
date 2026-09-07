@@ -34,6 +34,13 @@ services:
       PUBLIC_API_URL: http://localhost:8080
       # Seeds the Jamie Rivera demo login. Unset in production.
       SEED_DEMO_CLIENT: "1"
+      # Viator Partner API (excursions). Set in a root .env (gitignored) -
+      # /cities/:city/experiences returns 503 while this is empty.
+      VIATOR_API_KEY: ${VIATOR_API_KEY:-}
+      VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.sandbox.viator.com/partner}
+      # StayAPI (hotels). Set in a root .env (gitignored) -
+      # /cities/:city/hotels returns 503 while this is empty.
+      STAYAPI_KEY: ${STAYAPI_KEY:-}
     ports:
       - "8080:8080"
     volumes:

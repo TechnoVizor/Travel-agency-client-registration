@@ -14,13 +14,29 @@ import (
 
 // Server holds the dependencies shared by the HTTP handlers.
 type Server struct {
-	db     *gorm.DB
-	tokens *auth.Issuer
+	db      *gorm.DB
+	tokens  *auth.Issuer
+	viator  *viatorClient
+	stayAPI *stayAPIClient
+}
+
+// ExternalAPIs collects the credentials for third-party integrations. Any
+// field may be left empty - the handlers backed by that integration respond
+// 503 until it's configured, rather than failing the whole server.
+type ExternalAPIs struct {
+	ViatorAPIKey  string
+	ViatorBaseURL string
+	StayAPIKey    string
 }
 
 // NewServer builds a Server.
-func NewServer(db *gorm.DB, tokens *auth.Issuer) *Server {
-	return &Server{db: db, tokens: tokens}
+func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
+	return &Server{
+		db:      db,
+		tokens:  tokens,
+		viator:  newViatorClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
+		stayAPI: newStayAPIClient(ext.StayAPIKey),
+	}
 }
 
 // Router returns the fully wired HTTP handler.
@@ -74,6 +90,10 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		r.With(s.requireAuth).Post("/tours/{slug}/reviews", s.handleCreateTourReview)
 		r.Get("/experiences", s.handleListExperiences)
 		r.Get("/journal", s.handleListJournal)
+		r.Get("/cities/{city}/summary", s.handleCitySummary)
+		r.Get("/cities/{city}/experiences", s.handleCityExperiences)
+		r.Get("/cities/{city}/hotels", s.handleCityHotels)
+		r.Get("/hotels/{hotelID}/redirect", s.handleHotelRedirect)
 
 		r.Get("/i18n/locales", s.handleLocales)
 		r.Get("/messages/{locale}", s.handleMessages)

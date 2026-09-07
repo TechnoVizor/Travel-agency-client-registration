@@ -36,7 +36,11 @@ func main() {
 		return
 	}
 
-	srv := httpapi.NewServer(db, auth.NewIssuer(cfg.JWTSecret))
+	srv := httpapi.NewServer(db, auth.NewIssuer(cfg.JWTSecret), httpapi.ExternalAPIs{
+		ViatorAPIKey:  cfg.ViatorAPIKey,
+		ViatorBaseURL: cfg.ViatorBaseURL,
+		StayAPIKey:    cfg.StayAPIKey,
+	})
 	handler := srv.Router(cfg.WebOrigin)
 
 	httpServer := &http.Server{
