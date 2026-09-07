@@ -2,9 +2,7 @@
 
 ## Branches
 
-- `main` - integration branch, always deployable.
-- `dev` - shared work-in-progress.
-- Feature work goes on short-lived `feat/*` / `fix/*` / `chore/*` branches, opened as a PR, deleted after merge.
+- `main` - the only branch. Commit work directly to it; keep it deployable.
 
 ## Local setup
 
