@@ -269,13 +269,22 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("destinations", "browseByDestination", "Browse by destination"),
 		cb("destinations", "noMatch", "No trips match {where}."),
 		cb("destinations", "seeAll", "See all destinations"),
+		// detail is "Country · N tours" where N is the real count of tours whose
+		// title or country contains the city string - the destination links
+		// (home carousel + "Browse by destination") point at
+		// /destinations?where=<city>, so the number has to match what that
+		// filter actually returns. Keep it honest when tours are added/removed.
 		cb("destinations", "cities", []map[string]string{
-			{"city": "Lisbon", "detail": "42 tours", "icon": "\U0001F68B"},
-			{"city": "Kyoto", "detail": "31 tours", "icon": "⛩️"},
-			{"city": "Cape Town", "detail": "27 tours", "icon": "⛰️"},
-			{"city": "Reykjavik", "detail": "19 tours", "icon": "\U0001F30B"},
-			{"city": "Bali", "detail": "58 tours", "icon": "\U0001F6D5"},
-			{"city": "Marrakech", "detail": "23 tours", "icon": "\U0001F54C"},
+			{"city": "Lisbon", "detail": "Portugal · 2 tours", "icon": "\U0001F68B"},
+			{"city": "Kyoto", "detail": "Japan · 2 tours", "icon": "⛩️"},
+			{"city": "Cape Town", "detail": "South Africa · 2 tours", "icon": "⛰️"},
+			{"city": "Reykjavik", "detail": "Iceland · 2 tours", "icon": "\U0001F30B"},
+			{"city": "Bali", "detail": "Indonesia · 2 tours", "icon": "\U0001F6D5"},
+			{"city": "Marrakech", "detail": "Morocco · 2 tours", "icon": "\U0001F54C"},
+			{"city": "Hanoi", "detail": "Vietnam · 2 tours", "icon": "\U0001F35C"},
+			{"city": "Cusco", "detail": "Peru · 2 tours", "icon": "🏔️"},
+			{"city": "Queenstown", "detail": "New Zealand · 2 tours", "icon": "🏞️"},
+			{"city": "Havana", "detail": "Cuba · 2 tours", "icon": "\U0001F697"},
 		}),
 		cb("destinations", "categories", []string{
 			"Beach & coastal", "Mountain & trekking", "City breaks",

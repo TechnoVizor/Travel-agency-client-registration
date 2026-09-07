@@ -4,7 +4,7 @@ import { CountUp } from "@/components/ui/count-up";
 export function CityLink({ city, detail }: { city: string; detail: string }) {
   return (
     <Link
-      href="/destinations"
+      href={`/destinations?where=${encodeURIComponent(city)}`}
       className="group flex flex-col gap-1 py-3 transition-transform duration-300 ease-out hover:-translate-y-0.5"
     >
       <span className="relative inline-block self-start text-2xl font-bold tracking-tight text-ink md:text-3xl">

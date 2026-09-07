@@ -19,7 +19,7 @@ export function DestinationCarousel({
         {destinations.map((d, i) => (
           <Link
             key={d.city}
-            href="/destinations"
+            href={`/destinations?where=${encodeURIComponent(d.city)}`}
             className="group flex shrink-0 snap-start flex-col gap-3 transition-transform duration-300 ease-out hover:-translate-y-1"
           >
             <span className="font-mono text-xs tabular-nums text-ink-muted-soft">

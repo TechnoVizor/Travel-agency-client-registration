@@ -100,33 +100,53 @@
     "cities": [
       {
         "city": "Lisbon",
-        "detail": "42 tours",
+        "detail": "Portugal · 2 tours",
         "icon": "🚋"
       },
       {
         "city": "Kyoto",
-        "detail": "31 tours",
+        "detail": "Japan · 2 tours",
         "icon": "⛩️"
       },
       {
         "city": "Cape Town",
-        "detail": "27 tours",
+        "detail": "South Africa · 2 tours",
         "icon": "⛰️"
       },
       {
         "city": "Reykjavik",
-        "detail": "19 tours",
+        "detail": "Iceland · 2 tours",
         "icon": "🌋"
       },
       {
         "city": "Bali",
-        "detail": "58 tours",
+        "detail": "Indonesia · 2 tours",
         "icon": "🛕"
       },
       {
         "city": "Marrakech",
-        "detail": "23 tours",
+        "detail": "Morocco · 2 tours",
         "icon": "🕌"
+      },
+      {
+        "city": "Hanoi",
+        "detail": "Vietnam · 2 tours",
+        "icon": "🍜"
+      },
+      {
+        "city": "Cusco",
+        "detail": "Peru · 2 tours",
+        "icon": "🏔️"
+      },
+      {
+        "city": "Queenstown",
+        "detail": "New Zealand · 2 tours",
+        "icon": "🏞️"
+      },
+      {
+        "city": "Havana",
+        "detail": "Cuba · 2 tours",
+        "icon": "🚗"
       }
     ],
     "clearFilter": "Clear filter",

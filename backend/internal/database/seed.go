@@ -27,6 +27,21 @@ func Seed(db *gorm.DB) error {
 		{Slug: "cape-town-safari", DurationDays: 8, PriceCents: 268000, Rating: 4.9, Featured: true, PhotoURL: img("photo-1516426122078-c23e76319801")},
 		{Slug: "new-york-city-lights", DurationDays: 5, PriceCents: 158000, Rating: 4.68, Featured: false, PhotoURL: img("photo-1496442226666-8d4d0e62e6e9")},
 		{Slug: "sydney-harbour-cruise", DurationDays: 6, PriceCents: 189000, Rating: 4.86, Featured: false, PhotoURL: img("photo-1506973035872-a4ec16b8e8d9")},
+		{Slug: "lisbon-tram-and-tiles", DurationDays: 3, PriceCents: 54000, Rating: 4.74, Featured: false, PhotoURL: img("photo-1585208798174-6cedd86e019a")},
+		{Slug: "kyoto-autumn-gardens", DurationDays: 4, PriceCents: 132000, Rating: 4.9, Featured: false, PhotoURL: img("photo-1478436127897-769e1b3f0f36")},
+		{Slug: "cape-town-winelands", DurationDays: 4, PriceCents: 118000, Rating: 4.85, Featured: false, PhotoURL: img("photo-1516594915697-87eb3b1c14ea")},
+		{Slug: "reykjavik-ring-road", DurationDays: 8, PriceCents: 224000, Rating: 4.88, Featured: true, PhotoURL: img("photo-1504829857797-ddff29c27927")},
+		{Slug: "reykjavik-golden-circle", DurationDays: 4, PriceCents: 96000, Rating: 4.77, Featured: false, PhotoURL: img("photo-1483347756197-71ef80e95f73")},
+		{Slug: "bali-ubud-highlands", DurationDays: 5, PriceCents: 88000, Rating: 4.83, Featured: false, PhotoURL: img("photo-1604999333679-b86d54738315")},
+		{Slug: "marrakech-desert-nights", DurationDays: 5, PriceCents: 112000, Rating: 4.86, Featured: false, PhotoURL: img("photo-1682686581362-796145f0e123")},
+		{Slug: "hanoi-old-quarter-food", DurationDays: 4, PriceCents: 62000, Rating: 4.8, Featured: false, PhotoURL: img("photo-1718942900361-d01a1ee8d077")},
+		{Slug: "hanoi-to-halong-bay", DurationDays: 3, PriceCents: 71000, Rating: 4.84, Featured: false, PhotoURL: img("photo-1528127269322-539801943592")},
+		{Slug: "cusco-sacred-valley", DurationDays: 7, PriceCents: 176000, Rating: 4.91, Featured: true, PhotoURL: img("photo-1526392060635-9d6019884377")},
+		{Slug: "cusco-inca-trail", DurationDays: 5, PriceCents: 149000, Rating: 4.89, Featured: false, PhotoURL: img("photo-1587595431973-160d0d94add1")},
+		{Slug: "queenstown-alpine-week", DurationDays: 6, PriceCents: 198000, Rating: 4.82, Featured: false, PhotoURL: img("photo-1507699622108-4be3abd695ad")},
+		{Slug: "queenstown-lake-wanaka", DurationDays: 4, PriceCents: 121000, Rating: 4.78, Featured: false, PhotoURL: img("photo-1590394360184-26846f8ae95e")},
+		{Slug: "havana-classic-cars", DurationDays: 5, PriceCents: 104000, Rating: 4.7, Featured: false, PhotoURL: img("photo-1500759285222-a95626b934cb")},
+		{Slug: "havana-vinales-valley", DurationDays: 4, PriceCents: 92000, Rating: 4.75, Featured: false, PhotoURL: img("photo-1621458036159-7291e0932296")},
 	}
 	if err := db.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "slug"}}, DoNothing: true}).Create(&tours).Error; err != nil {
 		return err
