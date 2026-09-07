@@ -3,6 +3,8 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { CategoryStrip } from "@/components/home/category-strip";
+import { DestinationsSearch } from "@/components/home/destinations-search";
+import { DestinationsSort } from "@/components/home/destinations-sort";
 import { TourCard } from "@/components/home/tour-card";
 import { CityLink } from "@/components/home/city-link";
 import { Reveal } from "@/components/ui/reveal";
@@ -11,10 +13,11 @@ import { getTours } from "@/lib/catalog";
 import { pageMeta } from "@/lib/seo";
 import { PREFERENCE_OPTIONS, type DestinationCity } from "@/lib/types";
 
-function destinationsHref(params: { where?: string; category?: string }) {
+function destinationsHref(params: { where?: string; category?: string; sort?: string }) {
   const sp = new URLSearchParams();
   if (params.where) sp.set("where", params.where);
   if (params.category) sp.set("category", params.category);
+  if (params.sort) sp.set("sort", params.sort);
   const qs = sp.toString();
   return qs ? `/destinations?${qs}` : "/destinations";
 }
@@ -28,12 +31,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DestinationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ where?: string; category?: string }>;
+  searchParams: Promise<{ where?: string; category?: string; sort?: string }>;
 }) {
-  const { where, category } = await searchParams;
+  const { where, category, sort } = await searchParams;
   const [t, allTours] = await Promise.all([
     getTranslations("destinations"),
-    getTours(),
+    getTours(sort),
   ]);
   const cities = t.raw("cities") as DestinationCity[];
   const categoryLabels = t.raw("categories") as string[];
@@ -71,7 +74,7 @@ export default async function DestinationsPage({
         <div className="mt-5 flex flex-wrap gap-2">
           {where && (
             <Link
-              href={destinationsHref({ category })}
+              href={destinationsHref({ category, sort })}
               aria-label={t("clearFilter")}
               className="inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-white transition-colors hover:bg-rausch hover:border-rausch"
             >
@@ -81,7 +84,7 @@ export default async function DestinationsPage({
           )}
           {category && (
             <Link
-              href={destinationsHref({ where })}
+              href={destinationsHref({ where, sort })}
               aria-label={t("clearFilter")}
               className="inline-flex items-center gap-2 rounded-full border border-ink bg-ink px-3.5 py-1.5 text-sm text-white transition-colors hover:bg-rausch hover:border-rausch"
             >
@@ -94,10 +97,16 @@ export default async function DestinationsPage({
 
       <hr className="my-10 border-hairline" />
 
-      <CategoryStrip
-        active={category}
-        hrefFor={(id) => destinationsHref({ where, category: id })}
-      />
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <CategoryStrip
+            active={category}
+            hrefFor={(id) => destinationsHref({ where, category: id, sort })}
+          />
+        </div>
+        <DestinationsSort where={where} category={category} sort={sort} className="hidden shrink-0 sm:flex" />
+        <DestinationsSearch where={where} category={category} className="hidden shrink-0 sm:flex" />
+      </div>
 
       {tours.length > 0 ? (
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">

@@ -24,7 +24,23 @@ async function safe<T>(path: string, fallback: T): Promise<T> {
   }
 }
 
-export const getTours = () => safe<Tour[]>("/tours", FALLBACK_TOURS);
+// Fallback sorters mirror the backend's ?sort values (httpapi/catalog.go's
+// tourSortOrders) for the rare case the API is unreachable; "popular" has no
+// client-side signal to sort by (no review count on Tour) so it falls back
+// unsorted, same as the other catalogue fallbacks.
+const FALLBACK_SORTERS: Record<string, (a: Tour, b: Tour) => number> = {
+  price_asc: (a, b) => a.priceCents - b.priceCents,
+  price_desc: (a, b) => b.priceCents - a.priceCents,
+  rating: (a, b) => b.rating - a.rating,
+};
+
+export const getTours = (sort?: string) =>
+  safe<Tour[]>(
+    sort ? `/tours?sort=${sort}` : "/tours",
+    sort && FALLBACK_SORTERS[sort]
+      ? [...FALLBACK_TOURS].sort(FALLBACK_SORTERS[sort])
+      : FALLBACK_TOURS,
+  );
 export const getFeaturedTours = () =>
   safe<Tour[]>("/tours?featured=true", FALLBACK_TOURS.filter((t) => t.featured));
 export const getExperiences = () =>
