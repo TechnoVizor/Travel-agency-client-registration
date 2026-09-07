@@ -86,8 +86,9 @@ func Seed(db *gorm.DB) error {
 }
 
 // seedTourContent merges localised text, gallery and coordinates onto every
-// tour row (keyed by slug), and seeds the review pool once. Runs on every
-// boot so the seed stays the source of truth for catalog content in dev.
+// tour row (keyed by slug), and backfills the persona review pool for any
+// tour that has no reviews yet. Runs on every boot so the seed stays the
+// source of truth for catalog content in dev.
 func seedTourContent(db *gorm.DB) error {
 	var rows []models.Tour
 	if err := db.Find(&rows).Error; err != nil {
@@ -115,16 +116,20 @@ func seedTourContent(db *gorm.DB) error {
 		}
 	}
 
-	var reviewCount int64
-	if err := db.Model(&models.Review{}).Count(&reviewCount).Error; err != nil {
-		return err
-	}
-	if reviewCount == 0 {
-		for _, r := range rows {
-			batch := reviewsForTour(r.ID)
-			if err := db.Create(&batch).Error; err != nil {
-				return err
-			}
+	// Backfill the persona review pool for any tour that has none. Checked
+	// per tour, not globally, so tours added to the catalogue after the
+	// first boot (which already has reviews) still get seeded.
+	for _, r := range rows {
+		var n int64
+		if err := db.Model(&models.Review{}).Where("tour_id = ?", r.ID).Count(&n).Error; err != nil {
+			return err
+		}
+		if n > 0 {
+			continue
+		}
+		batch := reviewsForTour(r.ID)
+		if err := db.Create(&batch).Error; err != nil {
+			return err
 		}
 	}
 	return nil
