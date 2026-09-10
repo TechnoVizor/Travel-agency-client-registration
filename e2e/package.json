@@ -1,0 +1,13 @@
+{
+  "name": "farhaven-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser smoke sweep for the Farhaven web app (runs from the host against a running stack).",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "setup": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  }
+}

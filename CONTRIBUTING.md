@@ -19,6 +19,13 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 make test-all          # backend vet + tests, frontend lint + build
 ```
 
+Optional, needs a running stack (`docker compose … up`) and a one-time
+`npm --prefix e2e install && npm --prefix e2e run setup`:
+
+```bash
+make e2e               # browser smoke sweep, all routes × light/dark + scroll
+```
+
 ## Line endings
 
 `.gitattributes` forces LF for all text files on every OS. If your editor keeps
