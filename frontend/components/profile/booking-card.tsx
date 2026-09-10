@@ -20,7 +20,7 @@ function formatDate(iso: string) {
 
 const STATUS_STYLES: Record<Booking["status"], string> = {
   pending: "border border-hairline text-ink-muted",
-  confirmed: "bg-ink text-white",
+  confirmed: "bg-ink text-canvas",
   cancelled: "bg-surface-soft text-ink-muted-soft",
 };
 

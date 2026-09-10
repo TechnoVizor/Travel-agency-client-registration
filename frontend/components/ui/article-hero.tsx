@@ -19,7 +19,7 @@ export function ArticleHero({
 
   return (
     <div
-      className="relative overflow-hidden bg-ink"
+      className="relative overflow-hidden bg-surface-inverse"
       style={{ minHeight: "clamp(360px, 54vh, 580px)" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

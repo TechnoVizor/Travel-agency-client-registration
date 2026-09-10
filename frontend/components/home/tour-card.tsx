@@ -20,7 +20,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         className="transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-float"
       >
         {tour.featured && (
-          <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float">
+          <span className="absolute left-3 top-3 rounded-full bg-popover px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float">
             {t("guestFavorite")}
           </span>
         )}

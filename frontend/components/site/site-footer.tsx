@@ -110,7 +110,7 @@ export function SiteFooter() {
               }}
               className="flex items-center gap-2.5"
             >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-white">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-canvas">
                 <Compass className="size-5" strokeWidth={2} />
               </span>
               <span className="text-lg font-bold tracking-tight text-ink">Farhaven</span>
@@ -165,7 +165,7 @@ export function SiteFooter() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="group flex items-center gap-2 rounded-full border border-hairline bg-white px-4 py-2 text-[13px] font-medium text-ink-body shadow-float transition-colors hover:border-rausch/40 hover:text-rausch"
+            className="group flex items-center gap-2 rounded-full border border-hairline bg-popover px-4 py-2 text-[13px] font-medium text-ink-body shadow-float transition-colors hover:border-rausch/40 hover:text-rausch"
           >
             {t("backToTop")}
             <ArrowUp className="size-3.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5" />

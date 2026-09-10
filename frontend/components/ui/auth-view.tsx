@@ -25,7 +25,7 @@ export function AuthShellFallback() {
       style={{ minHeight: SHELL_MIN_HEIGHT }}
       aria-hidden
     >
-      <div className="hidden bg-ink md:block" />
+      <div className="hidden bg-surface-inverse md:block" />
       <div />
     </div>
   );
@@ -64,7 +64,7 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
       aria-pressed={mode === value}
       className={cn(
         "relative z-10 rounded-full py-2 text-center transition-colors",
-        mode === value ? "text-white" : "text-ink-muted hover:text-ink",
+        mode === value ? "text-canvas" : "text-ink-muted hover:text-ink",
       )}
     >
       {label}

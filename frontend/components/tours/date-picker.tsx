@@ -92,7 +92,7 @@ export function DatePicker({
         >
           <Popover.Popup
             className={cn(
-              "w-64 overflow-hidden rounded-2xl border border-hairline bg-white p-3 shadow-float outline-none",
+              "w-64 overflow-hidden rounded-2xl border border-hairline bg-popover p-3 shadow-float outline-none",
               "origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 ease-out",
               "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
               "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
@@ -139,7 +139,7 @@ export function DatePicker({
                       "mx-auto grid size-9 place-items-center rounded-full text-sm transition-colors",
                       past && "cursor-not-allowed text-ink-muted-soft line-through",
                       !past && !isSelected && "hover:bg-surface-soft",
-                      isSelected && "bg-ink font-semibold text-white",
+                      isSelected && "bg-ink font-semibold text-canvas",
                     )}
                   >
                     {d.getDate()}

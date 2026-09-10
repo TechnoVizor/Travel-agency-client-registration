@@ -7,7 +7,17 @@
 /*
   Farhaven Travel design tokens: a warm rebrand of the "Rausch" system.
   Palette from the Claude Design canvas <helmet> override; scales from the
-  Rausch token set. The site is light-only.
+  Rausch token set.
+
+  Light is the default (bare :root). Dark overrides the same token names
+  under `.dark` (set on <html> by next-themes, `attribute="class"`), so
+  every `bg-canvas` / `text-ink` / `border-hairline` / `bg-surface-soft`
+  etc. flips automatically. Two things do NOT flip: `--surface-inverse`
+  (the always-dark "pause" panels — cta-band, 404, article hero, the auth
+  split) and text set with `text-white` that sits on a photo. Solid chrome
+  that reads black-on-white in light (`bg-ink text-canvas`) becomes
+  white-on-black in dark because both tokens flip together — pair `bg-ink`
+  with `text-canvas`, never a literal `text-white`.
 */
 
 @theme inline {
@@ -45,6 +55,7 @@
   --color-canvas: var(--canvas);
   --color-surface-soft: var(--surface-soft);
   --color-surface-strong: var(--surface-strong);
+  --color-surface-inverse: var(--surface-inverse);
   --color-hairline: var(--hairline);
   --color-hairline-soft: var(--hairline-soft);
   --color-border-strong: var(--border-strong);
@@ -85,6 +96,9 @@
   --grey-100: #f0f0f0;
   --surface-soft: #f5f5f5;
   --surface-strong: #e5e5e5;
+  /* Always near-black in both themes: the deliberate "dark pause" panels
+     (cta-band, 404, article hero, auth split). Never remap under .dark. */
+  --surface-inverse: #0a0a0a;
 
   /* shadcn semantic tokens mapped onto the palette */
   --background: var(--canvas);
@@ -102,6 +116,44 @@
   --accent: var(--surface-soft);
   --accent-foreground: var(--ink);
   --destructive: #c13515;
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--ink);
+}
+
+/* Dark theme: same token names, inverted greyscale. `--rausch` still tracks
+   `--ink` so token-driven chrome stays monochrome. `--background` /
+   `--foreground` reference `--canvas` / `--ink` and inherit these overrides
+   automatically, so they aren't repeated here. */
+:root.dark,
+.dark {
+  --rausch: #f5f5f5;
+  --rausch-active: #d4d4d4;
+  --rausch-disabled: #404040;
+  --ink: #f5f5f5;
+  --ink-body: #c7c7c7;
+  --ink-muted: #8f8f8f;
+  --ink-muted-soft: #6b6b6b;
+  --hairline: #2a2a2a;
+  --hairline-soft: #202022;
+  --border-strong: #454548;
+  --canvas: #0b0b0c;
+  --grey-050: #151517;
+  --grey-100: #1c1c1f;
+  --surface-soft: #171719;
+  --surface-strong: #26262a;
+
+  --card: #151517;
+  --popover: #18181b;
+  --primary: var(--rausch);
+  --primary-foreground: #0b0b0c;
+  --secondary: var(--surface-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-soft);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-soft);
+  --accent-foreground: var(--ink);
+  --destructive: #f26d5b;
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: var(--ink);
@@ -157,6 +209,12 @@
     pointer-events: none;
     opacity: 0.022;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Same texture, but the black noise is invisible on a near-black canvas;
+     `screen` lets it read as faint light tooth instead. */
+  :root.dark body::after {
+    opacity: 0.035;
+    mix-blend-mode: screen;
   }
 }
 

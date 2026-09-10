@@ -54,7 +54,7 @@ export function AvatarUploader() {
           className="size-20 rounded-full border border-hairline object-cover"
         />
       ) : (
-        <span className="flex size-20 items-center justify-center rounded-full bg-rausch text-2xl font-semibold text-white">
+        <span className="flex size-20 items-center justify-center rounded-full bg-rausch text-2xl font-semibold text-canvas">
           {client.fullName.charAt(0).toUpperCase()}
         </span>
       )}

@@ -136,7 +136,7 @@ export function BookingPanel({
                 >
                   <Popover.Popup
                     className={cn(
-                      "w-72 overflow-hidden rounded-2xl border border-hairline bg-white py-1 shadow-float outline-none",
+                      "w-72 overflow-hidden rounded-2xl border border-hairline bg-popover py-1 shadow-float outline-none",
                       "origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 ease-out",
                       "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
                       "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",

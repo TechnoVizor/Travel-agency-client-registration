@@ -6,6 +6,7 @@ import { setRequestLocale, getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME } from "@/lib/seo";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
+import { ThemeProvider } from "@/components/site/theme-provider";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
@@ -67,22 +68,28 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`${inter.variable} h-full`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} h-full`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
         <OrganizationJsonLd />
-        <NextIntlClientProvider>
-          <TooltipProvider>
-            <WishlistProvider>
-              <SearchDockProvider>
-                <SmoothScroll />
-                <SiteHeader />
-                <main className="flex-1 pt-16">{children}</main>
-                <SiteFooter />
-                <Toaster position="top-center" />
-              </SearchDockProvider>
-            </WishlistProvider>
-          </TooltipProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider>
+            <TooltipProvider>
+              <WishlistProvider>
+                <SearchDockProvider>
+                  <SmoothScroll />
+                  <SiteHeader />
+                  <main className="flex-1 pt-16">{children}</main>
+                  <SiteFooter />
+                  <Toaster position="top-center" />
+                </SearchDockProvider>
+              </WishlistProvider>
+            </TooltipProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

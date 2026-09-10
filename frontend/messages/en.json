@@ -393,7 +393,8 @@
     "profile": "Profile",
     "register": "Register",
     "signOut": "Sign out",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "toggleTheme": "Toggle theme"
   },
   "notFound": {
     "body": "This page wandered off the map. Head back and pick up the trail.",

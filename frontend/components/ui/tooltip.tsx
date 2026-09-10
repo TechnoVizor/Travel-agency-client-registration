@@ -39,7 +39,7 @@ export function Tooltip({
           <T.Popup
             style={{ transformOrigin: "var(--transform-origin)" }}
             className={cn(
-              "rounded-md bg-ink px-2 py-1 text-xs font-medium text-white shadow-float outline-none",
+              "rounded-md bg-ink px-2 py-1 text-xs font-medium text-canvas shadow-float outline-none",
               "transition-[transform,opacity] duration-150 ease-out",
               "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
               "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",

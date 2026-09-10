@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { SearchBar } from "@/components/home/search-bar";
 import { AccountControls } from "@/components/site/account-controls";
 import { SiteDock } from "@/components/site/site-dock";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import { useSearchDock } from "@/lib/search-dock-context";
 import { useSession } from "@/lib/session";
 import { scrollToTop } from "@/lib/lenis";
@@ -174,7 +175,7 @@ export function SiteHeader() {
             }}
             className="flex items-center gap-2.5"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-white">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-canvas">
               <Compass className="size-5" strokeWidth={2} />
             </span>
             <span className="text-xl font-bold tracking-tight text-ink">Farhaven</span>
@@ -210,17 +211,20 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div ref={acctRef} className="hidden md:flex">
+          <div ref={acctRef} className="hidden items-center gap-1 md:flex">
+            <ThemeToggle />
             <AccountControls client={client} signOut={signOut} className="items-center" />
           </div>
 
-          <button
-            type="button"
-            className="relative inline-flex size-10 items-center justify-center rounded-full text-ink md:hidden"
-            aria-label={t("toggleMenu")}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-          >
+          <div className="flex items-center gap-1 md:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="relative inline-flex size-10 items-center justify-center rounded-full text-ink"
+              aria-label={t("toggleMenu")}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
             <Menu
               className={cn(
                 "absolute size-5 transition-all duration-300 ease-out",
@@ -233,7 +237,8 @@ export function SiteHeader() {
                 open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
               )}
             />
-          </button>
+            </button>
+          </div>
         </div>
 
         {/* Second tier the header grows to absorb the hero search bar into,

@@ -36,7 +36,7 @@ export function ExperienceCard({
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 
         {experience.isNew && (
-          <span className="absolute left-3 top-3 rounded-full bg-white px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.32px] text-ink shadow-float">
+          <span className="absolute left-3 top-3 rounded-full bg-popover px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.32px] text-ink shadow-float">
             New
           </span>
         )}

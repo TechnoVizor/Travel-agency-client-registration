@@ -26,7 +26,7 @@ export async function CategoryStrip({
             aria-current={isActive ? "true" : undefined}
             className={
               isActive
-                ? "whitespace-nowrap rounded-full border border-ink bg-ink px-3.5 py-1.5 text-xs font-medium text-white transition-colors"
+                ? "whitespace-nowrap rounded-full border border-ink bg-ink px-3.5 py-1.5 text-xs font-medium text-canvas transition-colors"
                 : "whitespace-nowrap rounded-full border border-hairline px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-ink hover:text-ink"
             }
           >

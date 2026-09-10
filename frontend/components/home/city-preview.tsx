@@ -57,7 +57,7 @@ export function CityPreview({
           <T.Popup
             style={{ transformOrigin: "var(--transform-origin)" }}
             className={cn(
-              "w-72 overflow-hidden rounded-2xl border border-hairline bg-white text-left shadow-float outline-none",
+              "w-72 overflow-hidden rounded-2xl border border-hairline bg-popover text-left shadow-float outline-none",
               "transition-[transform,opacity] duration-150 ease-out",
               "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
               "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",

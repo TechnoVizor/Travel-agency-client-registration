@@ -55,7 +55,7 @@ export function TourCarousel({
   };
 
   const arrowClass =
-    "absolute top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white text-ink opacity-0 shadow-float transition-all duration-200 hover:scale-105 hover:border-ink group-hover/tours:opacity-100";
+    "absolute top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-popover text-ink opacity-0 shadow-float transition-all duration-200 hover:scale-105 hover:border-ink group-hover/tours:opacity-100";
 
   return (
     <div>

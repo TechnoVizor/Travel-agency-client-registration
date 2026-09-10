@@ -32,7 +32,7 @@ export function AccountControls({
                 className="size-7 rounded-full object-cover"
               />
             ) : (
-              <span className="flex size-7 items-center justify-center rounded-full bg-rausch text-xs font-semibold text-white">
+              <span className="flex size-7 items-center justify-center rounded-full bg-rausch text-xs font-semibold text-canvas">
                 {client.fullName.charAt(0).toUpperCase()}
               </span>
             )}

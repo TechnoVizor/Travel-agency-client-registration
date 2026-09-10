@@ -8,7 +8,7 @@ export async function CtaBand() {
   const t = await getTranslations("home");
   return (
     <section className="my-16 px-5 md:px-10 lg:px-20 md:my-24">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink ring-1 ring-white/10">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-surface-inverse ring-1 ring-white/10">
         <AuroraGrain />
         {/* The one restrained colour moment on an otherwise mono site: a
             single muted-clay glow low-right, heavily blurred, low opacity. */}
@@ -32,7 +32,7 @@ export async function CtaBand() {
             href="/destinations"
             className={cn(
               buttonVariants({ size: "pill" }),
-              "bg-white text-ink shadow-float hover:bg-white/90",
+              "bg-white text-surface-inverse shadow-float hover:bg-white/90",
             )}
           >
             {t("ctaButton")}

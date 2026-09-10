@@ -99,7 +99,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
       onClick={submit}
       aria-label={t("search")}
       className={cn(
-        "m-1 inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink font-medium text-white transition-all hover:bg-rausch",
+        "m-1 inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink font-medium text-canvas transition-all hover:bg-rausch",
         compact ? "size-8" : "h-11 sm:h-12",
         compact ? "" : active ? "px-5" : "aspect-square px-0",
       )}
@@ -122,7 +122,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
 
       <div
         className={cn(
-          "relative z-40 flex items-center rounded-full border border-hairline bg-white transition-shadow",
+          "relative z-40 flex items-center rounded-full border border-hairline bg-popover transition-shadow",
           active ? "shadow-lg" : "shadow-float hover:shadow-lg",
           compact ? "gap-0.5 p-1" : !active && "divide-x divide-hairline-soft",
         )}
@@ -155,7 +155,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
                 <motion.span
                   layoutId={`${bgId}-seg-bg`}
                   transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-white shadow-float ring-1 ring-hairline"
+                  className="absolute inset-0 -z-10 rounded-full bg-popover shadow-float ring-1 ring-hairline"
                 />
               )}
               {!isActive && active && (
@@ -205,7 +205,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
             transition={{ duration: 0.22, ease: EASE }}
             style={{ transformOrigin: openUp ? "bottom center" : "top center" }}
             className={cn(
-              "absolute z-40 overflow-hidden rounded-3xl border border-hairline bg-white p-2 shadow-float",
+              "absolute z-40 overflow-hidden rounded-3xl border border-hairline bg-popover p-2 shadow-float",
               openUp ? "bottom-[calc(100%+12px)]" : "top-[calc(100%+12px)]",
               active === "where" && "left-0 w-[min(90vw,380px)]",
               active === "when" && "left-1/2 w-[min(94vw,600px)] -translate-x-1/2",
@@ -342,7 +342,7 @@ function WhenPanel({
             onClick={() => setTab(key)}
             className={cn(
               "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-              tab === key ? "bg-white text-ink shadow-float" : "text-ink-muted",
+              tab === key ? "bg-canvas text-ink shadow-float" : "text-ink-muted",
             )}
           >
             {key === "dates" ? t("tabDates") : t("tabFlexible")}
@@ -362,7 +362,7 @@ function WhenPanel({
               className={cn(
                 "rounded-full border px-4 py-2 text-sm transition-colors",
                 flexible === o.id
-                  ? "border-ink bg-ink text-white"
+                  ? "border-ink bg-ink text-canvas"
                   : "border-hairline text-ink-body hover:border-ink",
               )}
             >

@@ -165,7 +165,7 @@ function Month({
                 inRange && "bg-surface-soft",
                 (isFrom || (inRange && d.getDay() === 1)) && "rounded-l-full",
                 (isTo || (inRange && d.getDay() === 0)) && "rounded-r-full",
-                end && "rounded-full bg-ink font-semibold text-white",
+                end && "rounded-full bg-ink font-semibold text-canvas",
               )}
             >
               {d.getDate()}

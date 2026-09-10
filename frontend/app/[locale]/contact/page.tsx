@@ -23,7 +23,7 @@ export default async function ContactPage() {
       className="grid md:grid-cols-2"
       style={{ minHeight: "clamp(620px, 84vh, 840px)" }}
     >
-      <div className="relative hidden overflow-hidden bg-ink md:block">
+      <div className="relative hidden overflow-hidden bg-surface-inverse md:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={CONTACT_PHOTO}

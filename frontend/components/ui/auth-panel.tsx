@@ -23,7 +23,7 @@ export function AuthPanel({
   const clip = `inset(${windowInset.top} ${windowInset.right} ${windowInset.bottom} ${windowInset.left})`;
 
   return (
-    <div className="relative hidden overflow-hidden bg-ink md:block">
+    <div className="relative hidden overflow-hidden bg-surface-inverse md:block">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo}

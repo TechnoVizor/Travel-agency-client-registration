@@ -96,6 +96,7 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("nav", "backToSearch", "Back to search"),
 		cb("nav", "toggleMenu", "Toggle menu"),
 		cb("nav", "openMenu", "Open menu"),
+		cb("nav", "toggleTheme", "Toggle theme"),
 
 		cb("footer", "tagline", "Small-group trips and tailor-made itineraries, planned by travelers who've been there."),
 		cb("footer", "backToTop", "Back to top"),

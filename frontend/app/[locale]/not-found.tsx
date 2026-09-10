@@ -8,7 +8,7 @@ export default async function NotFound() {
   const t = await getTranslations("notFound");
   return (
     <section
-      className="relative flex flex-col items-center justify-center overflow-hidden bg-ink px-6 py-24 text-center"
+      className="relative flex flex-col items-center justify-center overflow-hidden bg-surface-inverse px-6 py-24 text-center"
       style={{ minHeight: "calc(100dvh - 4rem)" }}
     >
       <AuroraGrain />
@@ -27,7 +27,7 @@ export default async function NotFound() {
           href="/"
           className={cn(
             buttonVariants({ size: "pill" }),
-            "bg-white text-ink shadow-float hover:bg-white/90",
+            "bg-white text-surface-inverse shadow-float hover:bg-white/90",
           )}
         >
           {t("cta")}
