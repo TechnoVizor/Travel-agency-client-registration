@@ -14,14 +14,14 @@ const devJWTSecret = "dev-secret-change-me"
 
 // Config is the resolved runtime configuration.
 type Config struct {
-	DatabaseURL   string
-	JWTSecret     string
-	Port          string
-	AdminPort     string
-	WebOrigin     string
-	ViatorAPIKey  string
-	ViatorBaseURL string
-	StayAPIKey    string
+	DatabaseURL    string
+	JWTSecret      string
+	Port           string
+	AdminPort      string
+	WebOrigin      string
+	ViatorAPIKey   string
+	ViatorBaseURL  string
+	GeoapifyAPIKey string
 }
 
 // Load reads a local .env file if present, then resolves config from the
@@ -39,8 +39,8 @@ func Load() Config {
 		// https://api.viator.com/partner for production.
 		ViatorAPIKey:  os.Getenv("VIATOR_API_KEY"),
 		ViatorBaseURL: env("VIATOR_BASE_URL", "https://api.sandbox.viator.com/partner"),
-		// StayAPI (hotels) - stayapi.com, free-tier key.
-		StayAPIKey: os.Getenv("STAYAPI_KEY"),
+		// Geoapify Places (hotels) - geoapify.com, free-tier key.
+		GeoapifyAPIKey: os.Getenv("GEOAPIFY_API_KEY"),
 	}
 }
 

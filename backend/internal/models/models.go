@@ -44,8 +44,15 @@ type Tour struct {
 	DurationDays int     `gorm:"not null" json:"durationDays"`
 	PriceCents   int     `gorm:"not null" json:"priceCents"`
 	Rating       float64 `gorm:"not null;default:0" json:"rating"`
-	PhotoURL     string  `gorm:"size:500" json:"photoUrl"`
-	Featured     bool    `gorm:"not null;default:false" json:"featured"`
+	// ReviewCount is Viator's real review count for the synced product -
+	// there's no local review pool backing it (see BookingURL below).
+	ReviewCount int    `gorm:"not null;default:0" json:"reviewCount"`
+	PhotoURL    string `gorm:"size:500" json:"photoUrl"`
+	Featured    bool   `gorm:"not null;default:false" json:"featured"`
+	// BookingURL is the real Viator product page. Reviews shown for a tour
+	// are Viator's own (via Rating/ReviewCount above), not a local
+	// traveller-submitted pool - there's nothing of ours to post one to.
+	BookingURL string `gorm:"size:500" json:"bookingUrl,omitempty"`
 
 	// Non-localised structured content.
 	Gallery  datatypes.JSON `gorm:"type:jsonb;not null;default:'[]'" json:"gallery"`
@@ -164,7 +171,7 @@ type Booking struct {
 	TourID    uint      `gorm:"not null" json:"tourId"`
 	Tour      Tour      `json:"tour"`
 	Travelers int       `gorm:"not null;default:1" json:"travelers"`
-	StartDate string    `gorm:"size:10;not null" json:"startDate"` // ISO yyyy-mm-dd
+	StartDate string    `gorm:"size:10;not null" json:"startDate"`                // ISO yyyy-mm-dd
 	Status    string    `gorm:"size:20;not null;default:'pending'" json:"status"` // pending|confirmed|cancelled
 	CreatedAt time.Time `json:"createdAt"`
 }

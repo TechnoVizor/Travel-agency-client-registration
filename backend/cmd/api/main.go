@@ -11,6 +11,7 @@ import (
 	"github.com/technovizor/travel-agency/internal/config"
 	"github.com/technovizor/travel-agency/internal/database"
 	"github.com/technovizor/travel-agency/internal/httpapi"
+	"github.com/technovizor/travel-agency/internal/viator"
 )
 
 func main() {
@@ -30,16 +31,32 @@ func main() {
 	if err := database.Seed(db); err != nil {
 		log.Fatalf("seed: %v", err)
 	}
-	log.Println("database ready")
+	viatorClient := viator.NewClient(cfg.ViatorAPIKey, cfg.ViatorBaseURL)
 
 	if *seedOnly {
+		if err := database.SyncViatorTours(db, viatorClient); err != nil {
+			log.Fatalf("viator tour sync: %v", err)
+		}
+		log.Println("database ready")
 		return
 	}
 
+	log.Println("database ready")
+	// Runs in the background rather than blocking startup: with dozens of
+	// cities configured, a cold-start sync can take minutes (rate-limited
+	// calls to Viator), which is far longer than the health check's
+	// patience. A boot that's already synced skips the network entirely and
+	// finishes in well under a second either way.
+	go func() {
+		if err := database.SyncViatorTours(db, viatorClient); err != nil {
+			log.Printf("viator tour sync: %v", err)
+		}
+	}()
+
 	srv := httpapi.NewServer(db, auth.NewIssuer(cfg.JWTSecret), httpapi.ExternalAPIs{
-		ViatorAPIKey:  cfg.ViatorAPIKey,
-		ViatorBaseURL: cfg.ViatorBaseURL,
-		StayAPIKey:    cfg.StayAPIKey,
+		ViatorAPIKey:   cfg.ViatorAPIKey,
+		ViatorBaseURL:  cfg.ViatorBaseURL,
+		GeoapifyAPIKey: cfg.GeoapifyAPIKey,
 	})
 	handler := srv.Router(cfg.WebOrigin)
 

@@ -9,33 +9,34 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/technovizor/travel-agency/internal/auth"
+	"github.com/technovizor/travel-agency/internal/viator"
 	"gorm.io/gorm"
 )
 
 // Server holds the dependencies shared by the HTTP handlers.
 type Server struct {
-	db      *gorm.DB
-	tokens  *auth.Issuer
-	viator  *viatorClient
-	stayAPI *stayAPIClient
+	db     *gorm.DB
+	tokens *auth.Issuer
+	viator *viator.Client
+	hotels *hotelsClient
 }
 
 // ExternalAPIs collects the credentials for third-party integrations. Any
 // field may be left empty - the handlers backed by that integration respond
 // 503 until it's configured, rather than failing the whole server.
 type ExternalAPIs struct {
-	ViatorAPIKey  string
-	ViatorBaseURL string
-	StayAPIKey    string
+	ViatorAPIKey   string
+	ViatorBaseURL  string
+	GeoapifyAPIKey string
 }
 
 // NewServer builds a Server.
 func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
 	return &Server{
-		db:      db,
-		tokens:  tokens,
-		viator:  newViatorClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
-		stayAPI: newStayAPIClient(ext.StayAPIKey),
+		db:     db,
+		tokens: tokens,
+		viator: viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
+		hotels: newHotelsClient(ext.GeoapifyAPIKey),
 	}
 }
 
