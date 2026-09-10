@@ -441,6 +441,14 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("profile", "visitedOn", "Visited {date}"),
 		cb("profile", "wishlistSave", "Save to wishlist"),
 		cb("profile", "wishlistRemove", "Remove from wishlist"),
+		cb("profile", "bookingsTitle", "Your bookings"),
+		cb("profile", "bookingsEmpty", "No trips booked yet. Reserve a spot and it'll show up here."),
+		cb("profile", "bookingsEmptyCta", "Find a trip"),
+		cb("profile", "bookingDeparts", "Departs {date}"),
+		cb("profile", "bookingTravelers", "{count, plural, one {# traveler} other {# travelers}}"),
+		cb("profile", "bookingStatusPending", "Pending"),
+		cb("profile", "bookingStatusConfirmed", "Confirmed"),
+		cb("profile", "bookingStatusCancelled", "Cancelled"),
 	}
 
 	return db.Clauses(clause.OnConflict{

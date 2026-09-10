@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Compass, Heart } from "lucide-react";
+import { CalendarCheck, Compass, Heart } from "lucide-react";
 import { TourCard } from "@/components/home/tour-card";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
+import { BookingCard } from "@/components/profile/booking-card";
 import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { buttonVariants } from "@/components/ui/button";
 import { meApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useWishlist } from "@/lib/wishlist-context";
 import { cn } from "@/lib/utils";
-import type { TripHistoryEntry, WishlistItem } from "@/lib/types";
+import type { Booking, TripHistoryEntry, WishlistItem } from "@/lib/types";
 
 function EmptyState({
   icon: Icon,
@@ -43,6 +44,7 @@ export default function ProfilePage() {
   const { tourIds } = useWishlist();
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
   const [trips, setTrips] = useState<TripHistoryEntry[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
     if (ready && client === null) router.replace("/login");
@@ -52,6 +54,7 @@ export default function ProfilePage() {
     if (!token) return;
     meApi.wishlist.list(token).then(setWishlist);
     meApi.trips.list(token).then(setTrips);
+    meApi.bookings.list(token).then(setBookings);
   }, [token]);
 
   if (!client) return null;
@@ -76,6 +79,28 @@ export default function ProfilePage() {
       <section className="border-b border-hairline py-10">
         <h2 className="mb-4 text-lg font-semibold text-ink">{t("passwordTitle")}</h2>
         <ChangePasswordForm />
+      </section>
+
+      <section className="border-b border-hairline py-10">
+        <div className="mb-4 flex items-baseline gap-2">
+          <h2 className="text-lg font-semibold text-ink">{t("bookingsTitle")}</h2>
+          {bookings.length > 0 && (
+            <span className="text-sm text-ink-muted">{bookings.length}</span>
+          )}
+        </div>
+        {bookings.length === 0 ? (
+          <EmptyState
+            icon={CalendarCheck}
+            message={t("bookingsEmpty")}
+            ctaLabel={t("bookingsEmptyCta")}
+          />
+        ) : (
+          <div className="grid max-w-2xl gap-3">
+            {bookings.map((booking) => (
+              <BookingCard key={booking.id} booking={booking} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="border-b border-hairline py-10">

@@ -402,6 +402,14 @@
     "title": "Lost your way?"
   },
   "profile": {
+    "bookingDeparts": "Departs {date}",
+    "bookingStatusCancelled": "Cancelled",
+    "bookingStatusConfirmed": "Confirmed",
+    "bookingStatusPending": "Pending",
+    "bookingTravelers": "{count, plural, one {# traveler} other {# travelers}}",
+    "bookingsEmpty": "No trips booked yet. Reserve a spot and it'll show up here.",
+    "bookingsEmptyCta": "Find a trip",
+    "bookingsTitle": "Your bookings",
     "changePhoto": "Change photo",
     "confirmPasswordLabel": "Confirm new password",
     "currentPasswordLabel": "Current password",
