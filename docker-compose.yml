@@ -38,9 +38,9 @@ services:
       # /cities/:city/experiences returns 503 while this is empty.
       VIATOR_API_KEY: ${VIATOR_API_KEY:-}
       VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.sandbox.viator.com/partner}
-      # StayAPI (hotels). Set in a root .env (gitignored) -
+      # Geoapify Places API (hotels). Set in a root .env (gitignored) -
       # /cities/:city/hotels returns 503 while this is empty.
-      STAYAPI_KEY: ${STAYAPI_KEY:-}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
     ports:
       - "8080:8080"
     volumes:
