@@ -33,6 +33,9 @@ export default async function Home() {
   const shortTrips = [...tours]
     .sort((a, b) => a.durationDays - b.durationDays)
     .slice(0, 3);
+  // TourCarousel renders every tour it's handed into the DOM; the home page
+  // only needs a short "popular" strip, not all ~170. "See all" -> /destinations.
+  const popularTours = [...tours].sort((a, b) => b.rating - a.rating).slice(0, 15);
 
   return (
     <>
@@ -46,7 +49,7 @@ export default async function Home() {
         <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
           <section>
-            <TourCarousel tours={tours} title={t("popularTours")} seeAllHref="/destinations" seeAllLabel={t("seeAll")} />
+            <TourCarousel tours={popularTours} title={t("popularTours")} seeAllHref="/destinations" seeAllLabel={t("seeAll")} />
           </section>
         </Reveal>
 

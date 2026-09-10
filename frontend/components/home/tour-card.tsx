@@ -11,7 +11,7 @@ import type { Tour } from "@/lib/types";
 export function TourCard({ tour }: { tour: Tour }) {
   const t = useTranslations("tour");
   return (
-    <Link href={`/tours/${tour.slug}`} className="reveal-up group block">
+    <Link href={`/tours/${tour.slug}`} prefetch={false} className="reveal-up group block">
       <PhotoPlate
         src={tour.photoUrl}
         alt={tour.title}
