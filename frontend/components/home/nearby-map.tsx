@@ -24,12 +24,34 @@ type Status = "idle" | "locating" | "granted" | "denied";
 
 export function NearbyMap({ className }: { className?: string } = {}) {
   const t = useTranslations("home");
+  const rootRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  // Leaflet ships its own tile loader, scroll/resize handlers and a full
+  // pane stack; mounting it on page load makes it a scroll-perf tax even
+  // while it's far below the fold. Hold off until it's close to view.
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "500px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) return;
     let cancelled = false;
     import("leaflet").then((L) => {
       if (cancelled || !containerRef.current || mapRef.current) return;
@@ -48,7 +70,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [inView]);
 
   // Only fires the browser's location permission prompt on explicit click,
   // never automatically.
@@ -87,6 +109,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
 
   return (
     <div
+      ref={rootRef}
       className={cn(
         "relative h-[420px] overflow-hidden md:h-[560px]",
         className,
@@ -111,12 +134,14 @@ export function NearbyMap({ className }: { className?: string } = {}) {
       </div>
 
       {/* Same film grain the dark panels carry, so the map reads as part of
-          the same surface family rather than a dropped-in widget. */}
+          the same surface family rather than a dropped-in widget. Plain
+          overlay, not `mix-blend-soft-light` — a blend mode over the whole
+          map forces it to re-composite on every scroll frame. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+        className="pointer-events-none absolute inset-0"
         style={{
-          opacity: 0.45,
+          opacity: 0.1,
           backgroundImage:
             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
         }}

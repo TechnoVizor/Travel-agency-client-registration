@@ -14,65 +14,79 @@ const CLIPS = [
 ];
 
 const AUTO_ADVANCE_MS = 7000;
-const TRANSITION_MS = 700;
-
-type Layer = { id: number; index: number };
 
 export function Hero() {
   const t = useTranslations("home");
   const [index, setIndex] = useState(0);
-  // Cross-fade stack: the LAST entry is the clip on screen, earlier entries
-  // are the ones still fading out behind it. Keeping "which clip is visible"
-  // positional (last in the list) instead of a separate id in state means it
-  // can never fall out of sync with the list. An earlier version tracked an
-  // activeId and flipped it a frame after mount via rAF — a burst of tick
-  // clicks, or a backgrounded tab pausing rAF while the cleanup timers kept
-  // running, could leave activeId pointing at a layer already removed,
-  // collapsing the hero to its bare gray backdrop.
-  const [layers, setLayers] = useState<Layer[]>([{ id: 0, index: 0 }]);
-  const nextLayerId = useRef(1);
-  const indexRef = useRef(0);
+  const [inView, setInView] = useState(true);
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
 
   const goTo = useCallback((raw: number) => {
-    const next = ((raw % CLIPS.length) + CLIPS.length) % CLIPS.length;
-    if (next === indexRef.current) return;
-    indexRef.current = next;
-    setIndex(next);
-    const id = nextLayerId.current++;
-    setLayers((ls) => [...ls, { id, index: next }]);
-    // Once the incoming clip has finished fading in, drop everyone behind
-    // it. slice(-1) always leaves exactly the newest layer standing, so
-    // overlapping timers from rapid clicks can never empty the stack.
-    window.setTimeout(() => {
-      setLayers((ls) => (ls.length > 1 ? ls.slice(-1) : ls));
-    }, TRANSITION_MS + 80);
+    setIndex(((raw % CLIPS.length) + CLIPS.length) % CLIPS.length);
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => goTo(index + 1), AUTO_ADVANCE_MS);
+    const timer = window.setInterval(
+      () => setIndex((i) => (i + 1) % CLIPS.length),
+      AUTO_ADVANCE_MS,
+    );
     return () => window.clearInterval(timer);
-  }, [index, goTo]);
+  }, []);
+
+  // A fixed pool of <video> elements, one per clip, mounted once and keyed
+  // by source. Only the clip on screen plays; the rest stay paused so they
+  // don't decode. The earlier version instead added a fresh <video> on
+  // every transition — each new element re-fetched its 8-16 MB source, so
+  // an open tab kept pulling hundreds of megabytes and stalling the main
+  // thread every few seconds, which is what made the page scroll janky.
+  useEffect(() => {
+    videosRef.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === index && inView) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [index, inView]);
+
+  // Pause everything while the hero is scrolled out of the (long) home page.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const nextIndex = (index + 1) % CLIPS.length;
 
   return (
     <section className="px-5 pt-8 md:px-10 lg:px-20">
       <div>
-        <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-surface-strong">
-          {layers.map((layer, i) => (
+        <div
+          ref={frameRef}
+          className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-surface-strong"
+        >
+          {CLIPS.map((src, i) => (
             <video
-              key={layer.id}
-              src={CLIPS[layer.index]}
-              autoPlay
+              key={src}
+              ref={(el) => {
+                videosRef.current[i] = el;
+              }}
+              src={src}
               muted
               loop
               playsInline
+              // Only fetch the current clip up front; warm the next one so
+              // its fade-in isn't a black frame. The rest load lazily the
+              // first time they're shown.
+              preload={i === index || i === nextIndex ? "auto" : "none"}
               className={cn(
-                "absolute inset-0 size-full object-cover",
-                i === layers.length - 1
-                  ? "opacity-100 blur-none"
-                  : "opacity-0 blur-lg transition-all duration-700 ease-out",
-                // no entrance animation on the very first clip so initial
-                // page load looks the same as before
-                i === layers.length - 1 && layer.id !== 0 && "hero-clip-in",
+                "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out",
+                i === index ? "opacity-100" : "opacity-0",
               )}
             />
           ))}
