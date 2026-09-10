@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useId, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, CalendarDays, Users, Search } from "lucide-react";
