@@ -4,17 +4,17 @@ import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Select } from "@base-ui/react/select";
 import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
+import {
+  destinationsHref,
+  type TourFilterParams,
+} from "@/lib/destinations-filters";
 import { cn } from "@/lib/utils";
 
 export function DestinationsSort({
-  where,
-  category,
-  sort,
+  params,
   className,
 }: {
-  where?: string;
-  category?: string;
-  sort?: string;
+  params: TourFilterParams;
   className?: string;
 }) {
   const t = useTranslations("destinations");
@@ -29,20 +29,15 @@ export function DestinationsSort({
   ];
 
   function onValueChange(value: string | null) {
-    const sp = new URLSearchParams();
-    if (where) sp.set("where", where);
-    if (category) sp.set("category", category);
-    if (value) sp.set("sort", value);
-    const qs = sp.toString();
-    router.push(qs ? `/destinations?${qs}` : "/destinations");
+    router.push(destinationsHref({ ...params, sort: value || undefined }));
   }
 
   return (
-    <Select.Root items={options} value={sort ?? ""} onValueChange={onValueChange}>
+    <Select.Root items={options} value={params.sort ?? ""} onValueChange={onValueChange}>
       <Select.Trigger
         aria-label={t("sortBy")}
         className={cn(
-          "flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white px-4 py-2.5 text-sm text-ink shadow-float outline-none transition-shadow hover:shadow-lg data-[popup-open]:shadow-lg",
+          "flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-popover px-4 py-2.5 text-sm text-ink shadow-float outline-none transition-shadow hover:shadow-lg data-[popup-open]:shadow-lg",
           className,
         )}
       >
@@ -62,7 +57,7 @@ export function DestinationsSort({
         >
           <Select.Popup
             className={cn(
-              "min-w-[11rem] overflow-hidden rounded-2xl border border-hairline bg-white p-1.5 shadow-float outline-none",
+              "min-w-[11rem] overflow-hidden rounded-2xl border border-hairline bg-popover p-1.5 shadow-float outline-none",
               "origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 ease-out",
               "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
               "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",

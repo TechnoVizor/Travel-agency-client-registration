@@ -150,7 +150,12 @@
       }
     ],
     "clearFilter": "Clear filter",
+    "clearFilters": "Clear all",
+    "filterDuration": "Trip length",
+    "filterDurationValue": "{min}–{max} days",
+    "filterPrice": "Price",
     "filteredCount": "{count, plural, one {# trip} other {# trips}} in {where}",
+    "filters": "Filters",
     "heading": "Tours & destinations",
     "noMatch": "No trips match {where}.",
     "seeAll": "See all destinations",

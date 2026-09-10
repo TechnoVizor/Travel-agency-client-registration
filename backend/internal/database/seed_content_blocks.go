@@ -296,6 +296,11 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("destinations", "sortPriceDesc", "Price: high to low"),
 		cb("destinations", "sortRating", "Top rated"),
 		cb("destinations", "sortPopular", "Most popular"),
+		cb("destinations", "filters", "Filters"),
+		cb("destinations", "filterPrice", "Price"),
+		cb("destinations", "filterDuration", "Trip length"),
+		cb("destinations", "filterDurationValue", "{min}–{max} days"),
+		cb("destinations", "clearFilters", "Clear all"),
 		// detail is "Country · N tours" where N is the real count of tours whose
 		// title or country contains the city string - the destination links
 		// (home carousel + "Browse by destination") point at
