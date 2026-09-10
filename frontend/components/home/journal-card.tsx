@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { PhotoPlate } from "@/components/photo-plate";
-import { formatJournalDate } from "@/lib/catalog";
+import { formatJournalDate } from "@/lib/format";
 import type { JournalPost } from "@/lib/types";
 
 export function JournalCard({

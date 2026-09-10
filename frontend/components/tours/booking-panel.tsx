@@ -12,7 +12,7 @@ import { GuestsPicker, guestsSummary } from "@/components/home/guests-picker";
 import type { Guests } from "@/lib/search-dock-context";
 import { ApiError, meApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import type { Booking } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -40,12 +40,14 @@ export function BookingPanel({
   tourId,
   tourSlug,
   priceCents,
+  currency,
   durationDays,
   groupType,
 }: {
   tourId: number;
   tourSlug: string;
   priceCents: number;
+  currency?: string;
   durationDays: number;
   groupType: string;
 }) {
@@ -83,7 +85,7 @@ export function BookingPanel({
     <div className="rounded-lg border border-hairline p-6 shadow-float">
       <div className="flex items-baseline gap-1.5">
         <span className="text-2xl font-bold text-ink">
-          {formatPrice(priceCents)}
+          {formatPrice(priceCents, currency)}
         </span>
         <span className="text-sm text-ink-muted">{t("perPerson")}</span>
       </div>

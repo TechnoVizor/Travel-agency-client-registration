@@ -2,7 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { NearbyMap } from "@/components/home/nearby-map";
 import { TextReveal } from "@/components/ui/text-reveal";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import type { Tour } from "@/lib/types";
 
 export async function NearbySection({ shortTrips }: { shortTrips: Tour[] }) {
@@ -46,7 +46,7 @@ export async function NearbySection({ shortTrips }: { shortTrips: Tour[] }) {
               {tour.title}
             </span>
             <span className="font-mono text-xs tracking-wide text-ink-muted">
-              {tour.durationDays}d · {formatPrice(tour.priceCents)}
+              {tour.durationDays}d · {formatPrice(tour.priceCents, tour.currency)}
             </span>
           </Link>
         ))}

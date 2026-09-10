@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Slider } from "@base-ui/react/slider";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import {
   PRICE_STEP,
   clampRange,
@@ -23,11 +23,13 @@ export function DestinationsFilters({
   params,
   priceBounds,
   dayBounds,
+  currency,
   className,
 }: {
   params: TourFilterParams;
   priceBounds: [number, number];
   dayBounds: [number, number];
+  currency?: string;
   className?: string;
 }) {
   const t = useTranslations("destinations");
@@ -87,7 +89,7 @@ export function DestinationsFilters({
           </Slider.Label>
           <Slider.Value className="font-mono text-xs text-ink-muted tabular-nums">
             {(_, values) =>
-              `${formatPrice(values[0] * 100)} – ${formatPrice(values[1] * 100)}`
+              `${formatPrice(values[0] * 100, currency)} – ${formatPrice(values[1] * 100, currency)}`
             }
           </Slider.Value>
         </div>

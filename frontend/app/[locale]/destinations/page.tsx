@@ -130,6 +130,7 @@ export default async function DestinationsPage({
           params={params}
           priceBounds={priceBounds}
           dayBounds={dayBounds}
+          currency={allTours[0]?.currency}
           className="mb-10 lg:mb-0"
         />
 

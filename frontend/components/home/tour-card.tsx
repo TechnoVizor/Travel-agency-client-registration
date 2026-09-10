@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
 import { PhotoPlate } from "@/components/photo-plate";
 import { WishlistButton } from "@/components/home/wishlist-button";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import type { Tour } from "@/lib/types";
 
 export function TourCard({ tour }: { tour: Tour }) {
@@ -39,7 +39,7 @@ export function TourCard({ tour }: { tour: Tour }) {
           {tour.country} · {tour.durationDays} days
         </p>
         <p className="mt-1.5 text-sm text-ink">
-          <span className="font-semibold">{formatPrice(tour.priceCents)}</span> trip
+          <span className="font-semibold">{formatPrice(tour.priceCents, tour.currency)}</span> trip
         </p>
       </div>
     </Link>

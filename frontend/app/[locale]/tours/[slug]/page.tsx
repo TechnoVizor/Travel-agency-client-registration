@@ -458,6 +458,7 @@ export default async function TourDetailPage({
               tourId={tour.id}
               tourSlug={tour.slug}
               priceCents={tour.priceCents}
+              currency={tour.currency}
               durationDays={tour.durationDays}
               groupType={tour.groupType}
             />

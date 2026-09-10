@@ -7,6 +7,7 @@ import { Compass, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SearchBar } from "@/components/home/search-bar";
 import { AccountControls } from "@/components/site/account-controls";
+import { CurrencySwitcher } from "@/components/site/currency-switcher";
 import { SiteDock } from "@/components/site/site-dock";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { useSearchDock } from "@/lib/search-dock-context";
@@ -212,6 +213,7 @@ export function SiteHeader() {
           </nav>
 
           <div ref={acctRef} className="hidden items-center gap-1 md:flex">
+            <CurrencySwitcher />
             <ThemeToggle />
             <AccountControls client={client} signOut={signOut} className="items-center" />
           </div>

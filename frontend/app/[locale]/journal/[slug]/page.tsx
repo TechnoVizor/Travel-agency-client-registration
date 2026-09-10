@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ArticleHero } from "@/components/ui/article-hero";
-import { formatJournalDate, getJournalPost } from "@/lib/catalog";
+import { getJournalPost } from "@/lib/catalog";
+import { formatJournalDate } from "@/lib/format";
 import { pageMeta, clampDescription, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 

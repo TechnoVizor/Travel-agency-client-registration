@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { api } from "./api";
 import {
@@ -35,15 +36,31 @@ const FALLBACK_SORTERS: Record<string, (a: Tour, b: Tour) => number> = {
   rating: (a, b) => b.rating - a.rating,
 };
 
-export const getTours = (sort?: string) =>
+// The currency switcher (#31) stores the chosen ISO code in a cookie so the
+// server-rendered catalogue can ask the API to convert prices (#13). Absent
+// or "USD" -> no param, API returns original USD.
+async function currencyParam(): Promise<string> {
+  const code = (await cookies()).get("currency")?.value;
+  return code && code !== "USD" ? `currency=${encodeURIComponent(code)}` : "";
+}
+
+function withQuery(path: string, ...parts: string[]): string {
+  const qs = parts.filter(Boolean).join("&");
+  return qs ? `${path}?${qs}` : path;
+}
+
+export const getTours = async (sort?: string) =>
   safe<Tour[]>(
-    sort ? `/tours?sort=${sort}` : "/tours",
+    withQuery("/tours", sort ? `sort=${sort}` : "", await currencyParam()),
     sort && FALLBACK_SORTERS[sort]
       ? [...FALLBACK_TOURS].sort(FALLBACK_SORTERS[sort])
       : FALLBACK_TOURS,
   );
-export const getFeaturedTours = () =>
-  safe<Tour[]>("/tours?featured=true", FALLBACK_TOURS.filter((t) => t.featured));
+export const getFeaturedTours = async () =>
+  safe<Tour[]>(
+    withQuery("/tours", "featured=true", await currencyParam()),
+    FALLBACK_TOURS.filter((t) => t.featured),
+  );
 export const getExperiences = () =>
   safe<Experience[]>("/experiences", FALLBACK_EXPERIENCES);
 export const getJournal = () =>
@@ -75,7 +92,10 @@ export async function getCityHotels(city: string): Promise<CityHotels> {
 
 export async function getTour(slug: string): Promise<Tour | undefined> {
   try {
-    return await api<Tour>(`/tours/${slug}`, { next: { revalidate: 60 } } as RequestInit);
+    return await api<Tour>(
+      withQuery(`/tours/${slug}`, await currencyParam()),
+      { next: { revalidate: 60 } } as RequestInit,
+    );
   } catch {
     return FALLBACK_TOURS.find((t) => t.slug === slug);
   }
@@ -87,9 +107,10 @@ export async function getTourDetail(
 ): Promise<TourDetail | undefined> {
   const locale = await getLocale();
   try {
-    return await api<TourDetail>(`/tours/${slug}?locale=${locale}`, {
-      next: { revalidate: 60 },
-    } as RequestInit);
+    return await api<TourDetail>(
+      withQuery(`/tours/${slug}`, `locale=${locale}`, await currencyParam()),
+      { next: { revalidate: 60 } } as RequestInit,
+    );
   } catch {
     return undefined;
   }
@@ -100,14 +121,3 @@ export async function getJournalPost(slug: string): Promise<JournalPost | undefi
   return posts.find((p) => p.slug === slug) ?? FALLBACK_JOURNAL.find((p) => p.slug === slug);
 }
 
-export function formatPrice(cents: number): string {
-  return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
-}
-
-export function formatJournalDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}

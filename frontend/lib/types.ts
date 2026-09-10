@@ -10,7 +10,10 @@ export type Tour = {
   durationDays: number;
   groupType: string;
   category: string;
+  /** Minor units of `currency`. USD unless the request carried ?currency=. */
   priceCents: number;
+  /** ISO 4217 the API converted priceCents into; absent means USD (#13). */
+  currency?: string;
   rating: number;
   /** Real Viator review count backing `rating` - there's no local review
    * pool for a synced tour, see TourDetail's dropped review-composer note. */

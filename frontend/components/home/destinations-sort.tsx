@@ -37,14 +37,14 @@ export function DestinationsSort({
       <Select.Trigger
         aria-label={t("sortBy")}
         className={cn(
-          "flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-popover px-4 py-2.5 text-sm text-ink shadow-float outline-none transition-shadow hover:shadow-lg data-[popup-open]:shadow-lg",
+          "group flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-popover px-4 py-2.5 text-sm text-ink shadow-float outline-none transition-shadow hover:shadow-lg data-[popup-open]:shadow-lg",
           className,
         )}
       >
         <ArrowUpDown className="size-4 shrink-0 text-ink-muted" />
         <Select.Value className="whitespace-nowrap" />
         <Select.Icon className="shrink-0 text-ink-muted">
-          <ChevronDown className="size-3.5" />
+          <ChevronDown className="size-3.5 transition-transform duration-200 ease-out group-data-[popup-open]:rotate-180 motion-reduce:transition-none" />
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
@@ -58,9 +58,9 @@ export function DestinationsSort({
           <Select.Popup
             className={cn(
               "min-w-[11rem] overflow-hidden rounded-2xl border border-hairline bg-popover p-1.5 shadow-float outline-none",
-              "origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 ease-out",
-              "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
-              "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+              "origin-[var(--transform-origin)] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+              "data-[starting-style]:-translate-y-1.5 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+              "data-[ending-style]:-translate-y-1 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
             )}
           >
             {options.map((o) => (
