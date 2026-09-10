@@ -57,6 +57,9 @@ export default function ProfilePage() {
     meApi.bookings.list(token).then(setBookings);
   }, [token]);
 
+  const handleBookingCancelled = (updated: Booking) =>
+    setBookings((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+
   if (!client) return null;
 
   const visibleWishlist = wishlist.filter((item) => tourIds.has(item.tourId));
@@ -97,7 +100,11 @@ export default function ProfilePage() {
         ) : (
           <div className="grid max-w-2xl gap-3">
             {bookings.map((booking) => (
-              <BookingCard key={booking.id} booking={booking} />
+              <BookingCard
+                key={booking.id}
+                booking={booking}
+                onCancelled={handleBookingCancelled}
+              />
             ))}
           </div>
         )}

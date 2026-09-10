@@ -449,6 +449,11 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("profile", "bookingStatusPending", "Pending"),
 		cb("profile", "bookingStatusConfirmed", "Confirmed"),
 		cb("profile", "bookingStatusCancelled", "Cancelled"),
+		cb("profile", "bookingCancel", "Cancel booking"),
+		cb("profile", "bookingCancelConfirm", "Confirm cancel"),
+		cb("profile", "bookingCancelKeep", "Keep it"),
+		cb("profile", "bookingCancelled", "Booking cancelled"),
+		cb("profile", "bookingCancelError", "Could not cancel your booking"),
 	}
 
 	return db.Clauses(clause.OnConflict{

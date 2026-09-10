@@ -142,5 +142,7 @@ export const meApi = {
         token,
         body: JSON.stringify(payload),
       }),
+    cancel: (token: string, id: number) =>
+      api<Booking>(`/me/bookings/${id}/cancel`, { method: "POST", token }),
   },
 };

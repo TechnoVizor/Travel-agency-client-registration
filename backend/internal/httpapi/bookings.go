@@ -3,8 +3,10 @@ package httpapi
 import (
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/technovizor/travel-agency/internal/models"
 	"gorm.io/gorm"
 )
@@ -99,4 +101,52 @@ func (s *Server) handleListBookings(w http.ResponseWriter, r *http.Request) {
 		out[i] = withLocalizedTour(b, b.Tour, locale)
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// handleCancelBooking lets a client call off their own reservation. It's a
+// status change to "cancelled", not a row delete: staff still see it in the
+// admin panel. Cancelling an already-cancelled booking 409s; cancelling a
+// trip whose start date has passed 422s.
+func (s *Server) handleCancelBooking(w http.ResponseWriter, r *http.Request) {
+	clientID, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+
+	bookingID, err := strconv.ParseUint(chi.URLParam(r, "bookingID"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid booking id")
+		return
+	}
+
+	var booking models.Booking
+	if err := s.db.Where("id = ? AND client_id = ?", bookingID, clientID).First(&booking).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			writeError(w, http.StatusNotFound, "booking not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "could not load booking")
+		return
+	}
+
+	if booking.Status == "cancelled" {
+		writeError(w, http.StatusConflict, "booking is already cancelled")
+		return
+	}
+	if booking.StartDate < time.Now().Format(bookingDateLayout) {
+		writeError(w, http.StatusUnprocessableEntity, "this trip has already started")
+		return
+	}
+
+	if err := s.db.Model(&booking).Update("status", "cancelled").Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not cancel your booking")
+		return
+	}
+
+	if err := s.db.Preload("Tour").First(&booking, booking.ID).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not load booking")
+		return
+	}
+	writeJSON(w, http.StatusOK, withLocalizedTour(booking, booking.Tour, resolveLocale(r)))
 }

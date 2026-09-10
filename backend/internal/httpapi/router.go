@@ -82,6 +82,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 			r.Get("/trips", s.handleListTrips)
 			r.Post("/bookings", s.handleCreateBooking)
 			r.Get("/bookings", s.handleListBookings)
+			r.Post("/bookings/{bookingID}/cancel", s.handleCancelBooking)
 		})
 
 		r.Get("/tours", s.handleListTours)

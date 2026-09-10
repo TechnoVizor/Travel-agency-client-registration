@@ -402,6 +402,11 @@
     "title": "Lost your way?"
   },
   "profile": {
+    "bookingCancel": "Cancel booking",
+    "bookingCancelConfirm": "Confirm cancel",
+    "bookingCancelError": "Could not cancel your booking",
+    "bookingCancelKeep": "Keep it",
+    "bookingCancelled": "Booking cancelled",
     "bookingDeparts": "Departs {date}",
     "bookingStatusCancelled": "Cancelled",
     "bookingStatusConfirmed": "Confirmed",
