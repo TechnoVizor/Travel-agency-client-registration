@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, Plus, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Download, Plus, Star, X } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { TourCard } from "@/components/home/tour-card";
@@ -18,6 +18,7 @@ import {
   getCityHotels,
 } from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
+import { API_URL } from "@/lib/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { ItineraryStop } from "@/lib/types";
 
@@ -467,6 +468,15 @@ export default async function TourDetailPage({
               <Link href="/contact" className="text-ink underline underline-offset-4">
                 {t("contactUs")}
               </Link>
+            </p>
+            <p className="mt-2 text-center text-sm">
+              <a
+                href={`${API_URL}/api/v1/tours/${tour.slug}/postcard.pdf`}
+                className="inline-flex items-center gap-1.5 text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+              >
+                <Download className="size-3.5" />
+                {t("downloadPdf")}
+              </a>
             </p>
             {tour.bookingUrl && (
               <p className="mt-2 text-center text-sm">

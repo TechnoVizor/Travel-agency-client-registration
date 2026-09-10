@@ -3,6 +3,7 @@ package httpapi
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -15,10 +16,11 @@ import (
 
 // Server holds the dependencies shared by the HTTP handlers.
 type Server struct {
-	db     *gorm.DB
-	tokens *auth.Issuer
-	viator *viator.Client
-	hotels *hotelsClient
+	db      *gorm.DB
+	tokens  *auth.Issuer
+	viator  *viator.Client
+	hotels  *hotelsClient
+	siteURL string // public site origin, for QR/canonical links
 }
 
 // ExternalAPIs collects the credentials for third-party integrations. Any
@@ -28,15 +30,17 @@ type ExternalAPIs struct {
 	ViatorAPIKey   string
 	ViatorBaseURL  string
 	GeoapifyAPIKey string
+	SiteURL        string
 }
 
 // NewServer builds a Server.
 func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
 	return &Server{
-		db:     db,
-		tokens: tokens,
-		viator: viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
-		hotels: newHotelsClient(ext.GeoapifyAPIKey),
+		db:      db,
+		tokens:  tokens,
+		viator:  viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
+		hotels:  newHotelsClient(ext.GeoapifyAPIKey),
+		siteURL: strings.TrimRight(ext.SiteURL, "/"),
 	}
 }
 
@@ -88,6 +92,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 
 		r.Get("/tours", s.handleListTours)
 		r.Get("/tours/{slug}", s.handleGetTour)
+		r.Get("/tours/{slug}/postcard.pdf", s.handleTourPostcard)
 		r.Get("/tours/{slug}/reviews", s.handleListTourReviews)
 		r.With(s.requireAuth).Post("/tours/{slug}/reviews", s.handleCreateTourReview)
 		r.Get("/experiences", s.handleListExperiences)

@@ -171,6 +171,7 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "readMoreWikipedia", "Read more on Wikipedia"),
 		cb("tour", "readReviewsOnViator", "Read reviews on Viator"),
 		cb("tour", "viewOnViator", "View on Viator"),
+		cb("tour", "downloadPdf", "Download trip PDF"),
 		cb("tour", "whereToStay", "Where to stay"),
 		cb("tour", "moreHotelsOnBooking", "See more hotels on Booking.com"),
 		cb("tour", "factDuration", "Duration"),
