@@ -44,7 +44,10 @@ export function NearbyMap({ className }: { className?: string } = {}) {
           io.disconnect();
         }
       },
-      { rootMargin: "500px" },
+      // Generous margin so the leaflet chunk + first tiles finish loading
+      // well before the section is on screen — the cost lands during a
+      // quiet stretch of scrolling, not as a stutter right as it appears.
+      { rootMargin: "1400px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -55,10 +58,20 @@ export function NearbyMap({ className }: { className?: string } = {}) {
     let cancelled = false;
     import("leaflet").then((L) => {
       if (cancelled || !containerRef.current || mapRef.current) return;
-      const map = L.map(containerRef.current, { zoomControl: false }).setView(
-        DEFAULT_CENTER,
-        DEFAULT_ZOOM,
-      );
+      // A decorative "trips near you" backdrop, not something to explore.
+      // scrollWheelZoom especially matters: with it on, a page scroll that
+      // carries the cursor over the map gets swallowed as a zoom, which
+      // reloads a whole tile set mid-gesture — the jank you feel scrolling
+      // past this section.
+      const map = L.map(containerRef.current, {
+        zoomControl: false,
+        scrollWheelZoom: false,
+        doubleClickZoom: false,
+        boxZoom: false,
+        keyboard: false,
+        dragging: false,
+        touchZoom: false,
+      }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 18,
@@ -127,7 +140,10 @@ export function NearbyMap({ className }: { className?: string } = {}) {
       <div
         className={cn(
           "isolate h-full w-full transition-all duration-500",
-          blurred && "pointer-events-none scale-105 blur-md",
+          // No `filter: blur` here: it forces the whole map region to
+          // re-raster on every scroll frame it's in view. The dim scrim +
+          // prompt card below already read as "not active yet".
+          blurred && "pointer-events-none scale-105",
         )}
       >
         <div ref={containerRef} className="h-full w-full" />
@@ -148,7 +164,7 @@ export function NearbyMap({ className }: { className?: string } = {}) {
       />
 
       {blurred && (
-        <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 p-6">
+        <div className="absolute inset-0 flex items-center justify-center bg-canvas/55 p-6">
           <div className="flex max-w-xs flex-col items-center gap-3 rounded-2xl border border-hairline bg-popover/95 p-6 text-center shadow-float">
             <span className="flex size-12 items-center justify-center rounded-full bg-rausch text-canvas transition-transform duration-200 hover:scale-105">
               <MapPin className="size-6" />

@@ -19,17 +19,20 @@ export async function NearbySection({ shortTrips }: { shortTrips: Tour[] }) {
         <p className="mt-2 text-ink-muted">{t("shortTripsSubtitle")}</p>
       </div>
 
-      {/* Full-bleed map, edges dissolved into the band. */}
-      <div
-        className="relative mt-10"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)",
-        }}
-      >
+      {/* Full-bleed map, edges dissolved into the band. Plain gradient
+          overlays rather than a `mask-image` on the whole element — a mask
+          keeps the map on its own layer and re-composites it every scroll
+          frame as it passes through the viewport. */}
+      <div className="relative mt-10">
         <NearbyMap />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-surface-soft to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface-soft to-transparent"
+        />
       </div>
 
       <div className="mx-auto mt-10 flex max-w-3xl flex-col items-stretch divide-y divide-hairline px-5 sm:flex-row sm:divide-x sm:divide-y-0 md:px-10">
