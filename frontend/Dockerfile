@@ -20,6 +20,11 @@ RUN npm run build
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+# Docker sets HOSTNAME to the container ID for every container; Next's
+# standalone server.js binds to $HOSTNAME instead of all interfaces, so
+# without this override it listens on an address nothing inside the
+# container (healthcheck included) can reach via 127.0.0.1.
+ENV HOSTNAME=0.0.0.0
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static

@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "cdn.pixabay.com" },
+      // Viator-synced tour photos (see database.SyncViatorTours).
+      { protocol: "https", hostname: "hare-media-cdn.tripadvisor.com" },
       uploadsPattern(ADMIN_URL),
       uploadsPattern(API_URL),
     ],

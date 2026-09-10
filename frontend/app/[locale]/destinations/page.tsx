@@ -6,7 +6,7 @@ import { CategoryStrip } from "@/components/home/category-strip";
 import { DestinationsFilters } from "@/components/home/destinations-filters";
 import { DestinationsSearch } from "@/components/home/destinations-search";
 import { DestinationsSort } from "@/components/home/destinations-sort";
-import { TourCard } from "@/components/home/tour-card";
+import { ToursGrid } from "@/components/home/tours-grid";
 import { CityLink } from "@/components/home/city-link";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
@@ -135,11 +135,7 @@ export default async function DestinationsPage({
 
         <div className="min-w-0">
           {tours.length > 0 ? (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {tours.map((tour) => (
-                <TourCard key={tour.id} tour={tour} />
-              ))}
-            </div>
+            <ToursGrid tours={tours} />
           ) : (
             <p className="text-ink-muted">
               {t("noMatch", { where: activeLabel })}{" "}

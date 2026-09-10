@@ -10,7 +10,6 @@ import type {
   CitySummary,
   Experience,
   JournalPost,
-  Review,
   Tour,
   TourDetail,
 } from "./types";
@@ -93,18 +92,6 @@ export async function getTourDetail(
     } as RequestInit);
   } catch {
     return undefined;
-  }
-}
-
-export async function getTourReviews(slug: string): Promise<Review[]> {
-  try {
-    // Not cached: a review posted from the tour page has to show up (and bump
-    // the count/average) on the very next render, which router.refresh() drives.
-    return await api<Review[]>(`/tours/${slug}/reviews`, {
-      cache: "no-store",
-    } as RequestInit);
-  } catch {
-    return [];
   }
 }
 

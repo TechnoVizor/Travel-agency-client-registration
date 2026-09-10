@@ -8,21 +8,18 @@ import { TourCard } from "@/components/home/tour-card";
 import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { BookingPanel } from "@/components/tours/booking-panel";
-import { ReviewForm } from "@/components/tours/review-form";
-import { ReviewCard } from "@/components/tours/review-card";
 import { StarRating } from "@/components/tours/star-rating";
 import { HotelCard } from "@/components/tours/hotel-card";
 import { getTranslations } from "next-intl/server";
 import {
   getTourDetail,
-  getTourReviews,
   getTours,
   getCitySummary,
   getCityHotels,
 } from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
-import type { ItineraryStop, Review } from "@/lib/types";
+import type { ItineraryStop } from "@/lib/types";
 
 const ITINERARY_PREVIEW = 4;
 const FALLBACK_COORDS: [number, number] = [38.7223, -9.1393]; // Lisbon
@@ -47,63 +44,39 @@ function mapsLink([lat, lng]: [number, number]) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }
 
-// Tour titles lead with the city name ("Kyoto temple trail", "Lisbon
-// coastal drive"), which is exactly what a hotel search needs - unlike
-// tour.country, "hotels in Japan" is too broad for Booking.com to resolve
-// to anything bookable. A couple of titles lead with a two-word city.
-const TWO_WORD_CITIES = ["Cape Town", "New York"];
-function tourCityQuery(title: string): string {
-  const twoWord = TWO_WORD_CITIES.find((c) => title.startsWith(c));
-  return twoWord ?? title.split(" ")[0];
-}
-
-function reviewStats(reviews: Review[], fallbackAvg: number) {
-  const total = reviews.length;
-  const average =
-    total > 0
-      ? reviews.reduce((s, r) => s + r.rating, 0) / total
-      : fallbackAvg;
-  const distribution = [5, 4, 3, 2, 1].map((stars) => ({
-    stars,
-    // Ratings can be half-stars now, so bucket a 4.5 into the 5-row.
-    count: reviews.filter((r) => Math.round(r.rating) === stars).length,
-  }));
-  return { total, average, distribution };
-}
-
 export default async function TourDetailPage({
   params,
 }: {
-  params: Promise<{ locale: string; slug: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { locale, slug } = await params;
-  const [t, tour, reviews, allTours] = await Promise.all([
+  const { slug } = await params;
+  const [t, tour, allTours] = await Promise.all([
     getTranslations("tour"),
     getTourDetail(slug),
-    getTourReviews(slug),
     getTours(),
   ]);
   if (!tour) notFound();
 
   const [citySummary, cityHotels] = await Promise.all([
-    getCitySummary(tour.country),
-    getCityHotels(tourCityQuery(tour.title)),
+    getCitySummary(tour.city),
+    getCityHotels(tour.city),
   ]);
 
   const coords: [number, number] =
     tour.lat != null && tour.lng != null ? [tour.lat, tour.lng] : FALLBACK_COORDS;
-  const stats = reviewStats(reviews, tour.rating);
 
   const related = [
     ...allTours.filter((t) => t.slug !== slug && t.country === tour.country),
     ...allTours.filter((t) => t.slug !== slug && t.country !== tour.country),
   ].slice(0, 3);
 
-  const gettingThere: [string, string][] = [
-    [t("meetingPoint"), tour.meetingPoint.address],
-    [t("directions"), tour.meetingPoint.directions],
-    [t("gettingAround"), tour.meetingPoint.transit],
-  ];
+  const gettingThere: [string, string][] = tour.meetingPoint
+    ? [
+        [t("meetingPoint"), tour.meetingPoint.address],
+        [t("directions"), tour.meetingPoint.directions],
+        [t("gettingAround"), tour.meetingPoint.transit],
+      ]
+    : [];
 
   const facts = [
     { label: t("factDuration"), value: t("daysCount", { count: tour.durationDays }) },
@@ -114,8 +87,6 @@ export default async function TourDetailPage({
 
   const previewStops = tour.itinerary.slice(0, ITINERARY_PREVIEW);
   const restStops = tour.itinerary.slice(ITINERARY_PREVIEW);
-  const shownReviews = reviews.slice(0, 4);
-  const restReviews = reviews.slice(4);
 
   const canonicalUrl = `${SITE_URL}/tours/${slug}`;
   const abs = (u: string) => (u.startsWith("http") ? u : `${SITE_URL}${u}`);
@@ -147,26 +118,15 @@ export default async function TourDetailPage({
         },
       })),
     },
-    ...(stats.total > 0
+    ...(tour.reviewCount > 0
       ? {
           aggregateRating: {
             "@type": "AggregateRating",
-            ratingValue: Number(stats.average.toFixed(2)),
-            reviewCount: stats.total,
+            ratingValue: Number(tour.rating.toFixed(2)),
+            reviewCount: tour.reviewCount,
             bestRating: 5,
             worstRating: 1,
           },
-          review: reviews.map((r) => ({
-            "@type": "Review",
-            author: { "@type": "Person", name: r.authorName },
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: r.rating,
-              bestRating: 5,
-              worstRating: 1,
-            },
-            reviewBody: r.text,
-          })),
         }
       : {}),
   };
@@ -199,8 +159,8 @@ export default async function TourDetailPage({
             className="inline-flex items-center gap-1.5 text-sm text-ink"
           >
             <Star className="size-4 fill-ink text-ink" />
-            <span className="font-semibold">{stats.average.toFixed(2)}</span>
-            <span className="text-ink-muted">· {t("reviewsCount", { count: stats.total })}</span>
+            <span className="font-semibold">{tour.rating.toFixed(2)}</span>
+            <span className="text-ink-muted">· {t("reviewsCount", { count: tour.reviewCount })}</span>
           </a>
           <dl className="flex flex-wrap divide-x divide-hairline">
             {facts.map((f) => (
@@ -311,30 +271,36 @@ export default async function TourDetailPage({
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
                   <TextReveal text={t("gettingThere")} />
                 </h2>
-                <dl className="mt-6 divide-y divide-hairline border-t border-hairline">
-                  {gettingThere.map(([k, v]) => (
-                    <div key={k} className="grid gap-1 py-3 sm:grid-cols-4">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                        {k}
-                      </dt>
-                      <dd className="text-sm text-ink-body sm:col-span-3">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
+                {gettingThere.length > 0 && (
+                  <dl className="mt-6 divide-y divide-hairline border-t border-hairline">
+                    {gettingThere.map(([k, v]) => (
+                      <div key={k} className="grid gap-1 py-3 sm:grid-cols-4">
+                        <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                          {k}
+                        </dt>
+                        <dd className="text-sm text-ink-body sm:col-span-3">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
 
-                <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                  {t("whatToBring")}
-                </p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {tour.whatToBring.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-full border border-hairline px-3 py-1 text-xs text-ink-body"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                {tour.whatToBring.length > 0 && (
+                  <>
+                    <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                      {t("whatToBring")}
+                    </p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {tour.whatToBring.map((item) => (
+                        <li
+                          key={item}
+                          className="rounded-full border border-hairline px-3 py-1 text-xs text-ink-body"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
 
                 <div className="mt-6">
                   <TourMap coords={coords} label={tour.title} />
@@ -359,7 +325,7 @@ export default async function TourDetailPage({
                 <hr className="mt-12 border-hairline" />
                 <Reveal className="pt-10">
                   <h2 className="text-2xl font-bold tracking-tight text-ink">
-                    <TextReveal text={t("aboutArea", { country: tour.country })} />
+                    <TextReveal text={t("aboutArea", { country: tour.city })} />
                   </h2>
                   <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
                     {citySummary.thumbnailUrl && (
@@ -418,115 +384,72 @@ export default async function TourDetailPage({
               </section>
             )}
 
-            {/* Reviews */}
-            <section id="reviews" className="scroll-mt-24">
-              <hr className="mt-12 border-hairline" />
-              <Reveal className="pt-10">
-                <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text={t("reviews")} />
-                </h2>
+            {/* Reviews - Viator's own aggregate rating, not a local
+                traveller-submitted pool: there's nothing of ours to post a
+                review to, so no composer here. */}
+            {tour.reviewCount > 0 && (
+              <section id="reviews" className="scroll-mt-24">
+                <hr className="mt-12 border-hairline" />
+                <Reveal className="pt-10">
+                  <h2 className="text-2xl font-bold tracking-tight text-ink">
+                    <TextReveal text={t("reviews")} />
+                  </h2>
 
-                <div className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
-                  <div className="shrink-0">
-                    <div className="flex items-end gap-2">
-                      <span className="tracking-display text-5xl font-bold text-ink">
-                        {stats.average.toFixed(2)}
-                      </span>
-                      <StarRating
-                        value={stats.average}
-                        size="size-5"
-                        className="mb-1.5"
-                      />
-                    </div>
-                    <p className="mt-1 text-sm text-ink-muted">
-                      {t("reviewsCount", { count: stats.total })}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted-soft">
-                      {t("verifiedOnly")}
-                    </p>
+                  <div className="mt-6 flex items-end gap-2">
+                    <span className="tracking-display text-5xl font-bold text-ink">
+                      {tour.rating.toFixed(2)}
+                    </span>
+                    <StarRating
+                      value={tour.rating}
+                      size="size-5"
+                      className="mb-1.5"
+                    />
                   </div>
-
-                  <ul className="grid flex-1 content-center gap-1.5 sm:max-w-sm">
-                    {stats.distribution.map(({ stars: s, count }) => (
-                      <li
-                        key={s}
-                        className="flex items-center gap-3 text-xs text-ink-muted"
-                      >
-                        <span className="w-3 text-right tabular-nums">{s}</span>
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-soft">
-                          <span
-                            className="block h-full rounded-full bg-ink"
-                            style={{
-                              width: `${stats.total ? (count / stats.total) * 100 : 0}%`,
-                            }}
-                          />
-                        </span>
-                        <span className="w-8 text-right font-mono tabular-nums">
-                          {count}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <ul className="mt-10 border-t border-hairline">
-                  {shownReviews.map((review) => (
-                    <ReviewCard key={review.id} review={review} locale={locale} />
-                  ))}
-                </ul>
-                {restReviews.length > 0 && (
-                  <details className="group">
-                    <summary className="mt-5 inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
-                      <span className="group-open:hidden">
-                        {t("showMoreReviews", { count: restReviews.length })}
-                      </span>
-                      <span className="hidden group-open:inline">{t("showLess")}</span>
-                    </summary>
-                    <ul className="border-t border-hairline">
-                      {restReviews.map((review) => (
-                        <ReviewCard key={review.id} review={review} locale={locale} />
-                      ))}
-                    </ul>
-                  </details>
-                )}
-
-                <div className="mt-10 rounded-lg border border-hairline p-6">
-                  <h3 className="text-base font-semibold text-ink">
-                    {t("leaveReview")}
-                  </h3>
                   <p className="mt-1 text-sm text-ink-muted">
-                    {t("leaveReviewNote")}
+                    {t("reviewsCount", { count: tour.reviewCount })}
                   </p>
-                  <ReviewForm slug={slug} className="mt-5" />
-                </div>
-              </Reveal>
-            </section>
+                  {tour.bookingUrl && (
+                    <a
+                      href={tour.bookingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
+                    >
+                      {t("readReviewsOnViator")}
+                      <ArrowUpRight className="size-3.5" />
+                    </a>
+                  )}
+                </Reveal>
+              </section>
+            )}
 
             {/* Good to know */}
-            <section>
-              <hr className="mt-12 border-hairline" />
-              <Reveal className="pt-10">
-                <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  <TextReveal text={t("goodToKnow")} />
-                </h2>
-                <div className="mt-4 border-t border-hairline">
-                  {tour.faqs.map((faq) => (
-                    <details
-                      key={faq.q}
-                      className="group border-b border-hairline py-4"
-                    >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-ink">
-                        {faq.q}
-                        <Plus className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-open:rotate-45" />
-                      </summary>
-                      <p className="mt-2 max-w-prose text-sm text-ink-body">
-                        {faq.a}
-                      </p>
-                    </details>
-                  ))}
-                </div>
-              </Reveal>
-            </section>
+            {tour.faqs.length > 0 && (
+              <section>
+                <hr className="mt-12 border-hairline" />
+                <Reveal className="pt-10">
+                  <h2 className="text-2xl font-bold tracking-tight text-ink">
+                    <TextReveal text={t("goodToKnow")} />
+                  </h2>
+                  <div className="mt-4 border-t border-hairline">
+                    {tour.faqs.map((faq) => (
+                      <details
+                        key={faq.q}
+                        className="group border-b border-hairline py-4"
+                      >
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-ink">
+                          {faq.q}
+                          <Plus className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-open:rotate-45" />
+                        </summary>
+                        <p className="mt-2 max-w-prose text-sm text-ink-body">
+                          {faq.a}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </Reveal>
+              </section>
+            )}
           </div>
 
           {/* Booking rail */}
@@ -544,6 +467,19 @@ export default async function TourDetailPage({
                 {t("contactUs")}
               </Link>
             </p>
+            {tour.bookingUrl && (
+              <p className="mt-2 text-center text-sm">
+                <a
+                  href={tour.bookingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-ink-muted underline underline-offset-4"
+                >
+                  {t("viewOnViator")}
+                  <ArrowUpRight className="size-3.5" />
+                </a>
+              </p>
+            )}
           </aside>
         </div>
 

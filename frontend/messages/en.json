@@ -100,53 +100,123 @@
     "cities": [
       {
         "city": "Lisbon",
-        "detail": "Portugal · 2 tours",
+        "detail": "Portugal · 6 tours",
         "icon": "🚋"
       },
       {
         "city": "Kyoto",
-        "detail": "Japan · 2 tours",
+        "detail": "Japan · 6 tours",
         "icon": "⛩️"
       },
       {
         "city": "Cape Town",
-        "detail": "South Africa · 2 tours",
+        "detail": "South Africa · 6 tours",
         "icon": "⛰️"
       },
       {
         "city": "Reykjavik",
-        "detail": "Iceland · 2 tours",
+        "detail": "Iceland · 6 tours",
         "icon": "🌋"
       },
       {
         "city": "Bali",
-        "detail": "Indonesia · 2 tours",
+        "detail": "Indonesia · 6 tours",
         "icon": "🛕"
       },
       {
         "city": "Marrakech",
-        "detail": "Morocco · 2 tours",
+        "detail": "Morocco · 6 tours",
         "icon": "🕌"
       },
       {
         "city": "Hanoi",
-        "detail": "Vietnam · 2 tours",
+        "detail": "Vietnam · 6 tours",
         "icon": "🍜"
       },
       {
         "city": "Cusco",
-        "detail": "Peru · 2 tours",
+        "detail": "Peru · 6 tours",
         "icon": "🏔️"
       },
       {
         "city": "Queenstown",
-        "detail": "New Zealand · 2 tours",
+        "detail": "New Zealand · 6 tours",
         "icon": "🏞️"
       },
       {
-        "city": "Havana",
-        "detail": "Cuba · 2 tours",
-        "icon": "🚗"
+        "city": "Prague",
+        "detail": "Czechia · 6 tours",
+        "icon": "🏰"
+      },
+      {
+        "city": "Paris",
+        "detail": "France · 6 tours",
+        "icon": "🗼"
+      },
+      {
+        "city": "Rome",
+        "detail": "Italy · 6 tours",
+        "icon": "🏛️"
+      },
+      {
+        "city": "Barcelona",
+        "detail": "Spain · 6 tours",
+        "icon": "🎨"
+      },
+      {
+        "city": "London",
+        "detail": "United Kingdom · 6 tours",
+        "icon": "🎡"
+      },
+      {
+        "city": "New York City",
+        "detail": "United States · 6 tours",
+        "icon": "🗽"
+      },
+      {
+        "city": "Bangkok",
+        "detail": "Thailand · 6 tours",
+        "icon": "🛺"
+      },
+      {
+        "city": "Dubai",
+        "detail": "United Arab Emirates · 6 tours",
+        "icon": "🏙️"
+      },
+      {
+        "city": "Istanbul",
+        "detail": "Turkey · 6 tours",
+        "icon": "🛳️"
+      },
+      {
+        "city": "Berlin",
+        "detail": "Germany · 6 tours",
+        "icon": "🧱"
+      },
+      {
+        "city": "Rio de Janeiro",
+        "detail": "Brazil · 6 tours",
+        "icon": "🏖️"
+      },
+      {
+        "city": "Cairo",
+        "detail": "Egypt · 6 tours",
+        "icon": "🔺"
+      },
+      {
+        "city": "Amsterdam",
+        "detail": "Netherlands · 6 tours",
+        "icon": "🚲"
+      },
+      {
+        "city": "Singapore",
+        "detail": "Singapore · 6 tours",
+        "icon": "🦁"
+      },
+      {
+        "city": "Athens",
+        "detail": "Greece · 6 tours",
+        "icon": "🏺"
       }
     ],
     "clearFilter": "Clear filter",
@@ -683,6 +753,7 @@
     "rateOutOf": "Rate {value} out of 5",
     "ratingValue": "{value} / 5",
     "readMoreWikipedia": "Read more on Wikipedia",
+    "readReviewsOnViator": "Read reviews on Viator",
     "reserve": "Reserve",
     "reviewError": "Could not post your review. Please try again.",
     "reviewSignedOut": "Sign in to leave a review.",
@@ -705,6 +776,7 @@
     "valCancellation": "Free 48h",
     "valLanguages": "English",
     "verifiedOnly": "Verified travellers only",
+    "viewOnViator": "View on Viator",
     "whatToBring": "What to bring",
     "whereToStay": "Where to stay"
   },

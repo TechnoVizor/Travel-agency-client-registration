@@ -2,14 +2,24 @@ export type Tour = {
   id: number;
   slug: string;
   title: string;
+  /** Our own editorial pick (also used to resolve the Viator destination
+   * server-side) - the real Viator title rarely leads with the city name,
+   * so this is the one to use for city-scoped lookups (Wikipedia, hotels). */
+  city: string;
   country: string;
   durationDays: number;
   groupType: string;
   category: string;
   priceCents: number;
   rating: number;
+  /** Real Viator review count backing `rating` - there's no local review
+   * pool for a synced tour, see TourDetail's dropped review-composer note. */
+  reviewCount: number;
   photoUrl: string;
   featured: boolean;
+  /** The real Viator product page. Shown as a secondary "View on Viator"
+   * link - Reserve still books through Farhaven's own flow. */
+  bookingUrl?: string;
 };
 
 export type ItineraryStop = { title: string; text: string };
@@ -17,7 +27,10 @@ export type Faq = { q: string; a: string };
 export type DestinationCity = { city: string; detail: string; icon: string };
 
 // The full tour payload from GET /tours/:slug — the lean Tour fields plus
-// the localised long-form content merged in by the API.
+// the localised long-form content merged in by the API. meetingPoint,
+// whatToBring and faqs come back absent/empty for a Viator-synced tour
+// (Viator has no clean data for any of them) - callers must check before
+// rendering those sections rather than assume they're populated.
 export type TourDetail = Tour & {
   gallery: string[];
   lat?: number;
@@ -27,22 +40,9 @@ export type TourDetail = Tour & {
   included: string[];
   excluded: string[];
   itinerary: ItineraryStop[];
-  meetingPoint: { address: string; directions: string; transit: string };
+  meetingPoint?: { address: string; directions: string; transit: string };
   whatToBring: string[];
   faqs: Faq[];
-};
-
-export type Review = {
-  id: number;
-  tourId: number;
-  clientId?: number | null;
-  authorName: string;
-  country: string;
-  rating: number;
-  date: string;
-  text: string;
-  /** ISO 639-1 code detected from `text`; "" / absent when inconclusive. */
-  lang?: string;
 };
 
 export type Experience = {
@@ -128,6 +128,9 @@ export type Hotel = {
   rating?: number;
   reviewCount?: number;
   photoUrl?: string;
+  /** The hotel's own site, when Geoapify has one - preferred over a
+   * Booking.com name search as the redirect target (see HotelCard). */
+  website?: string;
   provider: string;
 };
 
