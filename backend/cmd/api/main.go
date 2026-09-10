@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"log"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/technovizor/travel-agency/internal/auth"
 	"github.com/technovizor/travel-agency/internal/config"
+	"github.com/technovizor/travel-agency/internal/currency"
 	"github.com/technovizor/travel-agency/internal/database"
 	"github.com/technovizor/travel-agency/internal/httpapi"
 	"github.com/technovizor/travel-agency/internal/viator"
@@ -37,6 +39,9 @@ func main() {
 		if err := database.SyncViatorTours(db, viatorClient); err != nil {
 			log.Fatalf("viator tour sync: %v", err)
 		}
+		if err := currency.Refresh(context.Background(), db); err != nil {
+			log.Fatalf("exchange-rate refresh: %v", err)
+		}
 		log.Println("database ready")
 		return
 	}
@@ -50,6 +55,13 @@ func main() {
 	go func() {
 		if err := database.SyncViatorTours(db, viatorClient); err != nil {
 			log.Printf("viator tour sync: %v", err)
+		}
+	}()
+	// Exchange rates: one quick ECB fetch, non-fatal. A failed fetch leaves
+	// the last-known table in place (empty only on a first boot with no net).
+	go func() {
+		if err := currency.Refresh(context.Background(), db); err != nil {
+			log.Printf("exchange-rate refresh: %v", err)
 		}
 	}()
 

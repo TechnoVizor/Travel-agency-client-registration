@@ -50,9 +50,11 @@ func (s *Server) handleListTours(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load tours")
 		return
 	}
+	code, rate := s.currencyOf(r)
 	out := make([]map[string]any, len(tours))
 	for i, t := range tours {
 		out[i] = localized(t, t.Translations, locale)
+		priceInto(out[i], code, rate)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -68,7 +70,10 @@ func (s *Server) handleGetTour(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load tour")
 		return
 	}
-	writeJSON(w, http.StatusOK, localized(tour, tour.Translations, resolveLocale(r)))
+	m := localized(tour, tour.Translations, resolveLocale(r))
+	code, rate := s.currencyOf(r)
+	priceInto(m, code, rate)
+	writeJSON(w, http.StatusOK, m)
 }
 
 func (s *Server) handleListTourReviews(w http.ResponseWriter, r *http.Request) {

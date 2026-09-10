@@ -99,6 +99,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 
 		r.Get("/i18n/locales", s.handleLocales)
 		r.Get("/messages/{locale}", s.handleMessages)
+		r.Get("/exchange-rates", s.handleExchangeRates)
 
 		r.Post("/inquiries", s.handleCreateInquiry)
 		r.Post("/translate", s.handleTranslate)

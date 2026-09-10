@@ -176,6 +176,15 @@ type Booking struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
+// ExchangeRate is one "1 USD = Rate <Code>" factor, refreshed daily from
+// the ECB reference feed (see internal/currency). Every priceCents in the
+// catalog is USD; the USD row always has Rate 1.
+type ExchangeRate struct {
+	Code      string    `gorm:"primaryKey;size:3" json:"code"` // ISO 4217, e.g. "EUR"
+	Rate      float64   `gorm:"not null" json:"rate"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
 // AllModels is the migration set consumed by database.Migrate.
 func AllModels() []any {
 	return []any{
@@ -190,5 +199,6 @@ func AllModels() []any {
 		&WishlistItem{},
 		&TripHistoryEntry{},
 		&Booking{},
+		&ExchangeRate{},
 	}
 }
