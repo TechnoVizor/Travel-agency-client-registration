@@ -1,9 +1,14 @@
 name: CI
 
+# main is the deploy branch (Hetzner) - CI gates it: every push to main and
+# every PR targeting main. dev is the free-push branch (no CI, no cost);
+# work lands on main only through a PR from dev (or a fix/* branch), which
+# is exactly what triggers this.
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   backend:
@@ -50,3 +55,45 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  e2e:
+    name: e2e smoke (full stack)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Boots the same docker-compose.yml as local dev - db/api/admin/web/nginx.
+      # No secrets needed: VIATOR_API_KEY/GEOAPIFY_API_KEY default to empty in
+      # the compose file (those integrations just 503, the seeded catalog
+      # smoke.mjs actually visits doesn't depend on them), and APP_ENV/JWT_SECRET
+      # are already set there for local/dev use. --wait blocks on every
+      # service's own healthcheck instead of a hand-rolled poll loop.
+      - name: Boot the stack
+        run: docker compose -f docker-compose.yml up -d --build --wait --wait-timeout 180
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run smoke suite (every route, light + dark, scroll probe)
+        working-directory: e2e
+        env:
+          BASE_URL: http://localhost
+        run: node smoke.mjs
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml logs --tail 200
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
