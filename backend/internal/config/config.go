@@ -44,15 +44,35 @@ func Load() Config {
 	}
 }
 
-// jwtSecret resolves JWT_SECRET and shouts if it is missing or still the known
-// dev value, since either leaves issued tokens trivially forgeable.
-func jwtSecret() string {
-	v := os.Getenv("JWT_SECRET")
-	if v == "" || v == devJWTSecret {
-		log.Println("WARNING: JWT_SECRET is unset or the known dev value - issued tokens are forgeable. Set a strong JWT_SECRET for any non-local deployment.")
-		return devJWTSecret
+// resolveJWTSecret is jwtSecret's decision logic, pulled out as a pure
+// function so the fail-or-fall-back branch is unit-testable without
+// exercising log.Fatal itself. appEnv is always resolved (defaults to
+// "development" via env()), never "".
+func resolveJWTSecret(secretEnv, appEnv string) (secret string, fatal bool) {
+	if secretEnv != "" && secretEnv != devJWTSecret {
+		return secretEnv, false
 	}
-	return v
+	if appEnv != "development" {
+		return "", true
+	}
+	return devJWTSecret, false
+}
+
+// jwtSecret resolves JWT_SECRET. Outside development it refuses to start on
+// a missing or known-dev value instead of just warning - a warning nobody
+// reads still leaves every issued token forgeable. APP_ENV defaults to
+// "development" so a plain local run (this repo has no separate prod
+// compose yet) keeps working with zero extra setup; a real deployment sets
+// APP_ENV to anything else and JWT_SECRET becomes mandatory.
+func jwtSecret() string {
+	secret, fatal := resolveJWTSecret(os.Getenv("JWT_SECRET"), env("APP_ENV", "development"))
+	if fatal {
+		log.Fatal("JWT_SECRET must be set to a real value outside development (APP_ENV != development)")
+	}
+	if secret == devJWTSecret {
+		log.Println("WARNING: JWT_SECRET is unset or the known dev value - issued tokens are forgeable. This is only acceptable in development.")
+	}
+	return secret
 }
 
 func env(key, fallback string) string {

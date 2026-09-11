@@ -26,8 +26,12 @@ services:
     command: ["/app/api"]
     environment:
       DATABASE_URL: postgres://travel:travel@db:5432/travel_agency?sslmode=disable
-      # Dev-only fallback. Set a strong value in production (the API logs a
-      # warning while this is unset or left at the known dev string).
+      # This whole file is the local/dev stack. APP_ENV=development is what
+      # keeps the dev-only JWT_SECRET fallback below allowed - a real
+      # deployment needs its own compose (or equivalent) with APP_ENV set to
+      # anything else and a real, strong JWT_SECRET, or the API refuses to
+      # start.
+      APP_ENV: development
       JWT_SECRET: dev-secret-change-me
       PORT: "8080"
       WEB_ORIGIN: http://localhost:3000
