@@ -21,29 +21,7 @@ func Migrate(db *gorm.DB) error {
 	if err := db.AutoMigrate(models.AllModels()...); err != nil {
 		return err
 	}
-	if err := dropDeprecatedColumns(db); err != nil {
-		return err
-	}
-	return widenReviewRating(db)
-}
-
-// widenReviewRating converts reviews.rating from its original integer column
-// to numeric(2,1) so half-star ratings (4.5) can be stored. AutoMigrate's
-// column type-diffing is version-sensitive, so this makes the change
-// deterministic; the guard turns it into a no-op once converted.
-func widenReviewRating(db *gorm.DB) error {
-	const stmt = `
-DO $$
-BEGIN
-  IF (
-    SELECT data_type FROM information_schema.columns
-    WHERE table_name = 'reviews' AND column_name = 'rating'
-  ) IS DISTINCT FROM 'numeric' THEN
-    ALTER TABLE reviews
-      ALTER COLUMN rating TYPE numeric(2,1) USING rating::numeric(2,1);
-  END IF;
-END $$;`
-	return db.Exec(stmt).Error
+	return dropDeprecatedColumns(db)
 }
 
 // dropDeprecatedColumns removes the read-fallback string columns that used
