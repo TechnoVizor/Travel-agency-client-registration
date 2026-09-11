@@ -45,11 +45,27 @@ var Generators = table.GeneratorList{
 	"journal_posts": journalTable,
 	"inquiries":     inquiriesTable,
 	"trip_history":  tripHistoryTable,
+	"bookings":      bookingsTable,
 }
 
 var boolOptions = types.FieldOptions{
 	{Text: "Yes", Value: "true"},
 	{Text: "No", Value: "false"},
+}
+
+var bookingStatusOptions = types.FieldOptions{
+	{Text: "Pending", Value: "pending"},
+	{Text: "Confirmed", Value: "confirmed"},
+	{Text: "Cancelled", Value: "cancelled"},
+}
+
+var categoryOptions = types.FieldOptions{
+	{Text: "Beach & coastal", Value: "beach"},
+	{Text: "Mountain & trekking", Value: "mountain"},
+	{Text: "City breaks", Value: "city"},
+	{Text: "Cultural & heritage", Value: "culture"},
+	{Text: "Wildlife & safari", Value: "safari"},
+	{Text: "Luxury & wellness", Value: "wellness"},
 }
 
 func clientsTable(ctx *context.Context) table.Table {
@@ -118,9 +134,9 @@ func toursTable(ctx *context.Context) table.Table {
 
 	info := t.GetInfo().HideFilterArea()
 	info.AddField("ID", "id", db.Int).FieldSortable()
-	info.AddField("Title", "title", db.Varchar)
-	info.AddField("Country", "country", db.Varchar)
+	info.AddField("Slug", "slug", db.Varchar)
 	info.AddField("Days", "duration_days", db.Int)
+	info.AddField("Category", "category", db.Varchar)
 	info.AddField("Price (cents)", "price_cents", db.Int)
 	info.AddField("Rating", "rating", db.Numeric)
 	info.AddField("Featured", "featured", db.Bool)
@@ -128,16 +144,17 @@ func toursTable(ctx *context.Context) table.Table {
 
 	fl := t.GetForm()
 	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Country", "country", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Duration (days)", "duration_days", db.Int, form.Number).FieldMust()
-	fl.AddField("Group type", "group_type", db.Varchar, form.Text)
+	fl.AddField("Category", "category", db.Varchar, form.SelectSingle).
+		FieldOptions(categoryOptions).FieldDefault("beach")
 	fl.AddField("Price (cents)", "price_cents", db.Int, form.Number).FieldMust()
 	fl.AddField("Rating", "rating", db.Numeric, form.Text).FieldDefault("0")
 	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
 		FieldPostFilterFn(photoURLFilter)
 	fl.AddField("Featured", "featured", db.Bool, form.SelectSingle).
 		FieldOptions(boolOptions).FieldDefault("false")
+	fl.AddField("Translations (JSON)", "translations", db.JSON, form.TextArea).
+		FieldHelpMsg(`Raw { "en": { "title": "...", "country": "...", "groupType": "...", "summary": "...", ... } }. No per-locale editor yet - edit the JSON directly.`)
 	fl.SetTable("tours").SetTitle("Tours").SetDescription("Trip catalogue")
 
 	return t
@@ -148,21 +165,18 @@ func experiencesTable(ctx *context.Context) table.Table {
 
 	info := t.GetInfo().HideFilterArea()
 	info.AddField("ID", "id", db.Int).FieldSortable()
-	info.AddField("Title", "title", db.Varchar)
-	info.AddField("Location", "location", db.Varchar)
-	info.AddField("Price", "price_label", db.Varchar)
+	info.AddField("Slug", "slug", db.Varchar)
 	info.AddField("New", "is_new", db.Bool)
 	info.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
 
 	fl := t.GetForm()
 	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Location", "location", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Price label", "price_label", db.Varchar, form.Text)
 	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
 		FieldPostFilterFn(photoURLFilter)
 	fl.AddField("New", "is_new", db.Bool, form.SelectSingle).
 		FieldOptions(boolOptions).FieldDefault("false")
+	fl.AddField("Translations (JSON)", "translations", db.JSON, form.TextArea).
+		FieldHelpMsg(`Raw { "en": { "title": "...", "location": "...", "priceLabel": "..." } }. No per-locale editor yet - edit the JSON directly.`)
 	fl.SetTable("experiences").SetTitle("Experiences").SetDescription("Short activities")
 
 	return t
@@ -173,17 +187,17 @@ func journalTable(ctx *context.Context) table.Table {
 
 	info := t.GetInfo().HideFilterArea()
 	info.AddField("ID", "id", db.Int).FieldSortable()
-	info.AddField("Title", "title", db.Varchar)
-	info.AddField("Published", "published_on", db.Varchar)
+	info.AddField("Slug", "slug", db.Varchar)
+	info.AddField("Published", "published_at", db.Timestamp)
 	info.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
 
 	fl := t.GetForm()
 	fl.AddField("Slug", "slug", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Title", "title", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Published on", "published_on", db.Varchar, form.Text).FieldMust()
-	fl.AddField("Excerpt", "excerpt", db.Varchar, form.TextArea)
+	fl.AddField("Published at", "published_at", db.Timestamp, form.Datetime)
 	fl.AddField("Photo", "photo_url", db.Varchar, form.File).
 		FieldPostFilterFn(photoURLFilter)
+	fl.AddField("Translations (JSON)", "translations", db.JSON, form.TextArea).
+		FieldHelpMsg(`Raw { "en": { "title": "...", "excerpt": "...", "body": "..." } }. No per-locale editor yet - edit the JSON directly.`)
 	fl.SetTable("journal_posts").SetTitle("Journal").SetDescription("Editorial posts")
 
 	return t
@@ -206,6 +220,32 @@ func inquiriesTable(ctx *context.Context) table.Table {
 	fl.AddField("Tour ID", "tour_id", db.Int, form.Number)
 	fl.AddField("Message", "message", db.Text, form.TextArea).FieldMust()
 	fl.SetTable("inquiries").SetTitle("Inquiries").SetDescription("Contact-form messages")
+
+	return t
+}
+
+func bookingsTable(ctx *context.Context) table.Table {
+	t := table.NewDefaultTable(ctx, table.DefaultConfigWithDriver("postgresql"))
+
+	info := t.GetInfo().HideFilterArea()
+	info.AddField("ID", "id", db.Int).FieldSortable()
+	info.AddField("Client ID", "client_id", db.Int)
+	info.AddField("Tour ID", "tour_id", db.Int)
+	info.AddField("Travelers", "travelers", db.Int)
+	info.AddField("Start date", "start_date", db.Varchar)
+	info.AddField("Status", "status", db.Varchar)
+	info.AddField("Booked", "created_at", db.Timestamp).FieldSortable()
+	info.SetTable("bookings").SetTitle("Bookings").SetDescription("Tour reservation requests")
+
+	fl := t.GetForm()
+	fl.AddField("Client ID", "client_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Tour ID", "tour_id", db.Int, form.Number).FieldMust()
+	fl.AddField("Travelers", "travelers", db.Int, form.Number).FieldDefault("1")
+	fl.AddField("Start date", "start_date", db.Varchar, form.Text).
+		FieldHelpMsg(`ISO format, e.g. "2026-09-20"`).FieldMust()
+	fl.AddField("Status", "status", db.Varchar, form.SelectSingle).
+		FieldOptions(bookingStatusOptions).FieldDefault("pending")
+	fl.SetTable("bookings").SetTitle("Bookings").SetDescription("Tour reservation requests")
 
 	return t
 }

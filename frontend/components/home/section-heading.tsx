@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { TextReveal } from "@/components/ui/text-reveal";
 
 type SectionHeadingProps = {
   title: string;
@@ -12,12 +13,14 @@ export function SectionHeading({
   seeAllLabel = "See all",
 }: SectionHeadingProps) {
   return (
-    <div className="reveal-up mb-6 flex items-baseline justify-between">
-      <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
+    <div className="mb-6 flex items-baseline justify-between">
+      <h2 className="text-2xl font-bold tracking-tight text-ink">
+        <TextReveal text={title} />
+      </h2>
       {seeAllHref && (
         <Link
           href={seeAllHref}
-          className="text-sm font-medium text-ink hover:text-rausch"
+          className="text-sm font-medium text-ink underline-offset-4 hover:underline"
         >
           {seeAllLabel}
         </Link>

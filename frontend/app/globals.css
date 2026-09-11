@@ -7,7 +7,17 @@
 /*
   Farhaven Travel design tokens: a warm rebrand of the "Rausch" system.
   Palette from the Claude Design canvas <helmet> override; scales from the
-  Rausch token set. The site is light-only.
+  Rausch token set.
+
+  Light is the default (bare :root). Dark overrides the same token names
+  under `.dark` (set on <html> by next-themes, `attribute="class"`), so
+  every `bg-canvas` / `text-ink` / `border-hairline` / `bg-surface-soft`
+  etc. flips automatically. Two things do NOT flip: `--surface-inverse`
+  (the always-dark "pause" panels — cta-band, 404, article hero, the auth
+  split) and text set with `text-white` that sits on a photo. Solid chrome
+  that reads black-on-white in light (`bg-ink text-canvas`) becomes
+  white-on-black in dark because both tokens flip together — pair `bg-ink`
+  with `text-canvas`, never a literal `text-white`.
 */
 
 @theme inline {
@@ -45,6 +55,7 @@
   --color-canvas: var(--canvas);
   --color-surface-soft: var(--surface-soft);
   --color-surface-strong: var(--surface-strong);
+  --color-surface-inverse: var(--surface-inverse);
   --color-hairline: var(--hairline);
   --color-hairline-soft: var(--hairline-soft);
   --color-border-strong: var(--border-strong);
@@ -66,22 +77,28 @@
 :root {
   --radius: 0.875rem; /* 14px, the system card radius */
 
-  /* Farhaven palette */
-  --rausch: #e34b26;
-  --rausch-active: #c23a1a;
-  --rausch-disabled: #f4c3ae;
-  --ink: #003447;
-  --ink-body: #1f4a5c;
-  --ink-muted: #49747f;
-  --ink-muted-soft: #9fb7bd;
-  --hairline: #cdbbb9;
-  --hairline-soft: #e3d7d5;
-  --border-strong: #b9a09d;
-  --canvas: #f4efee;
-  --grey-050: #f7f2f1;
-  --grey-100: #e8dcda;
-  --surface-soft: #efe6e4;
-  --surface-strong: #cdbbb9;
+  /* Farhaven palette, B&W preview (Vercel/Framer): mono chrome, neutral
+     greyscale, hairline borders. `--rausch` == `--ink` so all token-driven
+     chrome (logo mark, FAB, active nav, default buttons) goes monochrome;
+     the single restrained colour moment lives in cta-band.tsx. */
+  --rausch: #0a0a0a;
+  --rausch-active: #262626;
+  --rausch-disabled: #e5e5e5;
+  --ink: #0a0a0a;
+  --ink-body: #404040;
+  --ink-muted: #737373;
+  --ink-muted-soft: #a3a3a3;
+  --hairline: #eaeaea;
+  --hairline-soft: #f2f2f2;
+  --border-strong: #d4d4d4;
+  --canvas: #ffffff;
+  --grey-050: #fafafa;
+  --grey-100: #f0f0f0;
+  --surface-soft: #f5f5f5;
+  --surface-strong: #e5e5e5;
+  /* Always near-black in both themes: the deliberate "dark pause" panels
+     (cta-band, 404, article hero, auth split). Never remap under .dark. */
+  --surface-inverse: #0a0a0a;
 
   /* shadcn semantic tokens mapped onto the palette */
   --background: var(--canvas);
@@ -104,6 +121,44 @@
   --ring: var(--ink);
 }
 
+/* Dark theme: same token names, inverted greyscale. `--rausch` still tracks
+   `--ink` so token-driven chrome stays monochrome. `--background` /
+   `--foreground` reference `--canvas` / `--ink` and inherit these overrides
+   automatically, so they aren't repeated here. */
+:root.dark,
+.dark {
+  --rausch: #f5f5f5;
+  --rausch-active: #d4d4d4;
+  --rausch-disabled: #404040;
+  --ink: #f5f5f5;
+  --ink-body: #c7c7c7;
+  --ink-muted: #8f8f8f;
+  --ink-muted-soft: #6b6b6b;
+  --hairline: #2a2a2a;
+  --hairline-soft: #202022;
+  --border-strong: #454548;
+  --canvas: #0b0b0c;
+  --grey-050: #151517;
+  --grey-100: #1c1c1f;
+  --surface-soft: #171719;
+  --surface-strong: #26262a;
+
+  --card: #151517;
+  --popover: #18181b;
+  --primary: var(--rausch);
+  --primary-foreground: #0b0b0c;
+  --secondary: var(--surface-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-soft);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-soft);
+  --accent-foreground: var(--ink);
+  --destructive: #f26d5b;
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--ink);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -114,6 +169,15 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* Editorial B&W type: headings ride tighter tracking and balanced wrapping
+     so the hierarchy reads on weight + size + space, not colour. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.021em;
+    text-wrap: balance;
+  }
   /* Tailwind v4 dropped the v3 Preflight rule that gave buttons a pointer
      cursor, so restore it site-wide instead of patching cursor-pointer
      onto every button individually. */
@@ -122,8 +186,29 @@
     cursor: pointer;
   }
   ::selection {
-    background: var(--rausch-disabled);
+    background: var(--surface-strong);
     color: var(--ink);
+  }
+  /* One crisp, neutral focus ring for links and buttons. Text inputs are
+     left out on purpose, they show focus with the caret + a border colour
+     shift, no outline. :where() keeps specificity at 0. */
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* Barely-there film grain over the whole viewport, the same SVG
+     turbulence texture the dark panels use, at ~2% so it only adds a
+     paper-like tooth without touching legibility. Fixed so it reads as a
+     surface, not something that scrolls with the page. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
@@ -131,10 +216,59 @@
   box-shadow: var(--shadow-float);
 }
 
+/* Display tracking for the largest headings (hero, closing CTA). */
+@utility tracking-display {
+  letter-spacing: -0.032em;
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Word-by-word heading reveal (see components/ui/text-reveal.tsx): each
+   word fades up out of a light blur once on mount, offset by an inline
+   animation-delay. `both` fill so it holds the from-state until its turn. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.28em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.words-reveal > span {
+  display: inline-block;
+  animation: word-in 0.5s var(--ease-standard) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .words-reveal > span {
+    animation: none;
+  }
+}
+
+/* Aurora drift for dark "pause" surfaces (see components/ui/aurora-grain.tsx):
+   a slow, small wander so the light bands feel alive without distracting. */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+.aurora {
+  animation: aurora-drift 18s var(--ease-standard) infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora {
+    animation: none;
   }
 }
 
@@ -146,26 +280,10 @@
   max-width: none;
 }
 
-/* The track renders 3 copies of the content and travels exactly one copy's
-   width (-33.333%). Two copies isn't enough on wide viewports: once the
-   visible width exceeds a single copy's width, the trailing edge runs out
-   of content before the loop resets and the "end" becomes visible. */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-33.3333%);
-  }
-}
-
-@utility animate-marquee {
-  animation: marquee 40s linear infinite;
-}
 
 /* Site-wide scroll reveal (cards, headings): fades and lifts an element in
    as it scrolls into view, tied to actual scroll position via
-   animation-timeline rather than an IntersectionObserver + class toggle —
+   animation-timeline rather than an IntersectionObserver + class toggle,
    the effect is a value computed from where the page already is, not
    something that needs a JS event to fire, so it still renders correctly
    in a static screenshot or a tab that never dispatched a scroll event. */
@@ -199,5 +317,70 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Indeterminate route-transition bar (app/loading.tsx): a short segment
+   sweeping under the header while the next route resolves. */
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(420%);
+  }
+}
+.loading-bar {
+  animation: loading-bar 0.9s var(--ease-standard) infinite;
+}
+
+/* Shimmer sweep for image skeletons (PhotoPlate), a diagonal highlight
+   band moving across the placeholder instead of a flat pulsing block. */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--surface-strong) 40%,
+    var(--surface-soft) 50%,
+    var(--surface-strong) 60%
+  );
+  background-size: 250% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Hero cross-fade (components/home/hero.tsx): the incoming clip fades up
+   from a blurred, transparent state over one transition length. It's a
+   plain mount animation, not a JS opacity flip driven by rAF, so a
+   backgrounded tab that never ran the frame callbacks still settles on the
+   finished (fully visible) state instead of a bare backdrop. */
+@keyframes hero-clip-in {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@utility hero-clip-in {
+  animation: hero-clip-in 0.7s var(--ease-standard) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-clip-in {
+    animation: none;
   }
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { HeroSearch } from "@/components/home/hero-search";
+import { TextReveal } from "@/components/ui/text-reveal";
 import { cn } from "@/lib/utils";
 
 const CLIPS = [
@@ -13,94 +14,113 @@ const CLIPS = [
 ];
 
 const AUTO_ADVANCE_MS = 7000;
-const TRANSITION_MS = 700;
-
-type Layer = { id: number; index: number };
 
 export function Hero() {
+  const t = useTranslations("home");
   const [index, setIndex] = useState(0);
-  const [layers, setLayers] = useState<Layer[]>([{ id: 0, index: 0 }]);
-  const [activeId, setActiveId] = useState(0);
-  const nextLayerId = useRef(1);
+  const [inView, setInView] = useState(true);
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
 
   const goTo = useCallback((raw: number) => {
-    const next = ((raw % CLIPS.length) + CLIPS.length) % CLIPS.length;
-    const id = nextLayerId.current++;
-    setIndex(next);
-    setLayers((ls) => [...ls, { id, index: next }]);
-    // mount the new layer at opacity 0 first, then flip it active a frame
-    // later so the opacity/blur change is actually transitioned.
-    requestAnimationFrame(() => requestAnimationFrame(() => setActiveId(id)));
-    window.setTimeout(() => {
-      setLayers((ls) => ls.filter((l) => l.id === id));
-    }, TRANSITION_MS + 50);
+    setIndex(((raw % CLIPS.length) + CLIPS.length) % CLIPS.length);
   }, []);
 
   useEffect(() => {
-    const t = window.setInterval(() => goTo(index + 1), AUTO_ADVANCE_MS);
-    return () => window.clearInterval(t);
-  }, [index, goTo]);
+    const timer = window.setInterval(
+      () => setIndex((i) => (i + 1) % CLIPS.length),
+      AUTO_ADVANCE_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // A fixed pool of <video> elements, one per clip, mounted once and keyed
+  // by source. Only the clip on screen plays; the rest stay paused so they
+  // don't decode. The earlier version instead added a fresh <video> on
+  // every transition — each new element re-fetched its 8-16 MB source, so
+  // an open tab kept pulling hundreds of megabytes and stalling the main
+  // thread every few seconds, which is what made the page scroll janky.
+  useEffect(() => {
+    videosRef.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === index && inView) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [index, inView]);
+
+  // Pause everything while the hero is scrolled out of the (long) home page.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const nextIndex = (index + 1) % CLIPS.length;
 
   return (
     <section className="px-5 pt-8 md:px-10 lg:px-20">
       <div>
-        <div className="relative aspect-[16/7] overflow-hidden rounded-xl bg-surface-strong">
-          {layers.map((layer) => (
+        <div
+          ref={frameRef}
+          className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-surface-strong"
+        >
+          {CLIPS.map((src, i) => (
             <video
-              key={layer.id}
-              src={CLIPS[layer.index]}
-              autoPlay
+              key={src}
+              ref={(el) => {
+                videosRef.current[i] = el;
+              }}
+              src={src}
               muted
               loop
               playsInline
+              // Only fetch the current clip up front; warm the next one so
+              // its fade-in isn't a black frame. The rest load lazily the
+              // first time they're shown.
+              preload={i === index || i === nextIndex ? "auto" : "none"}
               className={cn(
-                "absolute inset-0 size-full object-cover transition-all duration-700 ease-out",
-                layer.id === activeId
-                  ? "opacity-100 blur-none"
-                  : "opacity-0 blur-lg",
+                "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out",
+                i === index ? "opacity-100" : "opacity-0",
               )}
             />
           ))}
 
-          <div className="absolute inset-0 z-10 flex flex-col justify-center gap-4 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-12">
-            <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight text-white md:text-[44px]">
-              Inspiration for future getaways
+          <div className="absolute inset-0 z-10 flex flex-col justify-center gap-5 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-14 lg:px-16">
+            <h1 className="tracking-display max-w-2xl text-3xl font-bold leading-[1.05] text-white md:text-5xl lg:text-6xl">
+              <TextReveal text={t("heroTitle")} />
             </h1>
-            <p className="max-w-md text-white/90">
-              Small-group trips and tailor-made itineraries, planned by travelers
-              who&apos;ve been there.
-            </p>
+            <p className="max-w-md text-white/90">{t("heroSubtitle")}</p>
           </div>
 
-          <button
-            type="button"
-            aria-label="Previous clip"
-            onClick={() => goTo(index - 1)}
-            className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2 text-ink transition-colors hover:bg-white"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next clip"
-            onClick={() => goTo(index + 1)}
-            className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2 text-ink transition-colors hover:bg-white"
-          >
-            <ChevronRight className="size-5" />
-          </button>
-
-          <div className="absolute bottom-20 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          {/* Slim progress ticks: the current one fills over the auto-advance
+              interval; the rest sit as quiet empty bars. No manual arrows,
+              a hero doesn't need paging. */}
+          <div className="absolute bottom-20 left-8 z-10 flex gap-2 md:left-14 lg:left-16">
             {CLIPS.map((clip, i) => (
               <button
                 key={clip}
                 type="button"
                 aria-label={`Show clip ${i + 1}`}
                 onClick={() => goTo(i)}
-                className={cn(
-                  "size-2 rounded-full transition-colors",
-                  i === index ? "bg-white" : "bg-white/40 hover:bg-white/70",
-                )}
-              />
+                className="h-1 w-9 overflow-hidden rounded-full bg-white/25"
+              >
+                <span
+                  className={cn(
+                    "block h-full rounded-full bg-white ease-linear",
+                    i === index ? "w-full" : "w-0",
+                  )}
+                  style={{
+                    transitionProperty: "width",
+                    transitionDuration: i === index ? "7000ms" : "300ms",
+                  }}
+                />
+              </button>
             ))}
           </div>
         </div>

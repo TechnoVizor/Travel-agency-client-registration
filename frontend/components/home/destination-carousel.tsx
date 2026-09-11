@@ -1,42 +1,43 @@
-"use client";
+import { Link } from "@/i18n/navigation";
+import { CityPreview } from "@/components/home/city-preview";
 
-import Link from "next/link";
-
-type Destination = { city: string; detail: string; icon: string };
+type Destination = { city: string; detail: string };
 
 /**
- * Infinite marquee of destination cards. The track renders the list 3x
- * back-to-back and animates exactly -33.333% (one copy's width), so there's
- * always at least two full copies of trailing content ahead of the visible
- * window, needed so the loop stays seamless on wide viewports. Hovering
- * pauses it so it's still readable/clickable.
+ * Typographic destination index: a horizontal, snap-scrolling row of
+ * oversized city names with a monospace counter and a small meta label.
+ * No auto-marquee, no icons, the type carries it. An edge-fade mask keeps
+ * the scroll boundaries soft.
  */
 export function DestinationCarousel({
   destinations,
 }: {
   destinations: Destination[];
 }) {
-  const track = [...destinations, ...destinations, ...destinations];
-
   return (
-    <div className="group/marquee relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-      <div className="flex w-max animate-marquee py-2 group-hover/marquee:[animation-play-state:paused]">
-        {track.map((d, i) => (
-          <Link
-            key={`${d.city}-${i}`}
-            href="/destinations"
-            className="group mr-6 flex w-72 shrink-0 items-center gap-5 rounded-2xl border border-hairline bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-rausch/40"
-          >
-            <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-surface-soft text-5xl transition-transform duration-300 group-hover:scale-110">
-              {d.icon}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-lg font-semibold text-ink">
-                {d.city}
+    <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+      <div className="no-scrollbar flex snap-x snap-mandatory items-start gap-12 overflow-x-auto scroll-smooth px-5 py-4 md:gap-20 md:px-10 lg:px-20">
+        {destinations.map((d, i) => (
+          <CityPreview key={d.city} city={d.city}>
+            <Link
+              href={`/destinations?where=${encodeURIComponent(d.city)}`}
+              className="group flex shrink-0 snap-start flex-col gap-3 transition-transform duration-300 ease-out hover:-translate-y-1"
+            >
+              <span className="font-mono text-xs tabular-nums text-ink-muted-soft">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="block text-sm text-ink-muted">{d.detail}</span>
-            </span>
-          </Link>
+              <span className="relative inline-block text-3xl font-bold tracking-display text-ink md:text-5xl">
+                {d.city}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-ink transition-transform duration-300 ease-out group-hover:scale-x-100"
+                />
+              </span>
+              <span className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                {d.detail}
+              </span>
+            </Link>
+          </CityPreview>
         ))}
       </div>
     </div>

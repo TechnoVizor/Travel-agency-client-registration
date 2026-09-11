@@ -4,17 +4,25 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { registerLenis } from "@/lib/lenis";
 
-// Matches primefold.ai's own Lenis setup (duration 1.4, Lenis's default
-// expo-out easing) for the same weighted, inertial scroll feel — the
-// footer wordmark's scroll-driven dissolve rides on top of this for free,
-// since Lenis drives the real `window.scrollY` rather than a transformed
-// wrapper, so it doesn't fight `position: sticky` or existing scroll
-// listeners.
+// Lenis drives the real `window.scrollY` (not a transformed wrapper), so
+// `position: sticky`, the footer wordmark's scroll-driven dissolve, and the
+// header's scroll listeners all keep working for free.
+//
+// `lerp` mode (frame-rate-independent smoothing) rather than `duration`
+// mode: with `duration` every wheel tick kicks off a fixed ~1.4s eased
+// animation, which stacks on fast scrolls and reads as laggy/detached.
+// `lerp: 0.1` (Lenis's default, its recommendation for wheel) tracks the
+// wheel continuously and settles quickly.
+//
+// Skipped entirely under `prefers-reduced-motion` — the whole point of
+// that setting is "don't hijack my scroll", and native scroll is also the
+// lighter path on a struggling machine.
 export function SmoothScroll() {
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.1,
     });
 
     registerLenis(lenis);

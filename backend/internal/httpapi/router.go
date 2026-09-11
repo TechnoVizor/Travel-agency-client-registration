@@ -3,24 +3,45 @@ package httpapi
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/technovizor/travel-agency/internal/auth"
+	"github.com/technovizor/travel-agency/internal/viator"
 	"gorm.io/gorm"
 )
 
 // Server holds the dependencies shared by the HTTP handlers.
 type Server struct {
-	db     *gorm.DB
-	tokens *auth.Issuer
+	db      *gorm.DB
+	tokens  *auth.Issuer
+	viator  *viator.Client
+	hotels  *hotelsClient
+	siteURL string // public site origin, for QR/canonical links
+}
+
+// ExternalAPIs collects the credentials for third-party integrations. Any
+// field may be left empty - the handlers backed by that integration respond
+// 503 until it's configured, rather than failing the whole server.
+type ExternalAPIs struct {
+	ViatorAPIKey   string
+	ViatorBaseURL  string
+	GeoapifyAPIKey string
+	SiteURL        string
 }
 
 // NewServer builds a Server.
-func NewServer(db *gorm.DB, tokens *auth.Issuer) *Server {
-	return &Server{db: db, tokens: tokens}
+func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
+	return &Server{
+		db:      db,
+		tokens:  tokens,
+		viator:  viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
+		hotels:  newHotelsClient(ext.GeoapifyAPIKey),
+		siteURL: strings.TrimRight(ext.SiteURL, "/"),
+	}
 }
 
 // Router returns the fully wired HTTP handler.
@@ -50,8 +71,8 @@ func (s *Server) Router(webOrigin string) http.Handler {
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
-			r.Post("/register", s.handleRegister)
-			r.Post("/login", s.handleLogin)
+			r.With(rateLimitMiddleware(registerIPLimiter, authAttemptCooldown)).Post("/register", s.handleRegister)
+			r.With(rateLimitMiddleware(loginIPLimiter, authAttemptCooldown)).Post("/login", s.handleLogin)
 			r.With(s.requireAuth).Get("/me", s.handleMe)
 		})
 
@@ -64,14 +85,27 @@ func (s *Server) Router(webOrigin string) http.Handler {
 			r.Post("/wishlist/{tourID}", s.handleAddWishlistItem)
 			r.Delete("/wishlist/{tourID}", s.handleRemoveWishlistItem)
 			r.Get("/trips", s.handleListTrips)
+			r.Post("/bookings", s.handleCreateBooking)
+			r.Get("/bookings", s.handleListBookings)
+			r.Post("/bookings/{bookingID}/cancel", s.handleCancelBooking)
 		})
 
 		r.Get("/tours", s.handleListTours)
 		r.Get("/tours/{slug}", s.handleGetTour)
+		r.Get("/tours/{slug}/postcard.pdf", s.handleTourPostcard)
 		r.Get("/experiences", s.handleListExperiences)
 		r.Get("/journal", s.handleListJournal)
+		r.Get("/cities/{city}/summary", s.handleCitySummary)
+		r.Get("/cities/{city}/experiences", s.handleCityExperiences)
+		r.Get("/cities/{city}/hotels", s.handleCityHotels)
+		r.Get("/hotels/{hotelID}/redirect", s.handleHotelRedirect)
+
+		r.Get("/i18n/locales", s.handleLocales)
+		r.Get("/messages/{locale}", s.handleMessages)
+		r.Get("/exchange-rates", s.handleExchangeRates)
 
 		r.Post("/inquiries", s.handleCreateInquiry)
+		r.Post("/translate", s.handleTranslate)
 	})
 
 	return r

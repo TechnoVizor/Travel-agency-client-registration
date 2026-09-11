@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 // Uploaded photos (admin image-picker) and avatars (client profile) are served
 // by the admin and API containers. Derive the allowed <Image> hosts from the
@@ -26,10 +29,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "cdn.pixabay.com" },
+      // Viator-synced tour photos (see database.SyncViatorTours).
+      { protocol: "https", hostname: "hare-media-cdn.tripadvisor.com" },
       uploadsPattern(ADMIN_URL),
       uploadsPattern(API_URL),
     ],
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

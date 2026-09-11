@@ -2,9 +2,7 @@
 
 ## Branches
 
-- `main` - integration branch, always deployable.
-- `dev` - shared work-in-progress.
-- Feature work goes on short-lived `feat/*` / `fix/*` / `chore/*` branches, opened as a PR, deleted after merge.
+- `main` - the only branch. Commit work directly to it; keep it deployable.
 
 ## Local setup
 
@@ -19,6 +17,13 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 
 ```bash
 make test-all          # backend vet + tests, frontend lint + build
+```
+
+Optional, needs a running stack (`docker compose … up`) and a one-time
+`npm --prefix e2e install && npm --prefix e2e run setup`:
+
+```bash
+make e2e               # browser smoke sweep, all routes × light/dark + scroll
 ```
 
 ## Line endings

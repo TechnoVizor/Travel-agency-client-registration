@@ -1,25 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Compass, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { WhereField, WhenField, WhoField, SearchButton } from "@/components/home/search-fields";
+import { SearchBar } from "@/components/home/search-bar";
 import { AccountControls } from "@/components/site/account-controls";
+import { CurrencySwitcher } from "@/components/site/currency-switcher";
+import { SiteDock } from "@/components/site/site-dock";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import { useSearchDock } from "@/lib/search-dock-context";
 import { useSession } from "@/lib/session";
+import { scrollToTop } from "@/lib/lenis";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/destinations", label: "Destinations" },
-  { href: "/journal", label: "Journal" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
+  { href: "/", key: "home" },
+  { href: "/destinations", key: "destinations" },
+  { href: "/journal", key: "journal" },
+  { href: "/about", key: "about" },
+  { href: "/contact", key: "contact" },
+] as const;
 
 export function SiteHeader() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const { client, signOut } = useSession();
   const { docked } = useSearchDock();
@@ -44,21 +49,30 @@ export function SiteHeader() {
   const showSearch = docked && isHome && !open;
 
   // Once merged, scrolling another COLLAPSE_DISTANCE past the point where
-  // docking happened folds the whole pill away into a small globe tab
-  // pinned to the right edge — a second, further stage of the same scroll
-  // gesture rather than a separate trigger.
+  // docking happened slides the whole pill up off the top of the screen
+  // and brings the bottom dock up in its place, a second, further stage of
+  // the same scroll gesture rather than a separate trigger.
   const COLLAPSE_DISTANCE = 160;
   const [collapsed, setCollapsed] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const dockScrollRef = useRef<number | null>(null);
 
+  // Leaving the docked state resets cleanly: no scroll-position math needed
+  // here, so it's adjusted directly during render (same pattern as
+  // ToursGrid's page reset) instead of an effect + setState. Idempotent -
+  // once collapsed is already false and the ref already cleared, this is a
+  // no-op on every later render while !showSearch.
+  if (!showSearch) {
+    if (dockScrollRef.current !== null) dockScrollRef.current = null;
+    if (collapsed) setCollapsed(false);
+  }
+
+  // Capturing where docking started, on the other hand, does need an
+  // effect: window.scrollY is an impure read that can't happen during
+  // render. It never calls setState, so it isn't a "set state in effect"
+  // case at all.
   useEffect(() => {
-    if (showSearch) {
-      if (dockScrollRef.current === null) dockScrollRef.current = window.scrollY;
-    } else {
-      dockScrollRef.current = null;
-      setCollapsed(false);
-      setMenuOpen(false);
+    if (showSearch && dockScrollRef.current === null) {
+      dockScrollRef.current = window.scrollY;
     }
   }, [showSearch]);
 
@@ -70,19 +84,6 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => {
-    if (!collapsed) setMenuOpen(false);
-  }, [collapsed]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
 
   // A brief window where the pill goes gooey (SVG blur+contrast, the
   // classic metaball trick) right as the second row grows in or collapses
@@ -173,8 +174,20 @@ export function SiteHeader() {
             showSearch && "min-h-14",
           )}
         >
-          <Link ref={logoRef} href="/" className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-white">
+          <Link
+            ref={logoRef}
+            href="/"
+            onClick={(e) => {
+              // On the home route next/link no-ops the identical URL; scroll
+              // back to the top instead so the click still does something.
+              if (isHome) {
+                e.preventDefault();
+                scrollToTop();
+              }
+            }}
+            className="flex items-center gap-2.5"
+          >
+            <span className="flex size-9 items-center justify-center rounded-xl bg-rausch text-canvas">
               <Compass className="size-5" strokeWidth={2} />
             </span>
             <span className="text-xl font-bold tracking-tight text-ink">Farhaven</span>
@@ -200,9 +213,9 @@ export function SiteHeader() {
                       )}
                     >
                       <span className={active ? "text-rausch" : "text-ink-muted"}>
-                        {item.label}
+                        {t(item.key)}
                       </span>
-                      <span className="text-rausch">{item.label}</span>
+                      <span className="text-rausch">{t(item.key)}</span>
                     </span>
                   </span>
                 </Link>
@@ -210,18 +223,35 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div ref={acctRef} className="hidden md:flex">
+          <div ref={acctRef} className="hidden items-center gap-1 md:flex">
+            <CurrencySwitcher />
+            <ThemeToggle />
             <AccountControls client={client} signOut={signOut} className="items-center" />
           </div>
 
-          <button
-            type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full text-ink md:hidden"
-            aria-label="Toggle menu"
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          <div className="flex items-center gap-1 md:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              className="relative inline-flex size-10 items-center justify-center rounded-full text-ink"
+              aria-label={t("toggleMenu")}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+            <Menu
+              className={cn(
+                "absolute size-5 transition-all duration-300 ease-out",
+                open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100",
+              )}
+            />
+            <X
+              className={cn(
+                "absolute size-5 transition-all duration-300 ease-out",
+                open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
+              )}
+            />
+            </button>
+          </div>
         </div>
 
         {/* Second tier the header grows to absorb the hero search bar into,
@@ -235,11 +265,8 @@ export function SiteHeader() {
           )}
         >
           <div className="overflow-hidden">
-            <div className="flex items-center justify-center gap-1 px-4 pt-1 pb-3">
-              <WhereField compact />
-              <WhenField compact />
-              <WhoField compact />
-              <SearchButton compact />
+            <div className="flex items-center justify-center px-4 pt-1 pb-3">
+              <SearchBar compact />
             </div>
           </div>
         </div>
@@ -254,14 +281,14 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="rounded-md px-2 py-2 text-sm font-medium text-ink-body hover:bg-surface-soft"
                 >
-                  {item.label}
+                  {t(item.key)}
                 </Link>
               ))}
             </nav>
             <div className="mt-3 flex gap-3">
               {client ? (
                 <Button variant="outline" className="flex-1" onClick={signOut}>
-                  Sign out
+                  {t("signOut")}
                 </Button>
               ) : (
                 <>
@@ -270,14 +297,14 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
                   >
-                    Log in
+                    {t("logIn")}
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setOpen(false)}
                     className={cn(buttonVariants(), "flex-1")}
                   >
-                    Register
+                    {t("register")}
                   </Link>
                 </>
               )}
@@ -286,65 +313,9 @@ export function SiteHeader() {
         )}
       </div>
 
-      {/* Globe bookmark: grows in from the right edge on the same timing as
-          the pill fades away, so the two read as one shape handing off
-          rather than an unrelated element appearing. Click expands a flyout
-          menu in place — no scrolling, the page position doesn't move. */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-20" onClick={() => setMenuOpen(false)} />
-      )}
-      <button
-        type="button"
-        onClick={() => setMenuOpen((v) => !v)}
-        aria-label="Open menu"
-        aria-expanded={menuOpen}
-        className={cn(
-          "fixed right-0 top-1/2 z-30 flex size-14 -translate-y-1/2 items-center justify-center rounded-l-full bg-rausch text-white shadow-float transition-all duration-300 ease-out hover:bg-rausch-active",
-          collapsed
-            ? "translate-x-0 scale-100 opacity-100"
-            : "pointer-events-none translate-x-16 scale-75 opacity-0",
-        )}
-      >
-        <Compass className="size-6" strokeWidth={2} />
-      </button>
-
-      <div
-        className={cn(
-          "fixed right-4 top-1/2 z-30 w-72 origin-right -translate-y-1/2 rounded-2xl border border-hairline bg-white p-3 shadow-float transition-all duration-200 ease-out",
-          menuOpen && collapsed
-            ? "translate-x-0 scale-100 opacity-100"
-            : "pointer-events-none translate-x-4 scale-95 opacity-0",
-        )}
-      >
-        <nav className="flex flex-col gap-0.5 border-b border-hairline-soft pb-2">
-          {NAV.map((item) => {
-            const active =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={cn(
-                  "rounded-lg px-3 py-2 text-sm",
-                  active ? "font-semibold text-rausch" : "text-ink-body hover:bg-surface-soft",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="flex flex-wrap items-center justify-center gap-1 border-b border-hairline-soft py-2">
-          <WhereField compact />
-          <WhenField compact />
-          <WhoField compact />
-          <SearchButton compact />
-        </div>
-        <div className="pt-2">
-          <AccountControls client={client} signOut={signOut} className="flex-col items-stretch" />
-        </div>
-      </div>
+      {/* Once the pill has slid up off the top, the dock rises from the
+          bottom edge to carry navigation for the rest of the page. */}
+      <SiteDock open={collapsed} pathname={pathname} client={client} />
     </header>
   );
 }

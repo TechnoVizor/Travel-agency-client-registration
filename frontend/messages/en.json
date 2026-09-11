@@ -1,0 +1,806 @@
+{
+  "about": {
+    "intro": [
+      "Farhaven started in 2014 as three friends splitting a spreadsheet of favorite trips. Today we design small-group and tailor-made itineraries, and every route is one we've walked ourselves.",
+      "No packed buses, no commission-driven detours. We cap most groups at ten travelers and work with local guides who live where you're going."
+    ],
+    "stats": [
+      {
+        "label": "Founded",
+        "value": "2014"
+      },
+      {
+        "label": "Travelers hosted",
+        "value": "12,000+"
+      },
+      {
+        "label": "Countries covered",
+        "value": "46"
+      }
+    ],
+    "title": "We plan trips the way we'd want to travel ourselves.",
+    "values": [
+      {
+        "text": "Every guide lives where your trip happens.",
+        "title": "Local expertise"
+      },
+      {
+        "text": "Most trips are capped at ten travelers.",
+        "title": "Small groups"
+      },
+      {
+        "text": "No commission-driven detours or hidden fees.",
+        "title": "Fair pricing"
+      }
+    ]
+  },
+  "accessibility": {
+    "p1": "We want everyone to be able to browse tours, read the journal, and book a trip on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.",
+    "p2": "This is an ongoing effort. If you run into a page or feature that isn't accessible to you, we want to know so we can fix it.",
+    "p3": "Reach us at {email} with the page and a description of the issue, and we'll get back to you.",
+    "title": "Accessibility"
+  },
+  "cancellations": {
+    "intro": "How much of your payment is refunded depends on how close to departure you cancel.",
+    "reschedule": "Instead of cancelling, most trips can be rescheduled once for free up to 30 days before departure. Contact us and we'll move your booking to a new date at no extra cost.",
+    "tiers": [
+      {
+        "detail": "Cancel for any reason and get 100% of what you've paid back.",
+        "refund": "Full refund",
+        "window": "30+ days before departure"
+      },
+      {
+        "detail": "Half of the trip cost is refunded; the deposit covers guide and lodging holds already made.",
+        "refund": "50% refund",
+        "window": "15-29 days before departure"
+      },
+      {
+        "detail": "Bookings this close to departure are non-refundable, but can usually be rescheduled instead.",
+        "refund": "No refund",
+        "window": "0-14 days before departure"
+      }
+    ],
+    "title": "Cancellation options"
+  },
+  "contact": {
+    "details": [
+      {
+        "label": "Address",
+        "value": "128 Harbor Street, Lisbon, Portugal"
+      },
+      {
+        "label": "Phone",
+        "value": "+351 21 555 0134"
+      },
+      {
+        "label": "Email",
+        "value": "hello@farhaven.example"
+      },
+      {
+        "label": "Hours",
+        "value": "Mon-Fri, 9:00-18:00 WET"
+      }
+    ],
+    "kicker": "Questions · bookings · guiding",
+    "panelKicker": "Get in touch",
+    "panelTitle": "Tell us about the trip.",
+    "photoAlt": "Two travellers comparing notes",
+    "title": "Contact us"
+  },
+  "destinations": {
+    "browseByDestination": "Browse by destination",
+    "categories": [
+      "Beach & coastal",
+      "Mountain & trekking",
+      "City breaks",
+      "Cultural & heritage",
+      "Wildlife & safari",
+      "Luxury & wellness"
+    ],
+    "cities": [
+      {
+        "city": "Lisbon",
+        "detail": "Portugal · 6 tours",
+        "icon": "🚋"
+      },
+      {
+        "city": "Kyoto",
+        "detail": "Japan · 6 tours",
+        "icon": "⛩️"
+      },
+      {
+        "city": "Cape Town",
+        "detail": "South Africa · 6 tours",
+        "icon": "⛰️"
+      },
+      {
+        "city": "Reykjavik",
+        "detail": "Iceland · 6 tours",
+        "icon": "🌋"
+      },
+      {
+        "city": "Bali",
+        "detail": "Indonesia · 6 tours",
+        "icon": "🛕"
+      },
+      {
+        "city": "Marrakech",
+        "detail": "Morocco · 6 tours",
+        "icon": "🕌"
+      },
+      {
+        "city": "Hanoi",
+        "detail": "Vietnam · 6 tours",
+        "icon": "🍜"
+      },
+      {
+        "city": "Cusco",
+        "detail": "Peru · 6 tours",
+        "icon": "🏔️"
+      },
+      {
+        "city": "Queenstown",
+        "detail": "New Zealand · 6 tours",
+        "icon": "🏞️"
+      },
+      {
+        "city": "Prague",
+        "detail": "Czechia · 6 tours",
+        "icon": "🏰"
+      },
+      {
+        "city": "Paris",
+        "detail": "France · 6 tours",
+        "icon": "🗼"
+      },
+      {
+        "city": "Rome",
+        "detail": "Italy · 6 tours",
+        "icon": "🏛️"
+      },
+      {
+        "city": "Barcelona",
+        "detail": "Spain · 6 tours",
+        "icon": "🎨"
+      },
+      {
+        "city": "London",
+        "detail": "United Kingdom · 6 tours",
+        "icon": "🎡"
+      },
+      {
+        "city": "New York City",
+        "detail": "United States · 6 tours",
+        "icon": "🗽"
+      },
+      {
+        "city": "Bangkok",
+        "detail": "Thailand · 6 tours",
+        "icon": "🛺"
+      },
+      {
+        "city": "Dubai",
+        "detail": "United Arab Emirates · 6 tours",
+        "icon": "🏙️"
+      },
+      {
+        "city": "Istanbul",
+        "detail": "Turkey · 6 tours",
+        "icon": "🛳️"
+      },
+      {
+        "city": "Berlin",
+        "detail": "Germany · 6 tours",
+        "icon": "🧱"
+      },
+      {
+        "city": "Rio de Janeiro",
+        "detail": "Brazil · 6 tours",
+        "icon": "🏖️"
+      },
+      {
+        "city": "Cairo",
+        "detail": "Egypt · 6 tours",
+        "icon": "🔺"
+      },
+      {
+        "city": "Amsterdam",
+        "detail": "Netherlands · 6 tours",
+        "icon": "🚲"
+      },
+      {
+        "city": "Singapore",
+        "detail": "Singapore · 6 tours",
+        "icon": "🦁"
+      },
+      {
+        "city": "Athens",
+        "detail": "Greece · 6 tours",
+        "icon": "🏺"
+      }
+    ],
+    "clearFilter": "Clear filter",
+    "clearFilters": "Clear all",
+    "filterDuration": "Trip length",
+    "filterDurationValue": "{min}–{max} days",
+    "filterPrice": "Price",
+    "filteredCount": "{count, plural, one {# trip} other {# trips}} in {where}",
+    "filters": "Filters",
+    "heading": "Tours & destinations",
+    "noMatch": "No trips match {where}.",
+    "seeAll": "See all destinations",
+    "sortBy": "Sort by",
+    "sortPopular": "Most popular",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "sortRating": "Top rated",
+    "sortRecommended": "Recommended",
+    "subtitle": "{count} small-group trips · 6 continents"
+  },
+  "footer": {
+    "backToTop": "Back to top",
+    "columns": [
+      {
+        "links": [
+          "About us",
+          "Journal",
+          "Contact"
+        ],
+        "title": "Company"
+      },
+      {
+        "links": [
+          "Help center",
+          "Cancellation options",
+          "Trust & safety"
+        ],
+        "title": "Support"
+      },
+      {
+        "links": [
+          "Privacy policy",
+          "Terms of service",
+          "Accessibility"
+        ],
+        "title": "Legal"
+      }
+    ],
+    "copyright": "© 2026 Farhaven Travel Co.",
+    "legal": [
+      "Privacy",
+      "Terms",
+      "Sitemap"
+    ],
+    "tagline": "Small-group trips and tailor-made itineraries, planned by travelers who've been there."
+  },
+  "forms": {
+    "authAlt": "Traveler portrait",
+    "authHeadline1": "Blurred world,",
+    "authHeadline2": "clear plan.",
+    "backToHome": "Back to home",
+    "bookingInterest": "Booking interest:",
+    "captionLogin": "Welcome back. Your trips are right where you left them.",
+    "captionRegister": "Your account keeps every itinerary, saved trip, and confirmation in one place.",
+    "change": "Change",
+    "contactDoneBody": "We reply within one business day.",
+    "contactDoneTitle": "Message sent",
+    "contactEmailPlaceholder": "you@example.com",
+    "contactNameLabel": "Name",
+    "contactNamePlaceholder": "Your name",
+    "continueWithGoogle": "Continue with Google",
+    "createAccountLink": "Create an account",
+    "creatingAccount": "Creating account…",
+    "emailLabel": "Email",
+    "emailNote": "We'll only use your email to send trip confirmations.",
+    "emailPlaceholder": "jamie@example.com",
+    "errEmail": "Enter a valid email address",
+    "errMessageLinks": "Please remove links from your message",
+    "errMessageLong": "Message is too long",
+    "errMessageShort": "Enter at least {min} characters",
+    "errNameLetters": "Name can only contain letters",
+    "errNameLong": "Name is too long",
+    "errNameRequired": "Enter your full name",
+    "errNameRequiredShort": "Enter your name",
+    "errPasswordRequired": "Enter your password",
+    "errPasswordShort": "Use at least 8 characters",
+    "googleDemoToast": "Google sign-in isn't available in this demo yet.",
+    "haveAccount": "Already have an account?",
+    "honeypotLabel": "Leave this field empty",
+    "logInLink": "Log in",
+    "loggingIn": "Logging in…",
+    "loginDoneBody": "You're logged in as {email}.",
+    "loginDoneTitle": "Welcome back",
+    "loginPasswordPlaceholder": "Your password",
+    "loginSubtitle": "Welcome back to Farhaven.",
+    "loginTitle": "Log in",
+    "messageLabel": "Message",
+    "messagePlaceholder": "How can we help?",
+    "nameLabel": "Full name",
+    "namePlaceholder": "Jamie Rivera",
+    "noAccount": "New to Farhaven?",
+    "orDivider": "or",
+    "passwordLabel": "Password",
+    "registerCta": "Create account",
+    "registerDoneBody": "Check {email} to confirm your email. We'll send trip details there.",
+    "registerDoneTitle": "You're all set",
+    "registerPasswordPlaceholder": "At least 8 characters",
+    "registerSubtitle": "Free to join. Takes less than a minute.",
+    "registerTitle": "Create your account",
+    "sendMessage": "Send message",
+    "sending": "Sending…",
+    "submitError": "Something went wrong. Try again.",
+    "tabLogin": "Log in",
+    "tabRegister": "Create account"
+  },
+  "help": {
+    "contactCta": "Contact us",
+    "faqs": [
+      {
+        "answer": "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day.",
+        "question": "How do I book a trip?"
+      },
+      {
+        "answer": "Yes, most trips can be rescheduled once for free up to 30 days before departure. See Cancellation options for the exact windows on your trip.",
+        "question": "Can I change my travel dates after booking?"
+      },
+      {
+        "answer": "Accommodation, listed activities, local guides, and the transport described in the itinerary. Flights, travel insurance, and personal spending are not included unless stated.",
+        "question": "What's included in the price?"
+      },
+      {
+        "answer": "Groups of six or more travelling together get a discount applied automatically at checkout. Contact us for private group departures.",
+        "question": "Do you offer group discounts?"
+      },
+      {
+        "answer": "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure.",
+        "question": "How do I reach a guide during my trip?"
+      }
+    ],
+    "intro": "Answers to the questions we hear most. Can't find yours? Reach us at {email}.",
+    "stuck": "Still stuck? Our team replies within one business day.",
+    "title": "Help center"
+  },
+  "home": {
+    "ctaButton": "Find your tour",
+    "ctaSubtitle": "Browse the full catalogue and find the trip that fits.",
+    "ctaTitle": "Your next trip is one click away",
+    "fromTheJournal": "From the journal",
+    "heroSubtitle": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
+    "heroTitle": "Inspiration for future getaways",
+    "mapEnable": "Enable location",
+    "mapPrompt": "Allow location access to see trips near you",
+    "mapUnavailable": "Location unavailable, showing Lisbon",
+    "newExperiences": "New experiences",
+    "popularDestinations": "Popular destinations",
+    "popularTours": "Popular tours",
+    "seeAll": "See all",
+    "shortTripsSubtitle": "Weekend-length getaways you can book on short notice. See what's close by.",
+    "shortTripsTitle": "Short trips near you",
+    "weekendTrips": "Weekend trips",
+    "whyPoints": [
+      {
+        "text": "Capped at ten travellers, always.",
+        "title": "Small groups"
+      },
+      {
+        "text": "People who live where you're going.",
+        "title": "Local guides"
+      },
+      {
+        "text": "Every itinerary tested by our own team.",
+        "title": "Routes we've walked"
+      },
+      {
+        "text": "No packed buses, no commission-driven stops.",
+        "title": "No hidden detours"
+      }
+    ],
+    "whyTitle": "Why travel with us"
+  },
+  "journal": {
+    "backToJournal": "Back to journal",
+    "heading": "Journal",
+    "kicker": "Stories · guides · trip notes"
+  },
+  "legal": {
+    "privacySections": [
+      {
+        "text": "Your name, email, and travel preferences when you register or book, plus basic usage data (pages viewed, device type) to keep the site working well.",
+        "title": "What we collect"
+      },
+      {
+        "text": "To process bookings, send trip-related updates, and personalize the tours and destinations we show you. We don't sell your data to third parties.",
+        "title": "How we use it"
+      },
+      {
+        "text": "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information.",
+        "title": "Sharing with partners"
+      },
+      {
+        "text": "You can request a copy of your data, ask us to correct it, or delete your account at any time from your profile settings or by contacting us.",
+        "title": "Your rights"
+      },
+      {
+        "text": "We use essential cookies to keep you signed in and lightweight analytics cookies to understand which pages are useful. You can disable non-essential cookies in your browser at any time.",
+        "title": "Cookies"
+      }
+    ],
+    "privacyTitle": "Privacy policy",
+    "privacyUpdated": "Last updated August 2026.",
+    "termsSections": [
+      {
+        "text": "A booking is confirmed once your deposit is received. Prices are per person and may change until the deposit is paid, but are locked in after confirmation.",
+        "title": "Bookings"
+      },
+      {
+        "text": "The remaining balance is due 30 days before departure unless stated otherwise. We accept major cards; payments are processed by PCI-compliant third parties.",
+        "title": "Payments"
+      },
+      {
+        "text": "Refund amounts depend on how close to departure you cancel. See our Cancellation options page for the exact windows.",
+        "title": "Cancellations & changes"
+      },
+      {
+        "text": "Travelers are expected to follow guide instructions and local laws. We reserve the right to remove a traveler from a trip without refund for unsafe or disruptive behavior.",
+        "title": "Traveler conduct"
+      },
+      {
+        "text": "We work with vetted local operators but aren't liable for delays, weather, or third-party service disruptions outside our control. Travel insurance is strongly recommended.",
+        "title": "Liability"
+      },
+      {
+        "text": "We may update these terms occasionally; the version in effect at the time of your booking applies to that trip.",
+        "title": "Changes to these terms"
+      }
+    ],
+    "termsTitle": "Terms of service",
+    "termsUpdated": "Last updated August 2026."
+  },
+  "nav": {
+    "about": "About",
+    "backToSearch": "Back to search",
+    "contact": "Contact",
+    "destinations": "Destinations",
+    "home": "Home",
+    "journal": "Journal",
+    "logIn": "Log in",
+    "openMenu": "Open menu",
+    "profile": "Profile",
+    "register": "Register",
+    "signOut": "Sign out",
+    "toggleMenu": "Toggle menu",
+    "toggleTheme": "Toggle theme"
+  },
+  "notFound": {
+    "body": "This page wandered off the map. Head back and pick up the trail.",
+    "cta": "Back home",
+    "label": "404",
+    "title": "Lost your way?"
+  },
+  "profile": {
+    "bookingCancel": "Cancel booking",
+    "bookingCancelConfirm": "Confirm cancel",
+    "bookingCancelError": "Could not cancel your booking",
+    "bookingCancelKeep": "Keep it",
+    "bookingCancelled": "Booking cancelled",
+    "bookingDeparts": "Departs {date}",
+    "bookingStatusCancelled": "Cancelled",
+    "bookingStatusConfirmed": "Confirmed",
+    "bookingStatusPending": "Pending",
+    "bookingTravelers": "{count, plural, one {# traveler} other {# travelers}}",
+    "bookingsEmpty": "No trips booked yet. Reserve a spot and it'll show up here.",
+    "bookingsEmptyCta": "Find a trip",
+    "bookingsTitle": "Your bookings",
+    "changePhoto": "Change photo",
+    "confirmPasswordLabel": "Confirm new password",
+    "currentPasswordLabel": "Current password",
+    "errCurrentPasswordRequired": "Enter your current password",
+    "errNewPasswordShort": "At least 8 characters",
+    "errPasswordMismatch": "Passwords don't match",
+    "eyebrow": "Account",
+    "newPasswordLabel": "New password",
+    "passwordTitle": "Password",
+    "passwordUpdateError": "Could not update password",
+    "passwordUpdated": "Password updated",
+    "photoHint": "JPG, PNG, WEBP or GIF, up to 5MB.",
+    "photoRemoveError": "Could not remove photo",
+    "photoRemoved": "Photo removed",
+    "photoTitle": "Photo",
+    "photoUpdated": "Photo updated",
+    "photoUploadError": "Could not upload photo",
+    "removePhoto": "Remove",
+    "title": "Your profile",
+    "tripsEmpty": "No trips on record yet.",
+    "tripsEmptyCta": "Explore destinations",
+    "tripsTitle": "Tours you've been on",
+    "updatePassword": "Update password",
+    "updatingPassword": "Updating…",
+    "visitedOn": "Visited {date}",
+    "wishlistEmpty": "Nothing saved yet. Tap the heart on any tour to add it here.",
+    "wishlistEmptyCta": "Browse tours",
+    "wishlistRemove": "Remove from wishlist",
+    "wishlistSave": "Save to wishlist",
+    "wishlistTitle": "Wishlist"
+  },
+  "search": {
+    "addDates": "Add dates",
+    "addGuests": "Add guests",
+    "adults": "Adults",
+    "adultsSub": "Ages 13 or above",
+    "anywhere": "Anywhere",
+    "children": "Children",
+    "childrenSub": "Ages 2 – 12",
+    "close": "Close search",
+    "decrease": "Decrease {label}",
+    "flexMonth": "A month",
+    "flexWeek": "A week",
+    "flexWeekend": "A weekend",
+    "guestsCount": "{count, plural, one {# guest} other {# guests}}",
+    "increase": "Increase {label}",
+    "infants": "Infants",
+    "infantsCount": "{count, plural, one {# infant} other {# infants}}",
+    "infantsSub": "Under 2",
+    "nextMonth": "Next month",
+    "noMatches": "No matches",
+    "pets": "Pets",
+    "petsCount": "{count, plural, one {# pet} other {# pets}}",
+    "petsSub": "Travelling with an animal",
+    "prevMonth": "Previous month",
+    "search": "Search",
+    "searchDestinations": "Search destinations",
+    "suggestedDestinations": "Suggested destinations",
+    "tabDates": "Dates",
+    "tabFlexible": "Flexible",
+    "weekdays": [
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa",
+      "Su"
+    ],
+    "when": "When",
+    "where": "Where",
+    "who": "Who"
+  },
+  "seo": {
+    "about": {
+      "description": "Farhaven has designed small-group and tailor-made trips since 2014, run with local guides on routes we've walked ourselves.",
+      "title": "About Farhaven"
+    },
+    "accessibility": {
+      "description": "Farhaven works toward WCAG 2.1 AA: keyboard navigation, sufficient contrast, and screen-reader-friendly markup. Tell us where we fall short.",
+      "title": "Accessibility"
+    },
+    "cancellations": {
+      "description": "How Farhaven refunds work: full refund 30+ days before departure, 50% at 15-29 days, plus free one-time rescheduling.",
+      "title": "Cancellation options"
+    },
+    "contact": {
+      "description": "Questions about a trip or a booking? Reach the Farhaven team by phone, email, or the contact form. We reply within one business day.",
+      "title": "Contact"
+    },
+    "destinations": {
+      "description": "Browse every Farhaven small-group trip by destination, from beach escapes to mountain treks and city breaks across six continents.",
+      "title": "Tours & destinations"
+    },
+    "help": {
+      "description": "Answers to common questions about booking, changing dates, what's included, group discounts, and reaching your guide.",
+      "title": "Help center"
+    },
+    "home": {
+      "description": "Small-group trips and tailor-made itineraries, planned by travelers who've been there. Browse tours, destinations, and trip notes from the road.",
+      "title": "Farhaven: small-group trips and tailor-made itineraries"
+    },
+    "journal": {
+      "description": "Travel stories, destination guides, and trip notes from the Farhaven team, written from the road.",
+      "title": "Journal"
+    },
+    "login": {
+      "description": "Log in to your Farhaven account to see your itineraries, saved trips, and booking confirmations.",
+      "title": "Log in"
+    },
+    "privacy": {
+      "description": "What Farhaven collects, how we use it, who we share booking details with, and how to access or delete your data.",
+      "title": "Privacy policy"
+    },
+    "profile": {
+      "description": "Manage your Farhaven account, saved trips, and trip history.",
+      "title": "Your profile"
+    },
+    "register": {
+      "description": "Create a free Farhaven account to save trips and keep every itinerary and confirmation in one place.",
+      "title": "Create your account"
+    },
+    "siteDescription": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
+    "siteTitle": "Farhaven: small-group trips and tailor-made itineraries",
+    "sitemap": {
+      "description": "Every page on Farhaven in one place: tours, destinations, journal, help, and account pages.",
+      "title": "Sitemap"
+    },
+    "terms": {
+      "description": "The terms that apply to booking a trip with Farhaven: bookings, payments, cancellations, traveler conduct, and liability.",
+      "title": "Terms of service"
+    },
+    "trust": {
+      "description": "Vetted local guides, PCI-compliant payments, 24/7 traveler support, and reviews only from travelers who completed a trip.",
+      "title": "Trust & safety"
+    }
+  },
+  "sitemap": {
+    "intro": "Every page on Farhaven, in one place.",
+    "sections": [
+      {
+        "links": [
+          {
+            "href": "/",
+            "label": "Home"
+          },
+          {
+            "href": "/destinations",
+            "label": "Destinations"
+          },
+          {
+            "href": "/journal",
+            "label": "Journal"
+          }
+        ],
+        "title": "Explore"
+      },
+      {
+        "links": [
+          {
+            "href": "/about",
+            "label": "About us"
+          },
+          {
+            "href": "/contact",
+            "label": "Contact"
+          }
+        ],
+        "title": "Company"
+      },
+      {
+        "links": [
+          {
+            "href": "/help",
+            "label": "Help center"
+          },
+          {
+            "href": "/cancellations",
+            "label": "Cancellation options"
+          },
+          {
+            "href": "/trust-safety",
+            "label": "Trust & safety"
+          }
+        ],
+        "title": "Support"
+      },
+      {
+        "links": [
+          {
+            "href": "/privacy",
+            "label": "Privacy policy"
+          },
+          {
+            "href": "/terms",
+            "label": "Terms of service"
+          },
+          {
+            "href": "/accessibility",
+            "label": "Accessibility"
+          }
+        ],
+        "title": "Legal"
+      },
+      {
+        "links": [
+          {
+            "href": "/login",
+            "label": "Log in"
+          },
+          {
+            "href": "/register",
+            "label": "Register"
+          },
+          {
+            "href": "/profile",
+            "label": "Profile"
+          }
+        ],
+        "title": "Account"
+      }
+    ],
+    "title": "Sitemap"
+  },
+  "tour": {
+    "aboutArea": "About {country}",
+    "alsoLike": "You might also like",
+    "backToDestinations": "Back to destinations",
+    "bookingConfirmedBody": "{travelers, plural, one {# traveler} other {# travelers}} · {date}. We'll be in touch to confirm.",
+    "bookingConfirmedTitle": "Reservation received",
+    "bookingError": "Could not save your reservation. Please try again.",
+    "contactUs": "Contact us",
+    "dayByDay": "Day by day",
+    "daysCount": "{count, plural, one {# day} other {# days}}",
+    "directions": "Directions",
+    "factCancellation": "Cancellation",
+    "factDuration": "Duration",
+    "factGroup": "Group",
+    "factLanguages": "Languages",
+    "freeCancellation": "Free cancellation up to 48h before",
+    "gettingAround": "Getting around",
+    "gettingThere": "Getting there",
+    "goodToKnow": "Good to know",
+    "guestFavorite": "Guest favorite",
+    "howWasTrip": "How was the trip?",
+    "included": "What's included",
+    "leaveReview": "Leave a review",
+    "leaveReviewNote": "You need an account to leave a review, and can post one per trip.",
+    "meetingPoint": "Meeting point",
+    "moreHotelsOnBooking": "See more hotels on Booking.com",
+    "notChargedYet": "You won't be charged yet",
+    "openInMaps": "Open in Google Maps",
+    "overview": "Overview",
+    "payLater": "Reserve now, pay later",
+    "perPerson": "/ person",
+    "pickRating": "Pick a star rating first.",
+    "postReview": "Post review",
+    "postingAs": "Posting as {name}",
+    "questions": "Questions?",
+    "rateOutOf": "Rate {value} out of 5",
+    "ratingValue": "{value} / 5",
+    "readMoreWikipedia": "Read more on Wikipedia",
+    "readReviewsOnViator": "Read reviews on Viator",
+    "reserve": "Reserve",
+    "reviewError": "Could not post your review. Please try again.",
+    "reviewSignedOut": "Sign in to leave a review.",
+    "reviewSubmitted": "Thanks — your review is now live.",
+    "reviewTooShort": "Add a few words about the trip.",
+    "reviews": "Reviews",
+    "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
+    "showLess": "Show less",
+    "showMoreDays": "{count, plural, one {Show # more day} other {Show # more days}}",
+    "showMoreReviews": "Show {count} more reviews",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "signIn": "Sign in",
+    "startDateLabel": "Start date",
+    "translateError": "Couldn't translate this review right now.",
+    "translateReview": "Translate",
+    "translatedFrom": "Translated from {lang}",
+    "translating": "Translating…",
+    "travelersLabel": "Travelers",
+    "valCancellation": "Free 48h",
+    "valLanguages": "English",
+    "verifiedOnly": "Verified travellers only",
+    "viewOnViator": "View on Viator",
+    "downloadPdf": "Download trip PDF",
+    "whatToBring": "What to bring",
+    "whereToStay": "Where to stay"
+  },
+  "trust": {
+    "intro": "We put the same checks in place we'd want as travelers ourselves: vetted guides, secure payments, and someone reachable at any hour while you're on a trip.",
+    "pillars": [
+      {
+        "text": "Every guide is interviewed, background-checked, and re-certified each year.",
+        "title": "Vetted local guides"
+      },
+      {
+        "text": "Payments are processed by PCI-compliant providers, and we never store card details.",
+        "title": "Secure payments"
+      },
+      {
+        "text": "A real person is reachable by phone or chat at any hour during an active trip.",
+        "title": "24/7 traveler support"
+      },
+      {
+        "text": "Ratings come only from travelers who completed a booked trip with us.",
+        "title": "Transparent reviews"
+      }
+    ],
+    "title": "Trust & safety"
+  }
+}

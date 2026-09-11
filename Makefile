@@ -1,4 +1,4 @@
-.PHONY: up down build logs seed be be-admin fe fe-install test test-fe test-all tidy
+.PHONY: up down build logs seed be be-admin fe fe-install test test-fe test-all e2e tidy
 
 ## Docker
 up:            ## Start the whole stack
@@ -30,6 +30,9 @@ test-fe:       ## Frontend: lint + production build
 	cd frontend && npm run lint && npm run build
 
 test-all: test test-fe  ## Run every backend and frontend check
+
+e2e:           ## Browser smoke sweep (needs a running stack; see e2e/README.md)
+	npm --prefix e2e run smoke
 
 tidy:          ## go mod tidy
 	cd backend && go mod tidy

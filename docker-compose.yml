@@ -26,14 +26,25 @@ services:
     command: ["/app/api"]
     environment:
       DATABASE_URL: postgres://travel:travel@db:5432/travel_agency?sslmode=disable
-      # Dev-only fallback. Set a strong value in production (the API logs a
-      # warning while this is unset or left at the known dev string).
+      # This whole file is the local/dev stack. APP_ENV=development is what
+      # keeps the dev-only JWT_SECRET fallback below allowed - a real
+      # deployment needs its own compose (or equivalent) with APP_ENV set to
+      # anything else and a real, strong JWT_SECRET, or the API refuses to
+      # start.
+      APP_ENV: development
       JWT_SECRET: dev-secret-change-me
       PORT: "8080"
       WEB_ORIGIN: http://localhost:3000
       PUBLIC_API_URL: http://localhost:8080
       # Seeds the Jamie Rivera demo login. Unset in production.
       SEED_DEMO_CLIENT: "1"
+      # Viator Partner API (excursions). Set in a root .env (gitignored) -
+      # /cities/:city/experiences returns 503 while this is empty.
+      VIATOR_API_KEY: ${VIATOR_API_KEY:-}
+      VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.sandbox.viator.com/partner}
+      # Geoapify Places API (hotels). Set in a root .env (gitignored) -
+      # /cities/:city/hotels returns 503 while this is empty.
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
     ports:
       - "8080:8080"
     volumes:
@@ -86,6 +97,9 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
       NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
+      # Server-side fetches use the in-network service name, not the
+      # browser base above (which is unreachable from inside the container).
+      API_INTERNAL_URL: http://api:8080
     ports:
       - "3000:3000"
     healthcheck:
