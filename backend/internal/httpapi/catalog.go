@@ -21,10 +21,11 @@ var tourSortOrders = map[string]string{
 	"price_asc":  "price_cents ASC",
 	"price_desc": "price_cents DESC",
 	"rating":     "rating DESC",
-	// Popularity has no dedicated counter; review count is the closest signal
-	// already in the schema (every tour is seeded with reviews, so it's
-	// always populated, unlike bookings which start empty).
-	"popular": "COALESCE(review_count, 0) DESC, rating DESC",
+	// tours.review_count/rating are Viator's own synced counters (see
+	// models.Tour). Qualified with the table name because handleListTours
+	// used to LEFT JOIN a local-review subquery aliasing the same column
+	// name here, which made a bare "review_count" ambiguous to Postgres.
+	"popular": "tours.review_count DESC, tours.rating DESC",
 }
 
 func (s *Server) handleListTours(w http.ResponseWriter, r *http.Request) {
@@ -36,10 +37,6 @@ func (s *Server) handleListTours(w http.ResponseWriter, r *http.Request) {
 	}
 
 	sort := r.URL.Query().Get("sort")
-	if sort == "popular" {
-		q = q.Joins("LEFT JOIN (SELECT tour_id, COUNT(*) AS review_count FROM reviews GROUP BY tour_id) rc ON rc.tour_id = tours.id").
-			Select("tours.*, rc.review_count")
-	}
 	if order, ok := tourSortOrders[sort]; ok {
 		q = q.Order(order)
 	} else {
