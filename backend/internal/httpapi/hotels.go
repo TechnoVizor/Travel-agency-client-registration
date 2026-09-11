@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -196,17 +198,65 @@ var (
 	contentRe = regexp.MustCompile(`(?i)content\s*=\s*["']([^"']*)["']`)
 )
 
+// blockPrivateDial is an http.Transport dial hook that refuses to connect to
+// a loopback, private, link-local, or unspecified address. It runs on the
+// already-resolved IP, not the hostname, so it also closes DNS rebinding (a
+// name that resolves to a public IP on lookup and a private one on dial) -
+// and because it's the dialer, it re-runs on every hop of a redirect chain
+// too, not just the first request.
+func blockPrivateDial(_, address string, _ syscall.RawConn) error {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		host = address
+	}
+	ip := net.ParseIP(host)
+	if ip == nil {
+		return fmt.Errorf("refusing to dial non-IP address %q", address)
+	}
+	if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
+		return fmt.Errorf("refusing to dial private/local address %s", ip)
+	}
+	return nil
+}
+
+// ogImageClient is used only by fetchOGImage. Its target comes from a
+// hotel's "website" tag in Geoapify/OSM data - free text anyone can edit in
+// OpenStreetMap, so it's untrusted input, not a curated list. Without a
+// guard, that field is an SSRF vector: an edited
+// website=http://169.254.169.254/... (or a same-site page that redirects
+// there) would make this server fetch cloud metadata, localhost services, or
+// anything else reachable from inside its network.
+var ogImageClient = &http.Client{
+	Transport: &http.Transport{
+		DialContext: (&net.Dialer{Control: blockPrivateDial}).DialContext,
+	},
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if req.URL.Scheme != "https" {
+			return fmt.Errorf("refusing non-https redirect to %s", req.URL)
+		}
+		if len(via) >= 3 {
+			return fmt.Errorf("too many redirects")
+		}
+		return nil
+	},
+}
+
 // fetchOGImage fetches pageURL and pulls its <meta property="og:image">
-// content, or "" if the page is unreachable or has none. No HTML parser
-// dependency for one tag - a plain regex over <meta> tags is enough, and
-// avoids pulling in a full parser for something this narrow.
+// content, or "" if the page is unreachable, non-https, or has none. No HTML
+// parser dependency for one tag - a plain regex over <meta> tags is enough,
+// and avoids pulling in a full parser for something this narrow.
 func fetchOGImage(ctx context.Context, pageURL string) string {
+	if u, err := url.Parse(pageURL); err != nil || u.Scheme != "https" {
+		// https-only rejects bare domains, plain http, and scheme tricks
+		// (javascript:, file:, gopher:) in one check.
+		return ""
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, pageURL, nil)
 	if err != nil {
 		return ""
 	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; FarhavenBot/1.0; +https://farhaven.example)")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := ogImageClient.Do(req)
 	if err != nil {
 		return ""
 	}
