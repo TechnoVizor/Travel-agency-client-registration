@@ -71,8 +71,8 @@ func (s *Server) Router(webOrigin string) http.Handler {
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
-			r.Post("/register", s.handleRegister)
-			r.Post("/login", s.handleLogin)
+			r.With(rateLimitMiddleware(registerIPLimiter, authAttemptCooldown)).Post("/register", s.handleRegister)
+			r.With(rateLimitMiddleware(loginIPLimiter, authAttemptCooldown)).Post("/login", s.handleLogin)
 			r.With(s.requireAuth).Get("/me", s.handleMe)
 		})
 
