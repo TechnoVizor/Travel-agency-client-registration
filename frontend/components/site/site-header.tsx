@@ -56,12 +56,23 @@ export function SiteHeader() {
   const [collapsed, setCollapsed] = useState(false);
   const dockScrollRef = useRef<number | null>(null);
 
+  // Leaving the docked state resets cleanly: no scroll-position math needed
+  // here, so it's adjusted directly during render (same pattern as
+  // ToursGrid's page reset) instead of an effect + setState. Idempotent -
+  // once collapsed is already false and the ref already cleared, this is a
+  // no-op on every later render while !showSearch.
+  if (!showSearch) {
+    if (dockScrollRef.current !== null) dockScrollRef.current = null;
+    if (collapsed) setCollapsed(false);
+  }
+
+  // Capturing where docking started, on the other hand, does need an
+  // effect: window.scrollY is an impure read that can't happen during
+  // render. It never calls setState, so it isn't a "set state in effect"
+  // case at all.
   useEffect(() => {
-    if (showSearch) {
-      if (dockScrollRef.current === null) dockScrollRef.current = window.scrollY;
-    } else {
-      dockScrollRef.current = null;
-      setCollapsed(false);
+    if (showSearch && dockScrollRef.current === null) {
+      dockScrollRef.current = window.scrollY;
     }
   }, [showSearch]);
 

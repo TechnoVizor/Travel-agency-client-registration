@@ -1,8 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type ParsedValue = { target: number; prefix: string; suffix: string };
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+// SSR (and the client's first hydration pass) has no matchMedia, so assume
+// motion is fine - matches this component's pre-existing SSR output (starts
+// at 0, animates in). useSyncExternalStore corrects it right after hydration
+// if the real preference differs, with no setState-in-effect of our own.
+function getServerReducedMotionSnapshot() {
+  return false;
+}
+
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeReducedMotion, getReducedMotionSnapshot, getServerReducedMotionSnapshot);
+}
 
 function parseValue(value: string): ParsedValue | null {
   const match = value.match(/[\d,]+/);
@@ -33,18 +57,16 @@ export function CountUp({
   duration?: number;
 }) {
   const parsed = parseValue(value);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(() => (parsed ? format(0, parsed) : value));
 
   useEffect(() => {
-    if (!parsed) return;
+    // Reduced motion shows the final value directly (see `shown` below) -
+    // nothing to animate, so no setState here.
+    if (!parsed || prefersReducedMotion) return;
     const el = ref.current;
     if (!el) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplay(format(parsed.target, parsed));
-      return;
-    }
 
     let frame: number;
     const observer = new IntersectionObserver(
@@ -69,11 +91,13 @@ export function CountUp({
       cancelAnimationFrame(frame);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, prefersReducedMotion]);
+
+  const shown = parsed && prefersReducedMotion ? format(parsed.target, parsed) : display;
 
   return (
     <span ref={ref} className="tabular-nums">
-      {display}
+      {shown}
     </span>
   );
 }
