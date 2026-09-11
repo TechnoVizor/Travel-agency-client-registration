@@ -1,9 +1,14 @@
 name: CI
 
+# main is the deploy branch (Hetzner) - CI gates it: every push to main and
+# every PR targeting main. dev is the free-push branch (no CI, no cost);
+# work lands on main only through a PR from dev (or a fix/* branch), which
+# is exactly what triggers this.
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   backend:
@@ -50,3 +55,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # e2e (full-stack docker compose + e2e/smoke.mjs) deliberately left out for
+  # now - not needed yet. Add back when it earns its cost: boots the whole
+  # stack (db/api/admin/web/nginx) and runs the existing Playwright smoke
+  # suite against it.
