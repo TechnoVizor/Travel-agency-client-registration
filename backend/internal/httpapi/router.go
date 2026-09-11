@@ -93,8 +93,6 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		r.Get("/tours", s.handleListTours)
 		r.Get("/tours/{slug}", s.handleGetTour)
 		r.Get("/tours/{slug}/postcard.pdf", s.handleTourPostcard)
-		r.Get("/tours/{slug}/reviews", s.handleListTourReviews)
-		r.With(s.requireAuth).Post("/tours/{slug}/reviews", s.handleCreateTourReview)
 		r.Get("/experiences", s.handleListExperiences)
 		r.Get("/journal", s.handleListJournal)
 		r.Get("/cities/{city}/summary", s.handleCitySummary)
