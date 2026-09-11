@@ -71,8 +71,8 @@ func (s *Server) Router(webOrigin string) http.Handler {
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
-			r.Post("/register", s.handleRegister)
-			r.Post("/login", s.handleLogin)
+			r.With(rateLimitMiddleware(registerIPLimiter, authAttemptCooldown)).Post("/register", s.handleRegister)
+			r.With(rateLimitMiddleware(loginIPLimiter, authAttemptCooldown)).Post("/login", s.handleLogin)
 			r.With(s.requireAuth).Get("/me", s.handleMe)
 		})
 
@@ -93,8 +93,6 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		r.Get("/tours", s.handleListTours)
 		r.Get("/tours/{slug}", s.handleGetTour)
 		r.Get("/tours/{slug}/postcard.pdf", s.handleTourPostcard)
-		r.Get("/tours/{slug}/reviews", s.handleListTourReviews)
-		r.With(s.requireAuth).Post("/tours/{slug}/reviews", s.handleCreateTourReview)
 		r.Get("/experiences", s.handleListExperiences)
 		r.Get("/journal", s.handleListJournal)
 		r.Get("/cities/{city}/summary", s.handleCitySummary)

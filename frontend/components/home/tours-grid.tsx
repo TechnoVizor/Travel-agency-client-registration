@@ -19,10 +19,15 @@ export function ToursGrid({ tours }: { tours: Tour[] }) {
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   // New filter/sort results start over at one page, not wherever the
-  // previous list's scroll position had gotten to.
-  useEffect(() => {
+  // previous list's scroll position had gotten to. Adjusted directly during
+  // render (React's own pattern for "reset state when a prop changes")
+  // instead of an effect - it takes effect before this render's own paint
+  // rather than one commit later, and doesn't set state from an effect body.
+  const [prevTours, setPrevTours] = useState(tours);
+  if (tours !== prevTours) {
+    setPrevTours(tours);
     setVisibleCount(PAGE_SIZE);
-  }, [tours]);
+  }
 
   useEffect(() => {
     const el = sentinelRef.current;

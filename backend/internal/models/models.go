@@ -96,27 +96,6 @@ type JournalPost struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// Review is one traveller review shown on a tour page. Seeded rows are
-// persona content (ClientID nil); rows created through POST
-// /tours/:slug/reviews carry the author's ClientID, capped at one per
-// (tour, client) by idx_review_client_tour. Rating is numeric(2,1) so
-// half-star scores (4.5) round-trip.
-type Review struct {
-	ID         uint    `gorm:"primaryKey" json:"id"`
-	TourID     uint    `gorm:"index;not null;uniqueIndex:idx_review_client_tour" json:"tourId"`
-	ClientID   *uint   `gorm:"uniqueIndex:idx_review_client_tour" json:"clientId,omitempty"`
-	AuthorName string  `gorm:"size:120;not null" json:"authorName"`
-	Country    string  `gorm:"size:80" json:"country"`
-	Rating     float64 `gorm:"type:numeric(2,1);not null" json:"rating"`
-	Date       string  `gorm:"size:40" json:"date"`
-	Text       string  `gorm:"type:text;not null" json:"text"`
-	// Lang is the ISO 639-1 code detected from Text at write time ("" when
-	// detection was inconclusive). The frontend shows a "Translate" control
-	// when it differs from the viewer's locale.
-	Lang      string    `gorm:"size:8" json:"lang,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
-}
-
 // ContentBlock holds marketing / UI copy, keyed by namespace + key. Value
 // is JSONB shaped { "<locale>": <string | array | object> }; the
 // /messages/:locale endpoint flattens it into a next-intl message tree.
@@ -193,7 +172,6 @@ func AllModels() []any {
 		&Tour{},
 		&Experience{},
 		&JournalPost{},
-		&Review{},
 		&ContentBlock{},
 		&Inquiry{},
 		&WishlistItem{},

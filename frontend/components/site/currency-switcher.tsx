@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
@@ -11,10 +11,32 @@ import { cn } from "@/lib/utils";
 const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY"] as const;
 const OPTIONS = CURRENCIES.map((c) => ({ value: c, label: c }));
 
-function readCookie(): string {
-  if (typeof document === "undefined") return "USD";
+const DEFAULT_CURRENCY = "USD";
+// Nothing else on the page needs to react to a currency change instantly -
+// the server catalogue (#13) re-reads the cookie on the next request, which
+// `router.refresh()` triggers - so a plain module-level listener set is
+// enough to keep this store's own snapshot in sync, no external event to
+// subscribe to.
+const currencyListeners = new Set<() => void>();
+
+function readCurrencyCookie(): string {
+  if (typeof document === "undefined") return DEFAULT_CURRENCY;
   const m = document.cookie.match(/(?:^|;\s*)currency=([^;]+)/);
-  return m ? decodeURIComponent(m[1]) : "USD";
+  return m ? decodeURIComponent(m[1]) : DEFAULT_CURRENCY;
+}
+
+function subscribeCurrency(onChange: () => void) {
+  currencyListeners.add(onChange);
+  return () => currencyListeners.delete(onChange);
+}
+
+function getServerCurrencySnapshot() {
+  return DEFAULT_CURRENCY;
+}
+
+function writeCurrencyCookie(value: string) {
+  document.cookie = `currency=${value}; path=/; max-age=31536000; samesite=lax`;
+  currencyListeners.forEach((notify) => notify());
 }
 
 /** Task #31. Stores the choice in a cookie the server catalogue reads (#13)
@@ -22,15 +44,13 @@ function readCookie(): string {
  *  Base UI menu, styled like DestinationsSort. */
 export function CurrencySwitcher({ className }: { className?: string }) {
   const router = useRouter();
-  const [code, setCode] = useState("USD");
-
-  // Hydrate from the cookie after mount so SSR and first client render match.
-  useEffect(() => setCode(readCookie()), []);
+  // Reads the cookie via useSyncExternalStore instead of hydrating it into
+  // state from an effect - SSR/first-paint use DEFAULT_CURRENCY either way,
+  // then this corrects to the real cookie value with no setState-in-effect.
+  const code = useSyncExternalStore(subscribeCurrency, readCurrencyCookie, getServerCurrencySnapshot);
 
   function onValueChange(next: string | null) {
-    const value = next ?? "USD";
-    setCode(value);
-    document.cookie = `currency=${value}; path=/; max-age=31536000; samesite=lax`;
+    writeCurrencyCookie(next ?? DEFAULT_CURRENCY);
     router.refresh();
   }
 
