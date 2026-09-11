@@ -6,6 +6,10 @@ import (
 	"flag"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"runtime/debug"
+	"syscall"
 	"time"
 
 	"github.com/technovizor/travel-agency/internal/auth"
@@ -15,6 +19,22 @@ import (
 	"github.com/technovizor/travel-agency/internal/httpapi"
 	"github.com/technovizor/travel-agency/internal/viator"
 )
+
+// safeGo runs fn in its own goroutine with a recover, so a panic in a
+// background job can't take the whole process down with it. Both jobs below
+// depend on external, untrusted responses (Viator, the ECB feed) - a
+// malformed one should log and move on, not kill the HTTP server serving
+// live traffic alongside them.
+func safeGo(name string, fn func()) {
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("panic in %s: %v\n%s", name, r, debug.Stack())
+			}
+		}()
+		fn()
+	}()
+}
 
 func main() {
 	seedOnly := flag.Bool("seed-only", false, "run migrations + seed, then exit")
@@ -52,18 +72,18 @@ func main() {
 	// calls to Viator), which is far longer than the health check's
 	// patience. A boot that's already synced skips the network entirely and
 	// finishes in well under a second either way.
-	go func() {
+	safeGo("viator-sync", func() {
 		if err := database.SyncViatorTours(db, viatorClient); err != nil {
 			log.Printf("viator tour sync: %v", err)
 		}
-	}()
+	})
 	// Exchange rates: one quick ECB fetch, non-fatal. A failed fetch leaves
 	// the last-known table in place (empty only on a first boot with no net).
-	go func() {
+	safeGo("exchange-rate-refresh", func() {
 		if err := currency.Refresh(context.Background(), db); err != nil {
 			log.Printf("exchange-rate refresh: %v", err)
 		}
-	}()
+	})
 
 	srv := httpapi.NewServer(db, auth.NewIssuer(cfg.JWTSecret), httpapi.ExternalAPIs{
 		ViatorAPIKey:   cfg.ViatorAPIKey,
@@ -79,8 +99,24 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	log.Printf("API listening on :%s", cfg.Port)
-	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Fatalf("server: %v", err)
+	go func() {
+		log.Printf("API listening on :%s", cfg.Port)
+		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("server: %v", err)
+		}
+	}()
+
+	// Wait for the deploy/compose to ask us to stop, then drain in-flight
+	// requests (e.g. an in-progress POST /me/bookings) instead of cutting
+	// them off mid-response.
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	<-stop
+	log.Println("shutting down")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := httpServer.Shutdown(ctx); err != nil {
+		log.Printf("graceful shutdown: %v", err)
 	}
 }
