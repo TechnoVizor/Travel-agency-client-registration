@@ -93,6 +93,13 @@ type loginRequest struct {
 	Password string `json:"password"`
 }
 
+// dummyPasswordHash exists only so a login against a nonexistent email can
+// still run a bcrypt compare, burning roughly the same CPU time as a real
+// wrong-password attempt. Without it, "no such user" returns measurably
+// faster than "wrong password", letting an attacker enumerate registered
+// emails by response time alone.
+var dummyPasswordHash, _ = auth.HashPassword(randomToken())
+
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	var req loginRequest
 	if err := decodeJSON(r, &req); err != nil {
@@ -103,12 +110,17 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	var client models.Client
 	err := s.db.Preload("Preferences").Where("email = ?", req.Email).First(&client).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) || (err == nil && !auth.CheckPassword(client.PasswordHash, req.Password)) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		auth.CheckPassword(dummyPasswordHash, req.Password)
 		writeError(w, http.StatusUnauthorized, "incorrect email or password")
 		return
 	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "could not sign in")
+		return
+	}
+	if !auth.CheckPassword(client.PasswordHash, req.Password) {
+		writeError(w, http.StatusUnauthorized, "incorrect email or password")
 		return
 	}
 
