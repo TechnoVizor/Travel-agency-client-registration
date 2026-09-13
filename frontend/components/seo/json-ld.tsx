@@ -2,12 +2,31 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 type Json = Record<string, unknown>;
 
+// JSON.stringify doesn't escape "<", ">", "&", or the JS line/paragraph
+// separators, so a Viator-sourced string containing "</script>" could close
+// the tag early and inject markup. The unicode escapes below are equivalent
+// inside a JSON string and safe wherever this gets embedded. The line and
+// paragraph separator characters are built via fromCharCode rather than
+// typed literally, since JS treats them as real line terminators and won't
+// parse them inside a source file otherwise.
+const LINE_SEPARATOR = String.fromCharCode(8232);
+const PARAGRAPH_SEPARATOR = String.fromCharCode(8233);
+
+function jsonLdEscape(data: Json | Json[]): string {
+  return JSON.stringify(data)
+    .replaceAll("&", "\\u0026")
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll(LINE_SEPARATOR, "\\u2028")
+    .replaceAll(PARAGRAPH_SEPARATOR, "\\u2029");
+}
+
 /** Renders one or more schema.org nodes as a JSON-LD script tag. */
 export function JsonLd({ data }: { data: Json | Json[] }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdEscape(data) }}
     />
   );
 }
