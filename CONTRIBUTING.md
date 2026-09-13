@@ -31,6 +31,7 @@ Optional, needs a running stack (`docker compose … up`) and a one-time
 
 ```bash
 make e2e               # browser smoke sweep, all routes × light/dark + scroll
+make e2e-booking       # register -> reserve -> cancel, against a real client/booking
 ```
 
 ## Line endings
