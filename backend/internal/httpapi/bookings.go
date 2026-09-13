@@ -29,9 +29,7 @@ const (
 // catalog response.
 func bookingPriceInto(m map[string]any, code string, rate float64) {
 	priceInto(m, code, rate)
-	if tour, ok := m["tour"].(map[string]any); ok {
-		priceInto(tour, code, rate)
-	}
+	nestedTourPriceInto(m, code, rate)
 }
 
 // handleCreateBooking reserves a spot on a tour for the authenticated client.

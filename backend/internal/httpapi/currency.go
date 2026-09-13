@@ -36,6 +36,15 @@ func priceInto(m map[string]any, code string, rate float64) {
 	m["currency"] = code
 }
 
+// nestedTourPriceInto converts the priceCents of a response's embedded
+// "tour" object (WishlistItem, TripHistoryEntry, Booking all shape it this
+// way via withLocalizedTour) into `code`. No-op if there's no such key.
+func nestedTourPriceInto(m map[string]any, code string, rate float64) {
+	if tour, ok := m["tour"].(map[string]any); ok {
+		priceInto(tour, code, rate)
+	}
+}
+
 // handleExchangeRates returns the USD-based rate table (task #12). The
 // currency switcher (#31) reads it; response conversion (#13) uses the same
 // rows server-side.

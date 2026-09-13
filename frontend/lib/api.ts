@@ -4,6 +4,7 @@ import type {
   TripHistoryEntry,
   WishlistItem,
 } from "./types";
+import { readCurrencyCookie } from "./currency";
 
 // Browser-facing base (also used for <Image> host derivation in next.config).
 export const API_URL =
@@ -26,6 +27,19 @@ export class ApiError extends Error {
 }
 
 type ApiOptions = RequestInit & { token?: string };
+
+// The catalogue endpoints get ?currency= from a Server Component re-reading
+// the cookie on every request (see lib/catalog.ts) - but the client-only
+// /me/* endpoints below (bookings, wishlist, trip history) are fetched
+// straight from the browser, so they have to attach the current choice
+// themselves. useCurrency() (lib/currency.ts) is what makes the calling
+// component re-fetch when it changes.
+function withCurrency(path: string): string {
+  const code = readCurrencyCookie();
+  if (!code || code === "USD") return path;
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}currency=${encodeURIComponent(code)}`;
+}
 
 /** Thin fetch wrapper around the Go REST API. Usable from server or client. */
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
@@ -115,7 +129,7 @@ export const meApi = {
   },
 
   wishlist: {
-    list: (token: string) => api<WishlistItem[]>("/me/wishlist", { token }),
+    list: (token: string) => api<WishlistItem[]>(withCurrency("/me/wishlist"), { token }),
     add: (token: string, tourId: number) =>
       api(`/me/wishlist/${tourId}`, { method: "POST", token }),
     remove: (token: string, tourId: number) =>
@@ -123,21 +137,21 @@ export const meApi = {
   },
 
   trips: {
-    list: (token: string) => api<TripHistoryEntry[]>("/me/trips", { token }),
+    list: (token: string) => api<TripHistoryEntry[]>(withCurrency("/me/trips"), { token }),
   },
 
   bookings: {
-    list: (token: string) => api<Booking[]>("/me/bookings", { token }),
+    list: (token: string) => api<Booking[]>(withCurrency("/me/bookings"), { token }),
     create: (
       token: string,
       payload: { tourId: number; travelers: number; startDate: string },
     ) =>
-      api<Booking>("/me/bookings", {
+      api<Booking>(withCurrency("/me/bookings"), {
         method: "POST",
         token,
         body: JSON.stringify(payload),
       }),
     cancel: (token: string, id: number) =>
-      api<Booking>(`/me/bookings/${id}/cancel`, { method: "POST", token }),
+      api<Booking>(withCurrency(`/me/bookings/${id}/cancel`), { method: "POST", token }),
   },
 };

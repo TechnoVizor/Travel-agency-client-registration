@@ -230,9 +230,11 @@ func (s *Server) handleListWishlist(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	locale := resolveLocale(r)
+	code, rate := s.currencyOf(r)
 	out := make([]map[string]any, len(items))
 	for i, it := range items {
 		out[i] = withLocalizedTour(it, it.Tour, locale)
+		nestedTourPriceInto(out[i], code, rate)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -286,9 +288,11 @@ func (s *Server) handleListTrips(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	locale := resolveLocale(r)
+	code, rate := s.currencyOf(r)
 	out := make([]map[string]any, len(trips))
 	for i, t := range trips {
 		out[i] = withLocalizedTour(t, t.Tour, locale)
+		nestedTourPriceInto(out[i], code, rate)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

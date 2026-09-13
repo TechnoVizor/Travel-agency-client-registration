@@ -10,6 +10,7 @@ import { BookingCard } from "@/components/profile/booking-card";
 import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { buttonVariants } from "@/components/ui/button";
 import { meApi } from "@/lib/api";
+import { useCurrency } from "@/lib/currency";
 import { useSession } from "@/lib/session";
 import { useWishlist } from "@/lib/wishlist-context";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const { client, token, ready } = useSession();
   const { tourIds } = useWishlist();
+  const currency = useCurrency();
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
   const [trips, setTrips] = useState<TripHistoryEntry[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -50,12 +52,15 @@ export default function ProfilePage() {
     if (ready && client === null) router.replace("/login");
   }, [ready, client, router]);
 
+  // Re-fetches on a currency switch too: these are client-side reads (see
+  // withCurrency() in lib/api.ts), unlike the server-rendered catalogue
+  // pages, which just re-read the cookie on their own next request.
   useEffect(() => {
     if (!token) return;
     meApi.wishlist.list(token).then(setWishlist);
     meApi.trips.list(token).then(setTrips);
     meApi.bookings.list(token).then(setBookings);
-  }, [token]);
+  }, [token, currency]);
 
   const handleBookingCancelled = (updated: Booking) =>
     setBookings((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
