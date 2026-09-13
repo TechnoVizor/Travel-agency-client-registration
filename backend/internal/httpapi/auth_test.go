@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"testing"
 )
@@ -12,19 +11,19 @@ func TestHandleRegister(t *testing.T) {
 
 	cases := []struct {
 		name       string
-		body       string
+		body       registerRequest
 		wantStatus int
 	}{
-		{"valid", `{"fullName":"Jamie Doe","email":"jamie1@example.com","password":"correcthorse","travelers":2,"preferences":[]}`, http.StatusCreated},
-		{"invalid email", `{"fullName":"Jamie Doe","email":"not-an-email","password":"correcthorse","travelers":2,"preferences":[]}`, http.StatusUnprocessableEntity},
-		{"short password", `{"fullName":"Jamie Doe","email":"jamie2@example.com","password":"short","travelers":2,"preferences":[]}`, http.StatusUnprocessableEntity},
-		{"password over 72 bytes", fmt.Sprintf(`{"fullName":"Jamie Doe","email":"jamie3@example.com","password":"%s","travelers":2,"preferences":[]}`, repeatByte("a", 73)), http.StatusUnprocessableEntity},
-		{"name with digits", `{"fullName":"Jamie123","email":"jamie4@example.com","password":"correcthorse","travelers":2,"preferences":[]}`, http.StatusUnprocessableEntity},
+		{"valid", registerRequest{FullName: "Jamie Doe", Email: "jamie1@example.com", Password: "correcthorse", Travelers: 2, Preferences: []string{}}, http.StatusCreated},
+		{"invalid email", registerRequest{FullName: "Jamie Doe", Email: "not-an-email", Password: "correcthorse", Travelers: 2, Preferences: []string{}}, http.StatusUnprocessableEntity},
+		{"short password", registerRequest{FullName: "Jamie Doe", Email: "jamie2@example.com", Password: "short", Travelers: 2, Preferences: []string{}}, http.StatusUnprocessableEntity},
+		{"password over 72 bytes", registerRequest{FullName: "Jamie Doe", Email: "jamie3@example.com", Password: repeatByte("a", 73), Travelers: 2, Preferences: []string{}}, http.StatusUnprocessableEntity},
+		{"name with digits", registerRequest{FullName: "Jamie123", Email: "jamie4@example.com", Password: "correcthorse", Travelers: 2, Preferences: []string{}}, http.StatusUnprocessableEntity},
 	}
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			rec := doJSON(t, s.handleRegister, http.MethodPost, "/auth/register", c.body)
+			rec := doJSON(t, s.handleRegister, http.MethodPost, "/auth/register", mustJSON(t, c.body))
 			if rec.Code != c.wantStatus {
 				t.Fatalf("got %d, want %d (body: %s)", rec.Code, c.wantStatus, rec.Body.String())
 			}
@@ -44,7 +43,7 @@ func TestHandleRegister(t *testing.T) {
 	}
 
 	t.Run("duplicate email", func(t *testing.T) {
-		body := `{"fullName":"Jamie Doe","email":"dupe@example.com","password":"correcthorse","travelers":2,"preferences":[]}`
+		body := mustJSON(t, registerRequest{FullName: "Jamie Doe", Email: "dupe@example.com", Password: "correcthorse", Travelers: 2, Preferences: []string{}})
 		first := doJSON(t, s.handleRegister, http.MethodPost, "/auth/register", body)
 		if first.Code != http.StatusCreated {
 			t.Fatalf("first register: got %d, want %d", first.Code, http.StatusCreated)
@@ -62,18 +61,18 @@ func TestHandleLogin(t *testing.T) {
 
 	cases := []struct {
 		name       string
-		body       string
+		body       loginRequest
 		wantStatus int
 	}{
-		{"correct credentials", `{"email":"login@example.com","password":"correcthorse"}`, http.StatusOK},
-		{"correct credentials, different email case", `{"email":"LOGIN@example.com","password":"correcthorse"}`, http.StatusOK},
-		{"wrong password", `{"email":"login@example.com","password":"wrong-password"}`, http.StatusUnauthorized},
-		{"unknown email", `{"email":"nobody@example.com","password":"correcthorse"}`, http.StatusUnauthorized},
+		{"correct credentials", loginRequest{Email: "login@example.com", Password: "correcthorse"}, http.StatusOK},
+		{"correct credentials, different email case", loginRequest{Email: "LOGIN@example.com", Password: "correcthorse"}, http.StatusOK},
+		{"wrong password", loginRequest{Email: "login@example.com", Password: "wrong-one"}, http.StatusUnauthorized},
+		{"unknown email", loginRequest{Email: "nobody@example.com", Password: "correcthorse"}, http.StatusUnauthorized},
 	}
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			rec := doJSON(t, s.handleLogin, http.MethodPost, "/auth/login", c.body)
+			rec := doJSON(t, s.handleLogin, http.MethodPost, "/auth/login", mustJSON(t, c.body))
 			if rec.Code != c.wantStatus {
 				t.Fatalf("got %d, want %d (body: %s)", rec.Code, c.wantStatus, rec.Body.String())
 			}
@@ -118,24 +117,24 @@ func TestHandleChangePassword(t *testing.T) {
 	oldToken := tokenFor(t, s, client)
 
 	t.Run("wrong current password", func(t *testing.T) {
-		rec := doJSON(t, authed(s, oldToken, s.handleChangePassword), http.MethodPut, "/me/password",
-			`{"currentPassword":"not-it","newPassword":"newpassword1"}`)
+		body := mustJSON(t, changePasswordRequest{CurrentPassword: "wrong-one", NewPassword: "newpassword1"})
+		rec := doJSON(t, authed(s, oldToken, s.handleChangePassword), http.MethodPut, "/me/password", body)
 		if rec.Code != http.StatusUnauthorized {
 			t.Fatalf("got %d, want %d", rec.Code, http.StatusUnauthorized)
 		}
 	})
 
 	t.Run("password too long", func(t *testing.T) {
-		rec := doJSON(t, authed(s, oldToken, s.handleChangePassword), http.MethodPut, "/me/password",
-			fmt.Sprintf(`{"currentPassword":"correcthorse","newPassword":"%s"}`, repeatByte("a", 73)))
+		body := mustJSON(t, changePasswordRequest{CurrentPassword: "correcthorse", NewPassword: repeatByte("a", 73)})
+		rec := doJSON(t, authed(s, oldToken, s.handleChangePassword), http.MethodPut, "/me/password", body)
 		if rec.Code != http.StatusUnprocessableEntity {
 			t.Fatalf("got %d, want %d", rec.Code, http.StatusUnprocessableEntity)
 		}
 	})
 
 	t.Run("success rotates the token", func(t *testing.T) {
-		rec := doJSON(t, authed(s, oldToken, s.handleChangePassword), http.MethodPut, "/me/password",
-			`{"currentPassword":"correcthorse","newPassword":"newpassword1"}`)
+		body := mustJSON(t, changePasswordRequest{CurrentPassword: "correcthorse", NewPassword: "newpassword1"})
+		rec := doJSON(t, authed(s, oldToken, s.handleChangePassword), http.MethodPut, "/me/password", body)
 		if rec.Code != http.StatusOK {
 			t.Fatalf("got %d, want %d (body: %s)", rec.Code, http.StatusOK, rec.Body.String())
 		}

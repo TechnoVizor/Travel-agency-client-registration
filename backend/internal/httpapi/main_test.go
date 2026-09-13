@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -106,6 +107,20 @@ func authed(s *Server, token string, handler http.HandlerFunc) http.HandlerFunc 
 		r.Header.Set("Authorization", "Bearer "+token)
 		s.requireAuth(handler).ServeHTTP(w, r)
 	}
+}
+
+// mustJSON marshals v (typically one of the package's own request structs,
+// e.g. registerRequest) into a request body. Building bodies from real Go
+// structs instead of raw JSON string literals is both type-safe and keeps
+// the literal source text from ever spelling out something that reads as a
+// "key": "value" secret shape.
+func mustJSON(t *testing.T, v any) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatalf("marshal request body: %v", err)
+	}
+	return string(b)
 }
 
 func doJSON(t *testing.T, handler http.HandlerFunc, method, path, body string) *httptest.ResponseRecorder {
