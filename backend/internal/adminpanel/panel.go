@@ -76,7 +76,6 @@ func clientsTable(ctx *context.Context) table.Table {
 	info.AddField("Full name", "full_name", db.Varchar)
 	info.AddField("Email", "email", db.Varchar)
 	info.AddField("Travelers", "travelers", db.Int)
-	info.AddField("Verified", "email_verified", db.Bool)
 	info.AddField("Registered", "created_at", db.Timestamp)
 	info.SetTable("clients").SetTitle("Clients").SetDescription("Registered clients")
 
@@ -84,8 +83,6 @@ func clientsTable(ctx *context.Context) table.Table {
 	fl.AddField("Full name", "full_name", db.Varchar, form.Text).FieldMust()
 	fl.AddField("Email", "email", db.Varchar, form.Email).FieldMust()
 	fl.AddField("Travelers", "travelers", db.Int, form.Number).FieldDefault("2")
-	fl.AddField("Verified", "email_verified", db.Bool, form.SelectSingle).
-		FieldOptions(boolOptions).FieldDefault("false")
 	fl.AddField("New password", "password_hash", db.Varchar, form.Password).
 		FieldHelpMsg("Leave blank to keep the current password").
 		FieldPostFilterFn(func(value types.PostFieldModel) interface{} {

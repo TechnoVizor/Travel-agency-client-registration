@@ -78,11 +78,10 @@ func seedDemoClient(db *gorm.DB) error {
 		return err
 	}
 	demo := models.Client{
-		FullName:      "Jamie Rivera",
-		Email:         "jamie@example.com",
-		PasswordHash:  hash,
-		Travelers:     2,
-		EmailVerified: true,
+		FullName:     "Jamie Rivera",
+		Email:        "jamie@example.com",
+		PasswordHash: hash,
+		Travelers:    2,
 		Preferences: []models.Preference{
 			{Key: "beach"},
 			{Key: "culture"},

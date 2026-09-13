@@ -75,7 +75,6 @@ export type Client = {
   fullName: string;
   email: string;
   travelers: number;
-  emailVerified: boolean;
   avatarUrl: string;
   preferences?: Preference[];
   createdAt: string;
