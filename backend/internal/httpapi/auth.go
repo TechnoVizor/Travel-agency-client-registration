@@ -68,12 +68,11 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	}
 
 	client := models.Client{
-		FullName:          req.FullName,
-		Email:             req.Email,
-		PasswordHash:      hash,
-		Travelers:         req.Travelers,
-		VerificationToken: randomToken(),
-		Preferences:       prefs,
+		FullName:     req.FullName,
+		Email:        req.Email,
+		PasswordHash: hash,
+		Travelers:    req.Travelers,
+		Preferences:  prefs,
 	}
 
 	if err := s.db.Create(&client).Error; err != nil {
