@@ -11,6 +11,7 @@ import { JournalCard } from "@/components/home/journal-card";
 import { DestinationCarousel } from "@/components/home/destination-carousel";
 import { NearbySection } from "@/components/home/nearby-section";
 import { WhyStrip } from "@/components/home/why-strip";
+import { TrustMetrics } from "@/components/home/trust-metrics";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
@@ -95,6 +96,10 @@ export default async function Home() {
 
       <div className="mt-16">
         <WhyStrip />
+      </div>
+
+      <div className="mt-16">
+        <TrustMetrics />
       </div>
 
       <CtaBand />

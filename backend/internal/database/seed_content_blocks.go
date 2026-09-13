@@ -126,6 +126,13 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("home", "mapPrompt", "Allow location access to see trips near you"),
 		cb("home", "mapEnable", "Enable location"),
 		cb("home", "mapUnavailable", "Location unavailable, showing Lisbon"),
+		cb("home", "trustTitle", "Farhaven by the numbers"),
+		cb("home", "trustStats", []map[string]string{
+			{"value": "12,000+", "label": "Travelers hosted"},
+			{"value": "170+", "label": "Tours available"},
+			{"value": "46", "label": "Countries covered"},
+			{"value": "10", "label": "Avg. group size"},
+		}),
 
 		cb("search", "where", "Where"),
 		cb("search", "when", "When"),
