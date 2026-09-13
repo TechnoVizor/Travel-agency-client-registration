@@ -2,7 +2,9 @@
 
 ## Branches
 
-- `main` - the only branch. Commit work directly to it; keep it deployable.
+- `dev` - active development. Commit work directly to it.
+- `main` - deployable snapshot. Updated only by merging `dev` into it
+  (PR or fast-forward merge), never by committing to it directly.
 
 ## Local setup
 
