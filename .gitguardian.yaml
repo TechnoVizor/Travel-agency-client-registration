@@ -1,0 +1,8 @@
+version: 2
+secret:
+  # Table-driven handler tests build request bodies with fields like
+  # "password"/"currentPassword" - GitGuardian's generic-password detector
+  # flags those key:value shapes regardless of content, even placeholder
+  # values like "not-it" or "correcthorse". Not a real secret path.
+  ignored_paths:
+    - "**/*_test.go"
