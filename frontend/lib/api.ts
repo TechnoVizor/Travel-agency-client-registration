@@ -76,14 +76,6 @@ export const inquiriesApi = {
     api("/inquiries", { method: "POST", body: JSON.stringify(payload) }),
 };
 
-export const translateApi = {
-  translate: (payload: { text: string; source: string; target: string }) =>
-    api<{ text: string; source: string; target: string; provider: string }>(
-      "/translate",
-      { method: "POST", body: JSON.stringify(payload) },
-    ),
-};
-
 export const meApi = {
   // Changing the password bumps the account's token_version server-side,
   // invalidating every previously issued token including the one this
