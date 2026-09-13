@@ -12,7 +12,7 @@ import (
 
 // SupportedLocales is the set the API will serve. Add a code here once its
 // translations exist in the DB.
-var SupportedLocales = []string{"en"}
+var SupportedLocales = []string{"en", "ru", "lv"}
 
 const defaultLocale = "en"
 

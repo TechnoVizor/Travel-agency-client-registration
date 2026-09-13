@@ -18,9 +18,11 @@ const BENTO_SPAN = [
 export function ExperienceCard({
   experience,
   index,
+  newLabel,
 }: {
   experience: Experience;
   index: number;
+  newLabel: string;
 }) {
   return (
     <article
@@ -37,7 +39,7 @@ export function ExperienceCard({
 
         {experience.isNew && (
           <span className="absolute left-3 top-3 rounded-full bg-popover px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.32px] text-ink shadow-float">
-            New
+            {newLabel}
           </span>
         )}
 

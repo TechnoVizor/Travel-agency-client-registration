@@ -17,7 +17,8 @@ import { SearchDockProvider } from "@/lib/search-dock-context";
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
+  // latin-ext covers Latvian's extended diacritics, cyrillic covers Russian.
+  subsets: ["latin", "latin-ext", "cyrillic"],
   display: "swap",
 });
 

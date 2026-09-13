@@ -51,20 +51,25 @@ function withQuery(path: string, ...parts: string[]): string {
 
 export const getTours = async (sort?: string) =>
   safe<Tour[]>(
-    withQuery("/tours", sort ? `sort=${sort}` : "", await currencyParam()),
+    withQuery(
+      "/tours",
+      sort ? `sort=${sort}` : "",
+      `locale=${await getLocale()}`,
+      await currencyParam(),
+    ),
     sort && FALLBACK_SORTERS[sort]
       ? [...FALLBACK_TOURS].sort(FALLBACK_SORTERS[sort])
       : FALLBACK_TOURS,
   );
 export const getFeaturedTours = async () =>
   safe<Tour[]>(
-    withQuery("/tours", "featured=true", await currencyParam()),
+    withQuery("/tours", "featured=true", `locale=${await getLocale()}`, await currencyParam()),
     FALLBACK_TOURS.filter((t) => t.featured),
   );
-export const getExperiences = () =>
-  safe<Experience[]>("/experiences", FALLBACK_EXPERIENCES);
-export const getJournal = () =>
-  safe<JournalPost[]>("/journal", FALLBACK_JOURNAL);
+export const getExperiences = async () =>
+  safe<Experience[]>(withQuery("/experiences", `locale=${await getLocale()}`), FALLBACK_EXPERIENCES);
+export const getJournal = async () =>
+  safe<JournalPost[]>(withQuery("/journal", `locale=${await getLocale()}`), FALLBACK_JOURNAL);
 
 /** Wikipedia blurb for a destination. Undefined when the city can't be
  * resolved or the API is unreachable - callers just hide the section. */

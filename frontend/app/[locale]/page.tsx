@@ -67,7 +67,12 @@ export default async function Home() {
             <SectionHeading title={t("newExperiences")} />
             <div className="grid auto-rows-[200px] grid-flow-dense grid-cols-2 gap-4 sm:grid-cols-4 sm:auto-rows-[220px]">
               {experiences.map((experience, index) => (
-                <ExperienceCard key={experience.id} experience={experience} index={index} />
+                <ExperienceCard
+                  key={experience.id}
+                  experience={experience}
+                  index={index}
+                  newLabel={t("newBadge")}
+                />
               ))}
             </div>
           </section>

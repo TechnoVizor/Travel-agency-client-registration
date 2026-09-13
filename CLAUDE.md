@@ -106,9 +106,19 @@ The backend flattens per-request in `httpapi/i18n.go`:
 (`frontend/i18n/routing.ts`) are two independent hardcoded lists — adding a
 locale means updating both, plus seeding `translations["<code>"]` /
 `content_blocks` rows for it. Full rationale and the phased rollout plan:
-`docs/i18n-jsonb-content-design.md` (P0–P6 shipped; P7 = adding a second
-locale, intentionally not scheduled yet — when it happens it'll be Russian
-(`ru`) and Latvian (`lv`); ignore the doc's `es` placeholder example).
+`docs/i18n-jsonb-content-design.md` (P0–P7 shipped: `en`/`ru`/`lv` are all
+live, with a header `LanguageSwitcher` next to `CurrencySwitcher`
+(`frontend/components/site/language-switcher.tsx`); ignore the doc's `es`
+placeholder example). One deliberate gap: Tour content stays English-only
+in every locale, because it's synced live from Viator (`seed_viator_tours.go`,
+still using the locale-less `en()` wrapper) rather than hand-curated —
+`localized()`'s per-field fallback to "en" means this degrades gracefully
+rather than erroring, but a tour's title/summary/itinerary will read in
+English even on `/ru` or `/lv`. `destinations.cities[].city` (a
+`content_blocks` value) is also kept in English in every locale on purpose:
+it doubles as the `?where=` filter value matched against that English
+`tour.title`/`tour.country`, so translating it would silently break the
+destination-browsing filter for ru/lv visitors.
 
 Non-catalog UI copy — nav, footer, buttons, empty states, error strings,
 everything that isn't Tour/Experience/JournalPost content — lives in the
