@@ -23,6 +23,17 @@ const (
 	bookingDateLayout   = "2006-01-02"
 )
 
+// bookingPriceInto converts a serialized booking's own priceCents (the
+// party's total) and its nested tour's priceCents (the per-person rate)
+// into the caller's requested currency, same conversion as every other
+// catalog response.
+func bookingPriceInto(m map[string]any, code string, rate float64) {
+	priceInto(m, code, rate)
+	if tour, ok := m["tour"].(map[string]any); ok {
+		priceInto(tour, code, rate)
+	}
+}
+
 // handleCreateBooking reserves a spot on a tour for the authenticated client.
 // No payment is taken here - staff confirm or cancel the reservation from
 // the admin panel (matches the tour page's "not charged yet" copy).
@@ -40,7 +51,7 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var tour models.Tour
-	if err := s.db.Select("id").First(&tour, req.TourID).Error; err != nil {
+	if err := s.db.Select("id", "price_cents").First(&tour, req.TourID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			writeError(w, http.StatusNotFound, "tour not found")
 			return
@@ -65,10 +76,11 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 	}
 
 	booking := models.Booking{
-		ClientID:  clientID,
-		TourID:    tour.ID,
-		Travelers: req.Travelers,
-		StartDate: req.StartDate,
+		ClientID:   clientID,
+		TourID:     tour.ID,
+		Travelers:  req.Travelers,
+		StartDate:  req.StartDate,
+		PriceCents: tour.PriceCents * req.Travelers,
 	}
 	if err := s.db.Create(&booking).Error; err != nil {
 		if isUniqueViolation(err) {
@@ -83,7 +95,10 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load booking")
 		return
 	}
-	writeJSON(w, http.StatusCreated, withLocalizedTour(booking, booking.Tour, resolveLocale(r)))
+	m := withLocalizedTour(booking, booking.Tour, resolveLocale(r))
+	code, rate := s.currencyOf(r)
+	bookingPriceInto(m, code, rate)
+	writeJSON(w, http.StatusCreated, m)
 }
 
 // handleListBookings returns the authenticated client's reservations,
@@ -100,9 +115,11 @@ func (s *Server) handleListBookings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	locale := resolveLocale(r)
+	code, rate := s.currencyOf(r)
 	out := make([]map[string]any, len(bookings))
 	for i, b := range bookings {
 		out[i] = withLocalizedTour(b, b.Tour, locale)
+		bookingPriceInto(out[i], code, rate)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -152,5 +169,8 @@ func (s *Server) handleCancelBooking(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load booking")
 		return
 	}
-	writeJSON(w, http.StatusOK, withLocalizedTour(booking, booking.Tour, resolveLocale(r)))
+	m := withLocalizedTour(booking, booking.Tour, resolveLocale(r))
+	code, rate := s.currencyOf(r)
+	bookingPriceInto(m, code, rate)
+	writeJSON(w, http.StatusOK, m)
 }

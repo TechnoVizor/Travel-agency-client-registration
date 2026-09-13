@@ -102,6 +102,11 @@ export function BookingPanel({
               date: formatBookingDate(booking.startDate),
             })}
           </p>
+          <p className="mt-2 text-sm font-semibold text-ink">
+            {t("bookingConfirmedTotal", {
+              total: formatPrice(booking.priceCents, booking.currency ?? currency),
+            })}
+          </p>
         </div>
       ) : !ready ? null : client && token ? (
         <div className="mt-4 grid gap-3">

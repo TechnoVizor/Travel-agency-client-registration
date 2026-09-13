@@ -109,6 +109,9 @@ export type Booking = {
   /** ISO yyyy-mm-dd */
   startDate: string;
   status: "pending" | "confirmed" | "cancelled";
+  /** Total for the party (tour.priceCents * travelers). Minor units of `currency`. */
+  priceCents: number;
+  currency?: string;
   createdAt: string;
 };
 

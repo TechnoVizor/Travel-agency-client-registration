@@ -156,14 +156,20 @@ func (TripHistoryEntry) TableName() string { return "trip_history" }
 // through POST /me/bookings; there's no online payment yet, so staff
 // confirm or cancel it from the admin panel.
 type Booking struct {
-	ID        uint      `gorm:"primaryKey" json:"id"`
-	ClientID  uint      `gorm:"index;not null" json:"clientId"`
-	TourID    uint      `gorm:"not null" json:"tourId"`
-	Tour      Tour      `json:"tour"`
-	Travelers int       `gorm:"not null;default:1" json:"travelers"`
-	StartDate string    `gorm:"size:10;not null" json:"startDate"`                // ISO yyyy-mm-dd
-	Status    string    `gorm:"size:20;not null;default:'pending'" json:"status"` // pending|confirmed|cancelled
-	CreatedAt time.Time `json:"createdAt"`
+	ID        uint   `gorm:"primaryKey" json:"id"`
+	ClientID  uint   `gorm:"index;not null" json:"clientId"`
+	TourID    uint   `gorm:"not null" json:"tourId"`
+	Tour      Tour   `json:"tour"`
+	Travelers int    `gorm:"not null;default:1" json:"travelers"`
+	StartDate string `gorm:"size:10;not null" json:"startDate"`                // ISO yyyy-mm-dd
+	Status    string `gorm:"size:20;not null;default:'pending'" json:"status"` // pending|confirmed|cancelled
+	// PriceCents is the total for the whole party (tour.PriceCents *
+	// Travelers), snapshotted at booking time so a later change to the
+	// tour's price doesn't rewrite the price of an existing reservation.
+	// Always USD; converted to the caller's ?currency= at response time,
+	// same as every other priceCents field (see httpapi/currency.go).
+	PriceCents int       `gorm:"not null;default:0" json:"priceCents"`
+	CreatedAt  time.Time `json:"createdAt"`
 }
 
 // ExchangeRate is one "1 USD = Rate <Code>" factor, refreshed daily from

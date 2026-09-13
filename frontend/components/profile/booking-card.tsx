@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { PhotoPlate } from "@/components/photo-plate";
 import { ApiError, meApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Booking } from "@/lib/types";
 
@@ -77,7 +78,8 @@ export function BookingCard({
           {t("bookingDeparts", { date: formatDate(booking.startDate) })}
         </p>
         <p className="text-xs text-ink-muted">
-          {t("bookingTravelers", { count: booking.travelers })}
+          {t("bookingTravelers", { count: booking.travelers })} ·{" "}
+          {t("bookingTotal", { total: formatPrice(booking.priceCents, booking.currency) })}
         </p>
       </div>
 
