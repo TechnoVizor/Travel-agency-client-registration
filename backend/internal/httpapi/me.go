@@ -3,6 +3,7 @@ package httpapi
 import (
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -30,6 +31,29 @@ func publicAPIURL() string {
 		return strings.TrimRight(v, "/")
 	}
 	return "http://localhost:8080"
+}
+
+// avatarFilename extracts the on-disk filename from a stored avatar URL, or
+// "" if url is empty or isn't one of our own uploads (nothing to clean up).
+func avatarFilename(url string) string {
+	prefix := publicAPIURL() + "/uploads/avatars/"
+	if url == "" || !strings.HasPrefix(url, prefix) {
+		return ""
+	}
+	return strings.TrimPrefix(url, prefix)
+}
+
+// deleteAvatarFile removes the on-disk file behind a stored avatar URL, if
+// any. Called after a client's avatar_url has moved on to something else
+// (new upload or reset), so the old file doesn't linger in avatarDir forever.
+func deleteAvatarFile(url string) {
+	name := avatarFilename(url)
+	if name == "" {
+		return
+	}
+	if err := os.Remove(filepath.Join(avatarDir, name)); err != nil && !os.IsNotExist(err) {
+		log.Printf("orphan avatar %s: %v", name, err)
+	}
 }
 
 // handleUploadAvatar accepts a multipart "avatar" file, saves it, and points
@@ -83,11 +107,18 @@ func (s *Server) handleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var client models.Client
+	if err := s.db.Select("avatar_url").First(&client, id).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update profile")
+		return
+	}
+
 	url := publicAPIURL() + "/uploads/avatars/" + filename
 	if err := s.db.Model(&models.Client{}).Where("id = ?", id).Update("avatar_url", url).Error; err != nil {
 		writeError(w, http.StatusInternalServerError, "could not update profile")
 		return
 	}
+	deleteAvatarFile(client.AvatarURL)
 	writeJSON(w, http.StatusOK, map[string]string{"avatarUrl": url})
 }
 
@@ -98,10 +129,16 @@ func (s *Server) handleResetAvatar(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "not authenticated")
 		return
 	}
+	var client models.Client
+	if err := s.db.Select("avatar_url").First(&client, id).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not update profile")
+		return
+	}
 	if err := s.db.Model(&models.Client{}).Where("id = ?", id).Update("avatar_url", "").Error; err != nil {
 		writeError(w, http.StatusInternalServerError, "could not update profile")
 		return
 	}
+	deleteAvatarFile(client.AvatarURL)
 	writeJSON(w, http.StatusOK, map[string]string{"avatarUrl": ""})
 }
 
@@ -121,8 +158,8 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	if len(req.NewPassword) < 8 {
-		writeError(w, http.StatusUnprocessableEntity, "new password must be at least 8 characters")
+	if len(req.NewPassword) < 8 || len(req.NewPassword) > 72 {
+		writeError(w, http.StatusUnprocessableEntity, "new password must be between 8 and 72 characters")
 		return
 	}
 

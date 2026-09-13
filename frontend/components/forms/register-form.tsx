@@ -9,7 +9,15 @@ import { Field } from "@/components/forms/field";
 import { GoogleButton } from "@/components/forms/google-button";
 import { authApi, ApiError } from "@/lib/api";
 import { saveSession } from "@/lib/session";
-import { isEmail, isValidName, sanitizeName, type FieldErrors } from "@/lib/validation";
+import {
+  isEmail,
+  isValidName,
+  passwordByteLength,
+  sanitizeName,
+  PASSWORD_MAX_BYTES,
+  PASSWORD_MIN_LENGTH,
+  type FieldErrors,
+} from "@/lib/validation";
 
 export function RegisterForm({
   defaultTour,
@@ -33,7 +41,8 @@ export function RegisterForm({
     if (!trimmedName) next.fullName = t("errNameRequired");
     else if (!isValidName(trimmedName)) next.fullName = t("errNameLetters");
     if (!isEmail(email)) next.email = t("errEmail");
-    if (password.length < 8) next.password = t("errPasswordShort");
+    if (password.length < PASSWORD_MIN_LENGTH) next.password = t("errPasswordShort");
+    else if (passwordByteLength(password) > PASSWORD_MAX_BYTES) next.password = t("errPasswordLong");
     setErrors(next);
     return Object.keys(next).length === 0;
   }

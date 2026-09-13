@@ -4,6 +4,17 @@ export function isEmail(value: string): boolean {
   return EMAIL_RE.test(value.trim());
 }
 
+// bcrypt (used server-side) silently truncates/errors past 72 bytes, so this
+// mirrors the backend's boundary. Byte length, not `.length` (UTF-16 code
+// units), since a password full of multi-byte characters can be under the
+// character count but over the byte limit bcrypt actually enforces.
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_BYTES = 72;
+
+export function passwordByteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
 export type FieldErrors = Record<string, string>;
 
 // Mirrors the link-drop heuristic the API applies server-side, so obvious

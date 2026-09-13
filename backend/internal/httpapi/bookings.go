@@ -71,6 +71,10 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 		StartDate: req.StartDate,
 	}
 	if err := s.db.Create(&booking).Error; err != nil {
+		if isUniqueViolation(err) {
+			writeError(w, http.StatusConflict, "you already have a booking for this tour on this date")
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "could not save your booking")
 		return
 	}

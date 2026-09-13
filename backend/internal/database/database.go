@@ -21,7 +21,20 @@ func Migrate(db *gorm.DB) error {
 	if err := db.AutoMigrate(models.AllModels()...); err != nil {
 		return err
 	}
-	return dropDeprecatedColumns(db)
+	if err := dropDeprecatedColumns(db); err != nil {
+		return err
+	}
+	return addBookingUniqueIndex(db)
+}
+
+// addBookingUniqueIndex stops a double-click or retried submit from creating
+// duplicate bookings for the same client/tour/date. Partial indexes aren't
+// expressible via GORM struct tags, so this runs explicitly; cancelled
+// bookings are excluded so a client can still rebook after cancelling.
+func addBookingUniqueIndex(db *gorm.DB) error {
+	return db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS ux_bookings_client_tour_date
+		ON bookings (client_id, tour_id, start_date)
+		WHERE status <> 'cancelled'`).Error
 }
 
 // dropDeprecatedColumns removes the read-fallback string columns that used
