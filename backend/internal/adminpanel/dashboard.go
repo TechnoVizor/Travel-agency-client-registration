@@ -47,23 +47,26 @@ new Chart(document.getElementById('%s'), {
 // Registered via engine.HTML("GET", "/admin/dashboard", adminpanel.NewDashboard(db)).
 func NewDashboard(db *gorm.DB) func(ctx *context.Context) (types.Panel, error) {
 	return func(ctx *context.Context) (types.Panel, error) {
-		var clientCount, tourCount, inquiryCount int64
+		var clientCount, tourCount, inquiryCount, subscriberCount int64
 		db.Table("clients").Count(&clientCount)
 		db.Table("tours").Count(&tourCount)
 		db.Table("inquiries").Count(&inquiryCount)
+		db.Table("newsletter_subscribers").Count(&subscriberCount)
 
 		components_ := tmpl.Default(ctx)
 		col := components_.Col()
-		boxSize := types.Size(4, 4, 4).XS(12)
+		boxSize := types.Size(3, 3, 3).XS(12)
 
 		box1 := infobox.New().SetText("Clients").SetColor("aqua").SetNumber(htmltemplate.HTML(fmt.Sprintf("%d", clientCount))).SetIcon("fa fa-users").GetContent()
 		box2 := infobox.New().SetText("Tours").SetColor("green").SetNumber(htmltemplate.HTML(fmt.Sprintf("%d", tourCount))).SetIcon("fa fa-map").GetContent()
 		box3 := infobox.New().SetText("Inquiries").SetColor("yellow").SetNumber(htmltemplate.HTML(fmt.Sprintf("%d", inquiryCount))).SetIcon("fa fa-envelope").GetContent()
+		box4 := infobox.New().SetText("Newsletter subscribers").SetColor("red").SetNumber(htmltemplate.HTML(fmt.Sprintf("%d", subscriberCount))).SetIcon("fa fa-paper-plane").GetContent()
 
 		infoRow := components_.Row().SetContent(
 			col.SetSize(boxSize).SetContent(box1).GetContent() +
 				col.SetSize(boxSize).SetContent(box2).GetContent() +
-				col.SetSize(boxSize).SetContent(box3).GetContent(),
+				col.SetSize(boxSize).SetContent(box3).GetContent() +
+				col.SetSize(boxSize).SetContent(box4).GetContent(),
 		).GetContent()
 
 		type tourRow struct {

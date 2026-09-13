@@ -41,5 +41,21 @@ didn't scroll.
 Exit code is non-zero on any failure. `E2E_CHROME=/path/to/chrome` overrides
 the bundled browser.
 
-Not a full flow suite yet (no auth, booking, forms) — those are the TODO for
-`#54`.
+Not a full flow suite (no auth, forms) — `smoke.mjs` is a read-only sweep.
+
+## `booking.mjs` (#54)
+
+```
+npm --prefix e2e run booking      # against http://localhost:3000
+```
+
+or `make e2e-booking` from the repo root. Registers a throwaway client
+(timestamped email, so it's safe to run repeatedly against the same
+database - no cleanup needed), then drives the real booking flow:
+
+1. `/register` — create the account (auto-signs in, no email verification)
+2. `/tours/santorini-caldera` — reserve with the default date/travelers
+3. `/profile` — the booking shows up under "Your bookings", status Pending
+4. Cancel it from the profile, confirm the status flips to Cancelled
+
+Exit code is non-zero if any step fails or the page throws.

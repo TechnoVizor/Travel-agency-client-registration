@@ -76,6 +76,11 @@ export const inquiriesApi = {
     api("/inquiries", { method: "POST", body: JSON.stringify(payload) }),
 };
 
+export const newsletterApi = {
+  subscribe: (payload: { email: string; website?: string }) =>
+    api("/newsletter", { method: "POST", body: JSON.stringify(payload) }),
+};
+
 export const meApi = {
   // Changing the password bumps the account's token_version server-side,
   // invalidating every previously issued token including the one this

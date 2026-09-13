@@ -5,6 +5,7 @@
   "description": "Browser smoke sweep for the Farhaven web app (runs from the host against a running stack).",
   "scripts": {
     "smoke": "node smoke.mjs",
+    "booking": "node booking.mjs",
     "setup": "playwright install chromium"
   },
   "devDependencies": {

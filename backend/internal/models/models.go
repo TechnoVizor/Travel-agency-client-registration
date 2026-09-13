@@ -119,6 +119,15 @@ type Inquiry struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
+// NewsletterSubscriber is an email address captured via the footer signup
+// form. UniqueIndex on Email so a repeat submission of the same address is
+// a harmless no-op rather than a duplicate row.
+type NewsletterSubscriber struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	Email     string    `gorm:"size:255;not null;uniqueIndex" json:"email"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
 // WishlistItem is a tour a client has saved for later.
 type WishlistItem struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
@@ -176,6 +185,7 @@ func AllModels() []any {
 		&JournalPost{},
 		&ContentBlock{},
 		&Inquiry{},
+		&NewsletterSubscriber{},
 		&WishlistItem{},
 		&TripHistoryEntry{},
 		&Booking{},

@@ -271,6 +271,14 @@
       "Terms",
       "Sitemap"
     ],
+    "newsletterButton": "Subscribe",
+    "newsletterDone": "You're subscribed — welcome aboard.",
+    "newsletterError": "Something went wrong. Try again.",
+    "newsletterHoneypotLabel": "Leave this field empty",
+    "newsletterPlaceholder": "you@example.com",
+    "newsletterSending": "Subscribing…",
+    "newsletterSubtitle": "New itineraries and last-minute spots, a couple of times a month.",
+    "newsletterTitle": "Get trip ideas in your inbox",
     "tagline": "Small-group trips and tailor-made itineraries, planned by travelers who've been there."
   },
   "forms": {
@@ -371,12 +379,71 @@
     "mapEnable": "Enable location",
     "mapPrompt": "Allow location access to see trips near you",
     "mapUnavailable": "Location unavailable, showing Lisbon",
+    "newBadge": "New",
     "newExperiences": "New experiences",
     "popularDestinations": "Popular destinations",
     "popularTours": "Popular tours",
     "seeAll": "See all",
     "shortTripsSubtitle": "Weekend-length getaways you can book on short notice. See what's close by.",
     "shortTripsTitle": "Short trips near you",
+    "testimonials": [
+      {
+        "author": "Maren K.",
+        "quote": "Our guide knew every hidden trattoria in the city - nothing about this felt like a tour bus itinerary.",
+        "rating": "5",
+        "trip": "Tuscany Food & Wine Week"
+      },
+      {
+        "author": "Diego R.",
+        "quote": "Ten people, one van, and guides who'd clearly done this a hundred times. Best trip we've taken as a family.",
+        "rating": "5",
+        "trip": "Patagonia Trekking Circuit"
+      },
+      {
+        "author": "Priya S.",
+        "quote": "I've done group tours before and hated the pace. This was the first one that felt unhurried.",
+        "rating": "4",
+        "trip": "Kyoto & the Inland Sea"
+      },
+      {
+        "author": "Tomasz W.",
+        "quote": "No sales pitches, no gem shops, no forced souvenir stops. Just the places we actually wanted to see.",
+        "rating": "5",
+        "trip": "Moroccan Desert Traverse"
+      },
+      {
+        "author": "Fiona L.",
+        "quote": "Booked six weeks out and the itinerary was still adjusted for a closure we didn't even know about.",
+        "rating": "5",
+        "trip": "Icelandic Ring Road"
+      },
+      {
+        "author": "Aiden M.",
+        "quote": "Small group meant we actually got to know the other travelers. Already planning our next one.",
+        "rating": "4",
+        "trip": "Vietnam Coast to Highlands"
+      }
+    ],
+    "testimonialsTitle": "What travelers say",
+    "trustStats": [
+      {
+        "label": "Travelers hosted",
+        "value": "12,000+"
+      },
+      {
+        "label": "Tours available",
+        "value": "170+"
+      },
+      {
+        "label": "Countries covered",
+        "value": "46"
+      },
+      {
+        "label": "Avg. group size",
+        "value": "10"
+      }
+    ],
+    "trustTitle": "Farhaven by the numbers",
     "weekendTrips": "Weekend trips",
     "whyPoints": [
       {
@@ -464,6 +531,7 @@
     "destinations": "Destinations",
     "home": "Home",
     "journal": "Journal",
+    "language": "Language",
     "logIn": "Log in",
     "openMenu": "Open menu",
     "profile": "Profile",
@@ -743,6 +811,7 @@
     "gettingThere": "Getting there",
     "goodToKnow": "Good to know",
     "guestFavorite": "Guest favorite",
+    "howWasTrip": "How was the trip?",
     "included": "What's included",
     "leaveReview": "Leave a review",
     "leaveReviewNote": "You need an account to leave a review, and can post one per trip.",
@@ -754,7 +823,11 @@
     "payLater": "Reserve now, pay later",
     "perPerson": "/ person",
     "pickRating": "Pick a star rating first.",
+    "postReview": "Post review",
+    "postingAs": "Posting as {name}",
     "questions": "Questions?",
+    "rateOutOf": "Rate {value} out of 5",
+    "ratingValue": "{value} / 5",
     "readMoreWikipedia": "Read more on Wikipedia",
     "readReviewsOnViator": "Read reviews on Viator",
     "reserve": "Reserve",
@@ -764,11 +837,15 @@
     "reviewTooShort": "Add a few words about the trip.",
     "reviews": "Reviews",
     "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
-    "showLess": "Show less",
-    "showMoreDays": "{count, plural, one {Show # more day} other {Show # more days}}",
     "showMoreReviews": "Show {count} more reviews",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
     "signIn": "Sign in",
     "startDateLabel": "Start date",
+    "translateError": "Couldn't translate this review right now.",
+    "translateReview": "Translate",
+    "translatedFrom": "Translated from {lang}",
+    "translating": "Translating…",
     "travelersLabel": "Travelers",
     "valCancellation": "Free 48h",
     "valLanguages": "English",

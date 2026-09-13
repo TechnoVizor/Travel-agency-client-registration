@@ -106,6 +106,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		r.Get("/exchange-rates", s.handleExchangeRates)
 
 		r.Post("/inquiries", s.handleCreateInquiry)
+		r.Post("/newsletter", s.handleCreateNewsletterSubscriber)
 	})
 
 	return r
