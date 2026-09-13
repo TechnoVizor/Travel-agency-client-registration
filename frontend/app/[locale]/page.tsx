@@ -12,6 +12,7 @@ import { DestinationCarousel } from "@/components/home/destination-carousel";
 import { NearbySection } from "@/components/home/nearby-section";
 import { WhyStrip } from "@/components/home/why-strip";
 import { TrustMetrics } from "@/components/home/trust-metrics";
+import { ReviewsCarousel } from "@/components/home/reviews-carousel";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
 import { getTours, getExperiences, getJournal } from "@/lib/catalog";
@@ -31,6 +32,12 @@ export default async function Home() {
     getJournal(),
   ]);
   const cities = td.raw("cities") as DestinationCity[];
+  const testimonials = t.raw("testimonials") as {
+    quote: string;
+    author: string;
+    trip: string;
+    rating: string;
+  }[];
   const shortTrips = [...tours]
     .sort((a, b) => a.durationDays - b.durationDays)
     .slice(0, 3);
@@ -100,6 +107,10 @@ export default async function Home() {
 
       <div className="mt-16">
         <TrustMetrics />
+      </div>
+
+      <div className="mt-16 px-5 md:px-10 lg:px-20">
+        <ReviewsCarousel reviews={testimonials} title={t("testimonialsTitle")} />
       </div>
 
       <CtaBand />

@@ -133,6 +133,15 @@ func seedContentBlocks(db *gorm.DB) error {
 			{"value": "46", "label": "Countries covered"},
 			{"value": "10", "label": "Avg. group size"},
 		}),
+		cb("home", "testimonialsTitle", "What travelers say"),
+		cb("home", "testimonials", []map[string]string{
+			{"quote": "Our guide knew every hidden trattoria in the city - nothing about this felt like a tour bus itinerary.", "author": "Maren K.", "trip": "Tuscany Food & Wine Week", "rating": "5"},
+			{"quote": "Ten people, one van, and guides who'd clearly done this a hundred times. Best trip we've taken as a family.", "author": "Diego R.", "trip": "Patagonia Trekking Circuit", "rating": "5"},
+			{"quote": "I've done group tours before and hated the pace. This was the first one that felt unhurried.", "author": "Priya S.", "trip": "Kyoto & the Inland Sea", "rating": "4"},
+			{"quote": "No sales pitches, no gem shops, no forced souvenir stops. Just the places we actually wanted to see.", "author": "Tomasz W.", "trip": "Moroccan Desert Traverse", "rating": "5"},
+			{"quote": "Booked six weeks out and the itinerary was still adjusted for a closure we didn't even know about.", "author": "Fiona L.", "trip": "Icelandic Ring Road", "rating": "5"},
+			{"quote": "Small group meant we actually got to know the other travelers. Already planning our next one.", "author": "Aiden M.", "trip": "Vietnam Coast to Highlands", "rating": "4"},
+		}),
 
 		cb("search", "where", "Where"),
 		cb("search", "when", "When"),
