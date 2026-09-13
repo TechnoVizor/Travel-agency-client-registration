@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/technovizor/travel-agency/internal/cache"
 )
 
 // Wikipedia's REST summary endpoint is free and keyless. City summaries are
@@ -31,33 +31,7 @@ type citySummary struct {
 	WikipediaURL string `json:"wikipediaUrl,omitempty"`
 }
 
-type wikiCacheEntry struct {
-	summary   citySummary
-	expiresAt time.Time
-}
-
-type wikiSummaryCache struct {
-	mu    sync.Mutex
-	items map[string]wikiCacheEntry
-}
-
-func (c *wikiSummaryCache) get(key string) (citySummary, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	e, ok := c.items[key]
-	if !ok || time.Now().After(e.expiresAt) {
-		return citySummary{}, false
-	}
-	return e.summary, true
-}
-
-func (c *wikiSummaryCache) set(key string, s citySummary) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.items[key] = wikiCacheEntry{summary: s, expiresAt: time.Now().Add(wikiCacheTTL)}
-}
-
-var wikiCache = &wikiSummaryCache{items: make(map[string]wikiCacheEntry)}
+var wikiCache = cache.New[string, citySummary](wikiCacheTTL)
 
 // handleCitySummary returns a short Wikipedia summary for a city name, used
 // to enrich the destinations grid with real-world context. Public, no auth:
@@ -70,17 +44,13 @@ func (s *Server) handleCitySummary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	key := strings.ToLower(city)
-	if cached, ok := wikiCache.get(key); ok {
-		writeJSON(w, http.StatusOK, cached)
-		return
-	}
-
-	summary, err := fetchWikipediaSummary(r.Context(), city)
+	summary, err := wikiCache.GetOrLoad(key, func() (citySummary, error) {
+		return fetchWikipediaSummary(r.Context(), city)
+	})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, "could not load city summary")
 		return
 	}
-	wikiCache.set(key, summary)
 	writeJSON(w, http.StatusOK, summary)
 }
 

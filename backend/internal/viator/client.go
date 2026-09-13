@@ -20,8 +20,9 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
+
+	"github.com/technovizor/travel-agency/internal/cache"
 )
 
 const (
@@ -78,10 +79,10 @@ type ProductDetail struct {
 	Itinerary   []ItineraryStop
 }
 
-type productsCacheEntry struct {
-	experiences []Experience
-	expiresAt   time.Time
-}
+// destinationsCacheKey is the sole key of destinationsCache - the
+// /destinations payload is the same ~3k-row list for every caller, so it's
+// cached as one entry rather than per-city.
+const destinationsCacheKey = "all"
 
 // Client is a Viator Partner API client. Safe for concurrent use.
 type Client struct {
@@ -89,12 +90,8 @@ type Client struct {
 	baseURL    string
 	httpClient *http.Client
 
-	mu           sync.Mutex
-	destinations []Destination
-	destExpires  time.Time
-
-	productsMu    sync.Mutex
-	productsCache map[int]productsCacheEntry
+	destinationsCache *cache.TTLCache[string, []Destination]
+	productsCache     *cache.TTLCache[int, []Experience]
 }
 
 // NewClient builds a Client. apiKey may be empty - Available() reports
@@ -102,10 +99,11 @@ type Client struct {
 // through with no key.
 func NewClient(apiKey, baseURL string) *Client {
 	return &Client{
-		apiKey:        apiKey,
-		baseURL:       strings.TrimRight(baseURL, "/"),
-		httpClient:    &http.Client{Timeout: timeout},
-		productsCache: make(map[int]productsCacheEntry),
+		apiKey:            apiKey,
+		baseURL:           strings.TrimRight(baseURL, "/"),
+		httpClient:        &http.Client{Timeout: timeout},
+		destinationsCache: cache.New[string, []Destination](destinationsTTL),
+		productsCache:     cache.New[int, []Experience](productsTTL),
 	}
 }
 
@@ -159,63 +157,37 @@ func (c *Client) ResolveDestination(ctx context.Context, city string) (Destinati
 }
 
 func (c *Client) loadDestinations(ctx context.Context) ([]Destination, error) {
-	c.mu.Lock()
-	if len(c.destinations) > 0 && time.Now().Before(c.destExpires) {
-		defer c.mu.Unlock()
-		return c.destinations, nil
-	}
-	c.mu.Unlock()
+	return c.destinationsCache.GetOrLoad(destinationsCacheKey, func() ([]Destination, error) {
+		req, err := c.newRequest(ctx, http.MethodGet, "/destinations", nil)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.httpClient.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("viator destinations http %d", resp.StatusCode)
+		}
 
-	req, err := c.newRequest(ctx, http.MethodGet, "/destinations", nil)
-	if err != nil {
-		return nil, err
-	}
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("viator destinations http %d", resp.StatusCode)
-	}
-
-	var body struct {
-		Destinations []Destination `json:"destinations"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return nil, err
-	}
-
-	c.mu.Lock()
-	c.destinations = body.Destinations
-	c.destExpires = time.Now().Add(destinationsTTL)
-	c.mu.Unlock()
-	return body.Destinations, nil
+		var body struct {
+			Destinations []Destination `json:"destinations"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+			return nil, err
+		}
+		return body.Destinations, nil
+	})
 }
 
 // SearchExperiences lists real, bookable excursions for a destination, in
 // Viator's default relevance order - what the live /cities/:city/experiences
 // proxy shows. Cached: this is called on every page view of that endpoint.
 func (c *Client) SearchExperiences(ctx context.Context, dest Destination) ([]Experience, error) {
-	c.productsMu.Lock()
-	if entry, ok := c.productsCache[dest.DestinationID]; ok && time.Now().Before(entry.expiresAt) {
-		c.productsMu.Unlock()
-		return entry.experiences, nil
-	}
-	c.productsMu.Unlock()
-
-	out, err := c.searchProducts(ctx, dest.DestinationID, defaultPageSize, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	c.productsMu.Lock()
-	c.productsCache[dest.DestinationID] = productsCacheEntry{
-		experiences: out,
-		expiresAt:   time.Now().Add(productsTTL),
-	}
-	c.productsMu.Unlock()
-	return out, nil
+	return c.productsCache.GetOrLoad(dest.DestinationID, func() ([]Experience, error) {
+		return c.searchProducts(ctx, dest.DestinationID, defaultPageSize, nil)
+	})
 }
 
 // TopRatedExperiences returns a destination's top `count` products by

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/technovizor/travel-agency/internal/cache"
 )
 
 // Geoapify Places API (https://apidocs.geoapify.com/docs/places/) lists real
@@ -69,24 +70,17 @@ type hotelsResult struct {
 	Hotels []hotel `json:"hotels"`
 }
 
-type hotelsCacheEntry struct {
-	value     hotelsResult
-	expiresAt time.Time
-}
-
 type hotelsClient struct {
 	apiKey     string
 	httpClient *http.Client
-
-	mu    sync.Mutex
-	cache map[string]hotelsCacheEntry
+	cache      *cache.TTLCache[string, hotelsResult]
 }
 
 func newHotelsClient(apiKey string) *hotelsClient {
 	return &hotelsClient{
 		apiKey:     apiKey,
 		httpClient: &http.Client{Timeout: geoapifyTimeout},
-		cache:      make(map[string]hotelsCacheEntry),
+		cache:      cache.New[string, hotelsResult](geoapifyHotelsTTL),
 	}
 }
 
@@ -96,13 +90,12 @@ func (c *hotelsClient) available() bool { return c != nil && c.apiKey != "" }
 // only the cache key - Geoapify itself is queried by coordinates, not name.
 func (c *hotelsClient) searchHotels(ctx context.Context, city string, lat, lng float64) (hotelsResult, error) {
 	key := strings.ToLower(strings.TrimSpace(city))
-	c.mu.Lock()
-	if entry, ok := c.cache[key]; ok && time.Now().Before(entry.expiresAt) {
-		c.mu.Unlock()
-		return entry.value, nil
-	}
-	c.mu.Unlock()
+	return c.cache.GetOrLoad(key, func() (hotelsResult, error) {
+		return c.fetchHotels(ctx, lat, lng)
+	})
+}
 
+func (c *hotelsClient) fetchHotels(ctx context.Context, lat, lng float64) (hotelsResult, error) {
 	q := url.Values{
 		"categories": {"accommodation.hotel"},
 		"filter":     {fmt.Sprintf("circle:%f,%f,%d", lng, lat, geoapifyRadiusM)},
@@ -184,12 +177,7 @@ func (c *hotelsClient) searchHotels(ctx context.Context, city string, lat, lng f
 	}
 	wg.Wait()
 
-	out := hotelsResult{Hotels: hotels}
-
-	c.mu.Lock()
-	c.cache[key] = hotelsCacheEntry{value: out, expiresAt: time.Now().Add(geoapifyHotelsTTL)}
-	c.mu.Unlock()
-	return out, nil
+	return hotelsResult{Hotels: hotels}, nil
 }
 
 var (
