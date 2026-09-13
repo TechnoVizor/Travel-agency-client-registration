@@ -46,8 +46,8 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnprocessableEntity, "enter a valid email address")
 		return
 	}
-	if len(req.Password) < 8 {
-		writeError(w, http.StatusUnprocessableEntity, "use a password with at least 8 characters")
+	if len(req.Password) < 8 || len(req.Password) > 72 {
+		writeError(w, http.StatusUnprocessableEntity, "use a password between 8 and 72 characters")
 		return
 	}
 	if req.Travelers < 1 || req.Travelers > 12 {

@@ -121,8 +121,8 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	if len(req.NewPassword) < 8 {
-		writeError(w, http.StatusUnprocessableEntity, "new password must be at least 8 characters")
+	if len(req.NewPassword) < 8 || len(req.NewPassword) > 72 {
+		writeError(w, http.StatusUnprocessableEntity, "new password must be between 8 and 72 characters")
 		return
 	}
 

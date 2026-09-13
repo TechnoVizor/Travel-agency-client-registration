@@ -7,7 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
 import { ApiError, meApi } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import type { FieldErrors } from "@/lib/validation";
+import {
+  passwordByteLength,
+  PASSWORD_MAX_BYTES,
+  PASSWORD_MIN_LENGTH,
+  type FieldErrors,
+} from "@/lib/validation";
 
 export function ChangePasswordForm() {
   const t = useTranslations("profile");
@@ -21,7 +26,8 @@ export function ChangePasswordForm() {
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!currentPassword) next.currentPassword = t("errCurrentPasswordRequired");
-    if (newPassword.length < 8) next.newPassword = t("errNewPasswordShort");
+    if (newPassword.length < PASSWORD_MIN_LENGTH) next.newPassword = t("errNewPasswordShort");
+    else if (passwordByteLength(newPassword) > PASSWORD_MAX_BYTES) next.newPassword = t("errNewPasswordLong");
     if (confirmPassword !== newPassword) next.confirmPassword = t("errPasswordMismatch");
     setErrors(next);
     return Object.keys(next).length === 0;
