@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
 import { ApiError, meApi } from "@/lib/api";
-import { useSession } from "@/lib/session";
+import { saveSession, useSession } from "@/lib/session";
 import {
   passwordByteLength,
   PASSWORD_MAX_BYTES,
@@ -16,12 +16,13 @@ import {
 
 export function ChangePasswordForm() {
   const t = useTranslations("profile");
-  const { token } = useSession();
+  const { token, client, signOut } = useSession();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [signingOutAll, setSigningOutAll] = useState(false);
 
   function validate(): boolean {
     const next: FieldErrors = {};
@@ -38,7 +39,8 @@ export function ChangePasswordForm() {
     if (!token || !validate()) return;
     setSubmitting(true);
     try {
-      await meApi.changePassword(token, { currentPassword, newPassword });
+      const res = await meApi.changePassword(token, { currentPassword, newPassword });
+      if (client) saveSession(res.token, client);
       toast.success(t("passwordUpdated"));
       setCurrentPassword("");
       setNewPassword("");
@@ -48,6 +50,21 @@ export function ChangePasswordForm() {
       toast.error(message);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function onSignOutEverywhere() {
+    if (!token) return;
+    setSigningOutAll(true);
+    try {
+      await meApi.logoutAll(token);
+      toast.success(t("signOutEverywhereSuccess"));
+      signOut();
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : t("signOutEverywhereError");
+      toast.error(message);
+    } finally {
+      setSigningOutAll(false);
     }
   }
 
@@ -83,6 +100,19 @@ export function ChangePasswordForm() {
       <Button type="submit" variant="outline" size="pill" className="w-fit" disabled={submitting}>
         {submitting ? t("updatingPassword") : t("updatePassword")}
       </Button>
+      <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+        <Button
+          type="button"
+          variant="ghost"
+          size="pill"
+          className="w-fit"
+          disabled={signingOutAll}
+          onClick={onSignOutEverywhere}
+        >
+          {signingOutAll ? t("signingOutEverywhere") : t("signOutEverywhereButton")}
+        </Button>
+        <p className="text-xs text-muted-foreground">{t("signOutEverywhereHint")}</p>
+      </div>
     </form>
   );
 }

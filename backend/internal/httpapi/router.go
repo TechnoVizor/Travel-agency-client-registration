@@ -81,6 +81,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 			r.Post("/avatar", s.handleUploadAvatar)
 			r.Delete("/avatar", s.handleResetAvatar)
 			r.Put("/password", s.handleChangePassword)
+			r.Post("/logout-all", s.handleLogoutAll)
 			r.Get("/wishlist", s.handleListWishlist)
 			r.Post("/wishlist/{tourID}", s.handleAddWishlistItem)
 			r.Delete("/wishlist/{tourID}", s.handleRemoveWishlistItem)

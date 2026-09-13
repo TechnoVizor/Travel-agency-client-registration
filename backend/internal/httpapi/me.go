@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/technovizor/travel-agency/internal/auth"
 	"github.com/technovizor/travel-agency/internal/models"
+	"gorm.io/gorm"
 )
 
 const avatarDir = "./uploads/avatars"
@@ -178,8 +179,40 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not hash password")
 		return
 	}
-	if err := s.db.Model(&client).Update("password_hash", hash).Error; err != nil {
+	// Bumping token_version invalidates every token issued before this
+	// change, including the one this very request came in on - a leaked
+	// old password no longer implies a leaked, still-valid session. Re-issue
+	// a fresh token in the response so the caller isn't logged out by the
+	// password change it just asked for.
+	if err := s.db.Model(&client).Updates(map[string]any{
+		"password_hash": hash,
+		"token_version": gorm.Expr("token_version + 1"),
+	}).Error; err != nil {
 		writeError(w, http.StatusInternalServerError, "could not update password")
+		return
+	}
+	client.TokenVersion++
+	token, err := s.tokens.Issue(client.ID, client.TokenVersion)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not issue token")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "token": token})
+}
+
+// handleLogoutAll invalidates every token issued for this client, including
+// the one used to call this endpoint, by bumping token_version. There's no
+// per-device session list - this is the blunt "sign out everywhere" a client
+// reaches for if they suspect a token leaked (shared device, stolen phone).
+func (s *Server) handleLogoutAll(w http.ResponseWriter, r *http.Request) {
+	id, ok := clientIDFrom(r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	if err := s.db.Model(&models.Client{}).Where("id = ?", id).
+		UpdateColumn("token_version", gorm.Expr("token_version + 1")).Error; err != nil {
+		writeError(w, http.StatusInternalServerError, "could not sign out")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})

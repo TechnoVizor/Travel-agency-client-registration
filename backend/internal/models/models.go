@@ -16,17 +16,21 @@ import (
 
 // Client is a registered travel-agency customer.
 type Client struct {
-	ID                uint         `gorm:"primaryKey" json:"id"`
-	FullName          string       `gorm:"size:160;not null" json:"fullName"`
-	Email             string       `gorm:"size:255;uniqueIndex;not null" json:"email"`
-	PasswordHash      string       `gorm:"size:255;not null" json:"-"`
-	Travelers         int          `gorm:"not null;default:2" json:"travelers"`
-	EmailVerified     bool         `gorm:"not null;default:false" json:"emailVerified"`
-	VerificationToken string       `gorm:"size:64" json:"-"`
-	AvatarURL         string       `gorm:"size:500" json:"avatarUrl"`
-	Preferences       []Preference `gorm:"constraint:OnDelete:CASCADE" json:"preferences,omitempty"`
-	CreatedAt         time.Time    `json:"createdAt"`
-	UpdatedAt         time.Time    `json:"updatedAt"`
+	ID                uint   `gorm:"primaryKey" json:"id"`
+	FullName          string `gorm:"size:160;not null" json:"fullName"`
+	Email             string `gorm:"size:255;uniqueIndex;not null" json:"email"`
+	PasswordHash      string `gorm:"size:255;not null" json:"-"`
+	Travelers         int    `gorm:"not null;default:2" json:"travelers"`
+	EmailVerified     bool   `gorm:"not null;default:false" json:"emailVerified"`
+	VerificationToken string `gorm:"size:64" json:"-"`
+	// TokenVersion is embedded in every issued JWT and checked on every
+	// authenticated request; bumping it (password change, "sign out
+	// everywhere") invalidates every token issued before the bump.
+	TokenVersion int          `gorm:"not null;default:0" json:"-"`
+	AvatarURL    string       `gorm:"size:500" json:"avatarUrl"`
+	Preferences  []Preference `gorm:"constraint:OnDelete:CASCADE" json:"preferences,omitempty"`
+	CreatedAt    time.Time    `json:"createdAt"`
+	UpdatedAt    time.Time    `json:"updatedAt"`
 }
 
 // Preference is one travel interest a client selected at registration

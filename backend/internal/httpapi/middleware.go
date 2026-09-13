@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/technovizor/travel-agency/internal/models"
 )
 
 type ctxKey string
@@ -20,8 +22,17 @@ func (s *Server) requireAuth(next http.Handler) http.Handler {
 			writeError(w, http.StatusUnauthorized, "missing bearer token")
 			return
 		}
-		id, err := s.tokens.Parse(strings.TrimPrefix(header, "Bearer "))
+		id, tokenVersion, err := s.tokens.Parse(strings.TrimPrefix(header, "Bearer "))
 		if err != nil {
+			writeError(w, http.StatusUnauthorized, "invalid token")
+			return
+		}
+		// Reject a token whose version doesn't match the account's current
+		// one - it was issued before a password change or "sign out
+		// everywhere" bumped it. This is the only way to revoke a JWT
+		// before it naturally expires.
+		var client models.Client
+		if err := s.db.Select("token_version").First(&client, id).Error; err != nil || client.TokenVersion != tokenVersion {
 			writeError(w, http.StatusUnauthorized, "invalid token")
 			return
 		}

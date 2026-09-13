@@ -85,12 +85,20 @@ export const translateApi = {
 };
 
 export const meApi = {
+  // Changing the password bumps the account's token_version server-side,
+  // invalidating every previously issued token including the one this
+  // request is authenticated with - the response carries a freshly issued
+  // one so the caller isn't logged out by the change it just made.
   changePassword: (token: string, payload: { currentPassword: string; newPassword: string }) =>
-    api<{ status: string }>("/me/password", {
+    api<{ status: string; token: string }>("/me/password", {
       method: "PUT",
       token,
       body: JSON.stringify(payload),
     }),
+
+  /** Invalidates every token issued for this account, this one included. */
+  logoutAll: (token: string) =>
+    api<{ status: string }>("/me/logout-all", { method: "POST", token }),
 
   resetAvatar: (token: string) =>
     api<{ avatarUrl: string }>("/me/avatar", { method: "DELETE", token }),
