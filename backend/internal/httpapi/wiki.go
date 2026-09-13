@@ -13,9 +13,8 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// Wikipedia's REST summary endpoint is free and keyless, same shape of
-// integration as MyMemory in translate.go. City summaries are effectively
-// static content, so responses are cached in-process instead of hitting
+// Wikipedia's REST summary endpoint is free and keyless. City summaries are
+// effectively static content, so responses are cached in-process instead of hitting
 // Wikipedia on every page load (the destinations grid re-requests the same
 // handful of cities constantly).
 const (
