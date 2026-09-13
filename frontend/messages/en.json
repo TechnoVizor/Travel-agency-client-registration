@@ -271,6 +271,14 @@
       "Terms",
       "Sitemap"
     ],
+    "newsletterButton": "Subscribe",
+    "newsletterDone": "You're subscribed — welcome aboard.",
+    "newsletterError": "Something went wrong. Try again.",
+    "newsletterHoneypotLabel": "Leave this field empty",
+    "newsletterPlaceholder": "you@example.com",
+    "newsletterSending": "Subscribing…",
+    "newsletterSubtitle": "New itineraries and last-minute spots, a couple of times a month.",
+    "newsletterTitle": "Get trip ideas in your inbox",
     "tagline": "Small-group trips and tailor-made itineraries, planned by travelers who've been there."
   },
   "forms": {

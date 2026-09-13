@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowUp, Compass } from "lucide-react";
 import { BrandReveal } from "@/components/site/brand-reveal";
+import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Tooltip } from "@/components/ui/tooltip";
 import { usePathname } from "@/i18n/navigation";
 import { scrollToTop } from "@/lib/lenis";
@@ -130,6 +131,11 @@ export function SiteFooter() {
                   </a>
                 </Tooltip>
               ))}
+            </div>
+            <div className="mt-2 max-w-xs">
+              <h4 className="mb-1 text-sm font-semibold text-ink">{t("newsletterTitle")}</h4>
+              <p className="mb-3 text-sm text-ink-body">{t("newsletterSubtitle")}</p>
+              <NewsletterForm />
             </div>
           </div>
 
