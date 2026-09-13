@@ -9,16 +9,26 @@ import { cn } from "@/lib/utils";
  * Plain <img> on purpose: next/image's optimizer is unreliable against the
  * dockerised dev server.
  */
+function DurationBadge({ label }: { label: string }) {
+  return (
+    <span className="absolute left-3 top-3 rounded-full bg-popover px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float">
+      {label}
+    </span>
+  );
+}
+
 export function TourGallery({
   photos,
   title,
   kicker,
   alt,
+  durationLabel,
 }: {
   photos: string[];
   title: string;
   kicker: string;
   alt: string;
+  durationLabel: string;
 }) {
   const shots = photos.slice(0, 5);
   const bento = shots.length >= 3;
@@ -28,30 +38,43 @@ export function TourGallery({
       {bento ? (
         <div className="grid grid-cols-2 gap-2 sm:h-[clamp(420px,52vh,540px)] sm:grid-cols-4 sm:grid-rows-2">
           {shots.map((src, i) => (
-            <img
+            <div
               key={src}
-              src={src}
-              alt={i === 0 ? alt : ""}
-              loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
               className={cn(
-                "w-full rounded-lg object-cover",
+                "relative",
                 i === 0
-                  ? "col-span-2 aspect-video sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:h-full"
-                  : "aspect-square sm:aspect-auto sm:h-full",
+                  ? "col-span-2 sm:col-span-2 sm:row-span-2"
+                  : undefined,
               )}
-            />
+            >
+              <img
+                src={src}
+                alt={i === 0 ? alt : ""}
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                className={cn(
+                  "w-full rounded-lg object-cover",
+                  i === 0
+                    ? "aspect-video sm:aspect-auto sm:h-full"
+                    : "aspect-square sm:aspect-auto sm:h-full",
+                )}
+              />
+              {i === 0 && <DurationBadge label={durationLabel} />}
+            </div>
           ))}
         </div>
       ) : (
-        <img
-          src={shots[0]}
-          alt={alt}
-          loading="eager"
-          decoding="async"
-          className="w-full rounded-lg object-cover"
-          style={{ height: "clamp(360px, 50vh, 520px)" }}
-        />
+        <div className="relative">
+          <img
+            src={shots[0]}
+            alt={alt}
+            loading="eager"
+            decoding="async"
+            className="w-full rounded-lg object-cover"
+            style={{ height: "clamp(360px, 50vh, 520px)" }}
+          />
+          <DurationBadge label={durationLabel} />
+        </div>
       )}
 
       <p className="mt-6 font-mono text-xs uppercase tracking-wider text-ink-muted">

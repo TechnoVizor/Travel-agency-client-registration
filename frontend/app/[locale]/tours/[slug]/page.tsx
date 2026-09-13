@@ -22,7 +22,6 @@ import { API_URL } from "@/lib/api";
 import { JsonLd } from "@/components/seo/json-ld";
 import type { ItineraryStop } from "@/lib/types";
 
-const ITINERARY_PREVIEW = 4;
 const FALLBACK_COORDS: [number, number] = [38.7223, -9.1393]; // Lisbon
 
 export async function generateMetadata({
@@ -86,9 +85,6 @@ export default async function TourDetailPage({
     { label: t("factCancellation"), value: t("valCancellation") },
   ];
 
-  const previewStops = tour.itinerary.slice(0, ITINERARY_PREVIEW);
-  const restStops = tour.itinerary.slice(ITINERARY_PREVIEW);
-
   const canonicalUrl = `${SITE_URL}/tours/${slug}`;
   const abs = (u: string) => (u.startsWith("http") ? u : `${SITE_URL}${u}`);
   const tourLd = {
@@ -150,6 +146,7 @@ export default async function TourDetailPage({
         title={tour.title}
         kicker={`${tour.country} · ${t("daysCount", { count: tour.durationDays })}`}
         alt={tour.title}
+        durationLabel={t("daysCount", { count: tour.durationDays })}
       />
 
       <div className="mx-auto max-w-[1100px] px-5 pt-8 pb-10 md:px-10">
@@ -238,30 +235,11 @@ export default async function TourDetailPage({
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
                   <TextReveal text={t("dayByDay")} />
                 </h2>
-                <ol className="mt-6 divide-y divide-hairline">
-                  {previewStops.map((stop, i) => (
-                    <ItineraryRow key={stop.title} index={i} stop={stop} />
+                <ol className="mt-4 divide-y divide-hairline border-t border-hairline">
+                  {tour.itinerary.map((stop, i) => (
+                    <ItineraryRow key={stop.title} index={i} stop={stop} defaultOpen={i === 0} />
                   ))}
                 </ol>
-                {restStops.length > 0 && (
-                  <details className="group">
-                    <summary className="mt-5 inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
-                      <span className="group-open:hidden">
-                        {t("showMoreDays", { count: restStops.length })}
-                      </span>
-                      <span className="hidden group-open:inline">{t("showLess")}</span>
-                    </summary>
-                    <ol className="divide-y divide-hairline border-t border-hairline">
-                      {restStops.map((stop, i) => (
-                        <ItineraryRow
-                          key={stop.title}
-                          index={i + ITINERARY_PREVIEW}
-                          stop={stop}
-                        />
-                      ))}
-                    </ol>
-                  </details>
-                )}
               </Reveal>
             </section>
 
@@ -517,24 +495,34 @@ export default async function TourDetailPage({
 function ItineraryRow({
   index,
   stop,
+  defaultOpen,
 }: {
   index: number;
   stop: ItineraryStop;
+  defaultOpen?: boolean;
 }) {
   return (
-    <li className="grid grid-cols-[2rem_1fr] gap-x-5 py-7 sm:grid-cols-[3rem_1fr]">
-      <span
-        aria-hidden
-        className="text-2xl font-light tabular-nums text-ink-muted-soft"
-      >
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <div>
-        <h3 className="text-lg font-semibold tracking-tight text-ink">
-          {stop.title}
-        </h3>
-        <p className="mt-2 max-w-prose text-ink-body">{stop.text}</p>
-      </div>
+    <li>
+      <details className="group" open={defaultOpen}>
+        <summary className="grid cursor-pointer list-none grid-cols-[2rem_1fr_auto] items-baseline gap-x-5 py-7 sm:grid-cols-[3rem_1fr_auto]">
+          <span
+            aria-hidden
+            className="text-2xl font-light tabular-nums text-ink-muted-soft"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 className="text-lg font-semibold tracking-tight text-ink">
+            {stop.title}
+          </h3>
+          <Plus
+            className="size-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out group-open:rotate-45"
+            strokeWidth={1.75}
+          />
+        </summary>
+        <p className="max-w-prose pb-7 pl-11 text-ink-body sm:pl-15">
+          {stop.text}
+        </p>
+      </details>
     </li>
   );
 }
