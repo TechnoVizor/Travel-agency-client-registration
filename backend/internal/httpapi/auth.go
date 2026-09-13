@@ -142,7 +142,7 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) issueAndRespond(w http.ResponseWriter, status int, client models.Client) {
-	token, err := s.tokens.Issue(client.ID)
+	token, err := s.tokens.Issue(client.ID, client.TokenVersion)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "could not issue token")
 		return
