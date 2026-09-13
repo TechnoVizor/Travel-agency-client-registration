@@ -231,6 +231,7 @@ func bookingsTable(ctx *context.Context) table.Table {
 	info.AddField("Travelers", "travelers", db.Int)
 	info.AddField("Start date", "start_date", db.Varchar)
 	info.AddField("Status", "status", db.Varchar)
+	info.AddField("Price (cents)", "price_cents", db.Int)
 	info.AddField("Booked", "created_at", db.Timestamp).FieldSortable()
 	info.SetTable("bookings").SetTitle("Bookings").SetDescription("Tour reservation requests")
 
@@ -242,6 +243,9 @@ func bookingsTable(ctx *context.Context) table.Table {
 		FieldHelpMsg(`ISO format, e.g. "2026-09-20"`).FieldMust()
 	fl.AddField("Status", "status", db.Varchar, form.SelectSingle).
 		FieldOptions(bookingStatusOptions).FieldDefault("pending")
+	fl.AddField("Price (cents)", "price_cents", db.Int, form.Number).
+		FieldHelpMsg("Total for the whole party, in USD cents (tour price × travelers).").
+		FieldDefault("0")
 	fl.SetTable("bookings").SetTitle("Bookings").SetDescription("Tour reservation requests")
 
 	return t

@@ -1,7 +1,7 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Compass, Menu, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -225,14 +225,18 @@ export function SiteHeader() {
           </nav>
 
           <div ref={acctRef} className="hidden items-center gap-1 md:flex">
-            <LanguageSwitcher />
+            <Suspense fallback={null}>
+              <LanguageSwitcher />
+            </Suspense>
             <CurrencySwitcher />
             <ThemeToggle />
             <AccountControls client={client} signOut={signOut} className="items-center" />
           </div>
 
           <div className="flex items-center gap-1 md:hidden">
-            <LanguageSwitcher />
+            <Suspense fallback={null}>
+              <LanguageSwitcher />
+            </Suspense>
             <ThemeToggle />
             <button
               type="button"

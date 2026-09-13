@@ -1,53 +1,25 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Select } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
+import { useCurrency, writeCurrencyCookie } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
 // Kept short on purpose - the API knows ~30, but a header menu only needs the
 // ones travellers actually pick. Add more here if asked.
 const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY"] as const;
 const OPTIONS = CURRENCIES.map((c) => ({ value: c, label: c }));
-
 const DEFAULT_CURRENCY = "USD";
-// Nothing else on the page needs to react to a currency change instantly -
-// the server catalogue (#13) re-reads the cookie on the next request, which
-// `router.refresh()` triggers - so a plain module-level listener set is
-// enough to keep this store's own snapshot in sync, no external event to
-// subscribe to.
-const currencyListeners = new Set<() => void>();
-
-function readCurrencyCookie(): string {
-  if (typeof document === "undefined") return DEFAULT_CURRENCY;
-  const m = document.cookie.match(/(?:^|;\s*)currency=([^;]+)/);
-  return m ? decodeURIComponent(m[1]) : DEFAULT_CURRENCY;
-}
-
-function subscribeCurrency(onChange: () => void) {
-  currencyListeners.add(onChange);
-  return () => currencyListeners.delete(onChange);
-}
-
-function getServerCurrencySnapshot() {
-  return DEFAULT_CURRENCY;
-}
-
-function writeCurrencyCookie(value: string) {
-  document.cookie = `currency=${value}; path=/; max-age=31536000; samesite=lax`;
-  currencyListeners.forEach((notify) => notify());
-}
 
 /** Task #31. Stores the choice in a cookie the server catalogue reads (#13)
- *  and refreshes the route so prices re-render in the new currency. Custom
- *  Base UI menu, styled like DestinationsSort. */
+ *  and refreshes the route so server-rendered prices re-render in the new
+ *  currency; client-fetched prices (bookings, wishlist, trip history) react
+ *  via useCurrency() instead, see lib/currency.ts. Custom Base UI menu,
+ *  styled like DestinationsSort. */
 export function CurrencySwitcher({ className }: { className?: string }) {
   const router = useRouter();
-  // Reads the cookie via useSyncExternalStore instead of hydrating it into
-  // state from an effect - SSR/first-paint use DEFAULT_CURRENCY either way,
-  // then this corrects to the real cookie value with no setState-in-effect.
-  const code = useSyncExternalStore(subscribeCurrency, readCurrencyCookie, getServerCurrencySnapshot);
+  const code = useCurrency();
 
   function onValueChange(next: string | null) {
     writeCurrencyCookie(next ?? DEFAULT_CURRENCY);

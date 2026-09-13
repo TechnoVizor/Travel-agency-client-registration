@@ -17,11 +17,30 @@ type createBookingRequest struct {
 	StartDate string `json:"startDate"`
 }
 
+// #21 audit note: booking creation has no rate limit, unlike the
+// unauthenticated /inquiries and /newsletter forms - deliberately. Every
+// caller here already cleared registration's own IP cooldown to get an
+// account, a booking spends nothing (no payment taken), only ever writes
+// rows the spammer's own account owns (trivial for staff to spot and
+// bulk-cancel from the admin panel), and the exact-resubmit case a cooldown
+// would mostly catch is already a 409 via the client+tour+date unique
+// index (TestHandleCreateBooking_Duplicate). A per-client cooldown here
+// would also throttle the legitimate "book two different trips in the same
+// session" case. Revisit if abuse is actually observed.
 const (
 	bookingTravelersMin = 1
 	bookingTravelersMax = 12
 	bookingDateLayout   = "2006-01-02"
 )
+
+// bookingPriceInto converts a serialized booking's own priceCents (the
+// party's total) and its nested tour's priceCents (the per-person rate)
+// into the caller's requested currency, same conversion as every other
+// catalog response.
+func bookingPriceInto(m map[string]any, code string, rate float64) {
+	priceInto(m, code, rate)
+	nestedTourPriceInto(m, code, rate)
+}
 
 // handleCreateBooking reserves a spot on a tour for the authenticated client.
 // No payment is taken here - staff confirm or cancel the reservation from
@@ -32,7 +51,6 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "not authenticated")
 		return
 	}
-
 	var req createBookingRequest
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
@@ -40,7 +58,7 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var tour models.Tour
-	if err := s.db.Select("id").First(&tour, req.TourID).Error; err != nil {
+	if err := s.db.Select("id", "price_cents").First(&tour, req.TourID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			writeError(w, http.StatusNotFound, "tour not found")
 			return
@@ -65,10 +83,11 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 	}
 
 	booking := models.Booking{
-		ClientID:  clientID,
-		TourID:    tour.ID,
-		Travelers: req.Travelers,
-		StartDate: req.StartDate,
+		ClientID:   clientID,
+		TourID:     tour.ID,
+		Travelers:  req.Travelers,
+		StartDate:  req.StartDate,
+		PriceCents: tour.PriceCents * req.Travelers,
 	}
 	if err := s.db.Create(&booking).Error; err != nil {
 		if isUniqueViolation(err) {
@@ -83,7 +102,10 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load booking")
 		return
 	}
-	writeJSON(w, http.StatusCreated, withLocalizedTour(booking, booking.Tour, resolveLocale(r)))
+	m := withLocalizedTour(booking, booking.Tour, resolveLocale(r))
+	code, rate := s.currencyOf(r)
+	bookingPriceInto(m, code, rate)
+	writeJSON(w, http.StatusCreated, m)
 }
 
 // handleListBookings returns the authenticated client's reservations,
@@ -100,9 +122,11 @@ func (s *Server) handleListBookings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	locale := resolveLocale(r)
+	code, rate := s.currencyOf(r)
 	out := make([]map[string]any, len(bookings))
 	for i, b := range bookings {
 		out[i] = withLocalizedTour(b, b.Tour, locale)
+		bookingPriceInto(out[i], code, rate)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -152,5 +176,8 @@ func (s *Server) handleCancelBooking(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not load booking")
 		return
 	}
-	writeJSON(w, http.StatusOK, withLocalizedTour(booking, booking.Tour, resolveLocale(r)))
+	m := withLocalizedTour(booking, booking.Tour, resolveLocale(r))
+	code, rate := s.currencyOf(r)
+	bookingPriceInto(m, code, rate)
+	writeJSON(w, http.StatusOK, m)
 }

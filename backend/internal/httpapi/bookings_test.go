@@ -43,6 +43,40 @@ func TestHandleCreateBooking(t *testing.T) {
 	}
 }
 
+// TestHandleCreateBooking_PriceCalculation covers #10: the booking's total
+// is the tour's per-person price times travelers, snapshotted onto the row
+// rather than recomputed live - and every priceCents in the response
+// (booking total and the nested tour's per-person rate) respects
+// ?currency= the same as the catalog endpoints.
+func TestHandleCreateBooking_PriceCalculation(t *testing.T) {
+	s, tx := newTestServer(t)
+	upsertRate(t, tx, "EUR", 0.5)
+	client := createTestClient(t, tx, "pricer@example.com", "correcthorse")
+	tour := createTestTour(t, tx, "test-tour-price") // PriceCents: 10000
+	token := tokenFor(t, s, client)
+	body := fmt.Sprintf(`{"tourId":%d,"travelers":3,"startDate":"%s"}`, tour.ID, futureDate(30))
+
+	rec := doJSON(t, authed(s, token, s.handleCreateBooking), http.MethodPost, "/me/bookings?currency=EUR", body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("got %d, want %d (body: %s)", rec.Code, http.StatusCreated, rec.Body.String())
+	}
+	var got struct {
+		PriceCents int `json:"priceCents"`
+		Tour       struct {
+			PriceCents int `json:"priceCents"`
+		} `json:"tour"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if want := 15000; got.PriceCents != want { // 10000 * 3 * 0.5
+		t.Fatalf("booking priceCents = %d, want %d", got.PriceCents, want)
+	}
+	if want := 5000; got.Tour.PriceCents != want { // 10000 * 0.5
+		t.Fatalf("nested tour priceCents = %d, want %d", got.Tour.PriceCents, want)
+	}
+}
+
 // TestHandleCreateBooking_Duplicate covers bug 6 from the Sep 2026 audit: a
 // double-click or retried submit used to create N identical bookings.
 func TestHandleCreateBooking_Duplicate(t *testing.T) {
