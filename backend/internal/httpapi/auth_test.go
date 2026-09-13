@@ -166,6 +166,29 @@ func TestHandleChangePassword(t *testing.T) {
 	})
 }
 
+// TestHandleChangePassword_RateLimitsWrongAttempts covers #21: a second
+// wrong-current-password guess arriving inside the cooldown gets 429
+// instead of a normal 401, so a stolen-but-valid token can't be used to
+// free-guess the account password at line speed. A *correct* guess is
+// never throttled by this - see TestHandleChangePassword's own
+// "wrong current password" -> "success" sequence, which passes unaffected.
+func TestHandleChangePassword_RateLimitsWrongAttempts(t *testing.T) {
+	s, tx := newTestServer(t)
+	client := createTestClient(t, tx, "pwattempts@example.com", testPassword)
+	token := tokenFor(t, s, client)
+	body := mustJSON(t, changePasswordRequest{CurrentPassword: testWrongPassword, NewPassword: testNewPassword})
+
+	first := doJSON(t, authed(s, token, s.handleChangePassword), http.MethodPut, "/me/password", body)
+	if first.Code != http.StatusUnauthorized {
+		t.Fatalf("first wrong attempt: got %d, want %d", first.Code, http.StatusUnauthorized)
+	}
+
+	second := doJSON(t, authed(s, token, s.handleChangePassword), http.MethodPut, "/me/password", body)
+	if second.Code != http.StatusTooManyRequests {
+		t.Fatalf("second wrong attempt within cooldown: got %d, want %d", second.Code, http.StatusTooManyRequests)
+	}
+}
+
 func TestHandleLogoutAll(t *testing.T) {
 	s, tx := newTestServer(t)
 	client := createTestClient(t, tx, "logoutall@example.com", testPassword)

@@ -17,6 +17,16 @@ type createBookingRequest struct {
 	StartDate string `json:"startDate"`
 }
 
+// #21 audit note: booking creation has no rate limit, unlike the
+// unauthenticated /inquiries and /newsletter forms - deliberately. Every
+// caller here already cleared registration's own IP cooldown to get an
+// account, a booking spends nothing (no payment taken), only ever writes
+// rows the spammer's own account owns (trivial for staff to spot and
+// bulk-cancel from the admin panel), and the exact-resubmit case a cooldown
+// would mostly catch is already a 409 via the client+tour+date unique
+// index (TestHandleCreateBooking_Duplicate). A per-client cooldown here
+// would also throttle the legitimate "book two different trips in the same
+// session" case. Revisit if abuse is actually observed.
 const (
 	bookingTravelersMin = 1
 	bookingTravelersMax = 12
@@ -41,7 +51,6 @@ func (s *Server) handleCreateBooking(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "not authenticated")
 		return
 	}
-
 	var req createBookingRequest
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")

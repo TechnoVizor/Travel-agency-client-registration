@@ -3,6 +3,7 @@ package httpapi
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"fmt"
 	"regexp"
 	"strings"
 )
@@ -32,6 +33,14 @@ func randomToken() string {
 		return ""
 	}
 	return hex.EncodeToString(b)
+}
+
+// clientRateLimitKey namespaces a perIPLimiter key by client id, so the same
+// limiter type doubles as a per-account cooldown on an authenticated route
+// (#21 audit) instead of only its original per-IP use (login/register,
+// inquiries, newsletter).
+func clientRateLimitKey(id uint) string {
+	return fmt.Sprintf("client:%d", id)
 }
 
 // isUniqueViolation reports whether err looks like a Postgres unique-constraint

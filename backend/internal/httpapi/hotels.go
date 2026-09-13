@@ -280,14 +280,26 @@ func fetchOGImage(ctx context.Context, pageURL string) string {
 // its name. Both are passed straight through from the card that was
 // clicked (see HotelCard) - there's no per-hotel "resolve to a specific
 // booking page" API call to make here, unlike the old StayAPI integration.
+//
+// #21 audit: "website" is caller-supplied and unauthenticated, so this is
+// an open-redirect surface by construction - restricting it to https
+// closes the javascript:/data:/plain-http tricks (matches ogImageClient's
+// own https-only rule in fetchOGImage), but a caller can still point it at
+// any https URL. Accepted: a well-behaved client only ever sends a website
+// this same server just returned from handleCityHotels, and a redirect
+// target that merely embarrasses rather than compromises (unlike the
+// og-image fetch this endpoint doesn't make, this one never touches
+// internal state or reads the response back).
 func (s *Server) handleHotelRedirect(w http.ResponseWriter, r *http.Request) {
 	if website := r.URL.Query().Get("website"); website != "" {
-		http.Redirect(w, r, website, http.StatusFound)
-		return
+		if u, err := url.Parse(website); err == nil && u.Scheme == "https" {
+			http.Redirect(w, r, website, http.StatusFound)
+			return
+		}
 	}
 	name := r.URL.Query().Get("name")
 	if name == "" {
-		writeError(w, http.StatusBadRequest, "missing hotel name or website")
+		writeError(w, http.StatusBadRequest, "missing hotel name or a valid https website")
 		return
 	}
 	real := "https://www.booking.com/searchresults.html?ss=" + url.QueryEscape(name)

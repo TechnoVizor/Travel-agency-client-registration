@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/technovizor/travel-agency/internal/auth"
@@ -17,6 +18,28 @@ import (
 )
 
 const avatarDir = "./uploads/avatars"
+
+// #21 audit additions: neither of these had any throttling before.
+//
+// avatarUploadCooldown caps how often one account can push a new avatar -
+// each upload writes up to 5MB to disk and deletes the previous file, so an
+// unthrottled loop is a cheap disk-fill / IO-noise vector.
+//
+// passwordAttemptCooldown gates only a *wrong* current-password guess. A
+// stolen-but-valid token (XSS, a logged Authorization header, ...) doesn't
+// hand over the account password too, and unlimited free guesses here let
+// it be brute-forced from that token alone. Gating only the failure path
+// (not every call) means a legitimate change - wrong password once, then
+// right - is never blocked by it.
+const (
+	avatarUploadCooldown    = 3 * time.Second
+	passwordAttemptCooldown = 3 * time.Second
+)
+
+var (
+	avatarUploadLimiter    = &perIPLimiter{last: make(map[string]time.Time)}
+	passwordAttemptLimiter = &perIPLimiter{last: make(map[string]time.Time)}
+)
 
 // avatarExtByType is keyed by the value http.DetectContentType returns, so the
 // accepted set and the on-disk extension are defined in one place.
@@ -63,6 +86,10 @@ func (s *Server) handleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 	id, ok := clientIDFrom(r)
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "not authenticated")
+		return
+	}
+	if !avatarUploadLimiter.allow(clientRateLimitKey(id), avatarUploadCooldown) {
+		writeError(w, http.StatusTooManyRequests, "please wait a moment before uploading another photo")
 		return
 	}
 
@@ -170,6 +197,10 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !auth.CheckPassword(client.PasswordHash, req.CurrentPassword) {
+		if !passwordAttemptLimiter.allow(clientRateLimitKey(id), passwordAttemptCooldown) {
+			writeError(w, http.StatusTooManyRequests, "too many attempts - please wait a moment and try again")
+			return
+		}
 		writeError(w, http.StatusUnauthorized, "current password is incorrect")
 		return
 	}
