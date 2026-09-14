@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { routing } from "@/i18n/routing";
+import { routing } from "@/lib/i18n/routing";
 import { SITE_URL, localePath } from "@/lib/seo";
 import { getTours, getJournal } from "@/lib/catalog";
 
@@ -16,6 +16,7 @@ const STATIC_PATHS = [
   "/accessibility",
   "/privacy",
   "/terms",
+  "/cookies",
   "/sitemap",
 ];
 

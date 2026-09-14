@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { CountUp } from "@/components/ui/count-up";
 import { CityPreview } from "@/components/home/city-preview";
 

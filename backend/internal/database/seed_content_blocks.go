@@ -277,9 +277,9 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("footer", "backToTop", map[string]any{"en": "Back to top", "ru": "Наверх", "lv": "Uz augšu"}),
 		cb("footer", "copyright", map[string]any{"en": "© 2026 Farhaven Travel Co.", "ru": "© 2026 Farhaven Travel Co.", "lv": "© 2026 Farhaven Travel Co."}),
 		cb("footer", "legal", map[string]any{
-			"en": []string{"Privacy", "Terms", "Sitemap"},
-			"ru": []string{"Конфиденциальность", "Условия", "Карта сайта"},
-			"lv": []string{"Privātums", "Noteikumi", "Vietnes karte"},
+			"en": []map[string]string{{"label": "Privacy", "href": "/privacy"}, {"label": "Terms", "href": "/terms"}, {"label": "Cookies", "href": "/cookies"}, {"label": "Sitemap", "href": "/sitemap"}},
+			"ru": []map[string]string{{"label": "Конфиденциальность", "href": "/privacy"}, {"label": "Условия", "href": "/terms"}, {"label": "Cookie", "href": "/cookies"}, {"label": "Карта сайта", "href": "/sitemap"}},
+			"lv": []map[string]string{{"label": "Privātums", "href": "/privacy"}, {"label": "Noteikumi", "href": "/terms"}, {"label": "Sīkfaili", "href": "/cookies"}, {"label": "Vietnes karte", "href": "/sitemap"}},
 		}),
 		cb("footer", "newsletterTitle", map[string]any{
 			"en": "Get trip ideas in your inbox",
@@ -760,21 +760,26 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"label": "Darba laiks", "value": "P–Pk, 9:00–18:00 (WET)"},
 			},
 		}),
+		// Each link carries its own href now (not just a label) - the previous
+		// shape was a bare label string matched against a frontend English-only
+		// LINK_HREFS map, which silently produced dead "#" links on ru/lv since
+		// the label arriving at runtime was already localized. Fixed alongside
+		// adding the Cookie policy link so it doesn't inherit the same bug.
 		cb("footer", "columns", map[string]any{
 			"en": []map[string]any{
-				{"title": "Company", "links": []string{"About us", "Journal", "Contact"}},
-				{"title": "Support", "links": []string{"Help center", "Cancellation options", "Trust & safety"}},
-				{"title": "Legal", "links": []string{"Privacy policy", "Terms of service", "Accessibility"}},
+				{"title": "Company", "links": []map[string]string{{"label": "About us", "href": "/about"}, {"label": "Journal", "href": "/journal"}, {"label": "Contact", "href": "/contact"}}},
+				{"title": "Support", "links": []map[string]string{{"label": "Help center", "href": "/help"}, {"label": "Cancellation options", "href": "/cancellations"}, {"label": "Trust & safety", "href": "/trust-safety"}}},
+				{"title": "Legal", "links": []map[string]string{{"label": "Privacy policy", "href": "/privacy"}, {"label": "Terms of service", "href": "/terms"}, {"label": "Cookie policy", "href": "/cookies"}, {"label": "Accessibility", "href": "/accessibility"}}},
 			},
 			"ru": []map[string]any{
-				{"title": "Компания", "links": []string{"О нас", "Журнал", "Контакты"}},
-				{"title": "Поддержка", "links": []string{"Центр помощи", "Условия отмены", "Доверие и безопасность"}},
-				{"title": "Правовая информация", "links": []string{"Политика конфиденциальности", "Условия использования", "Доступность"}},
+				{"title": "Компания", "links": []map[string]string{{"label": "О нас", "href": "/about"}, {"label": "Журнал", "href": "/journal"}, {"label": "Контакты", "href": "/contact"}}},
+				{"title": "Поддержка", "links": []map[string]string{{"label": "Центр помощи", "href": "/help"}, {"label": "Условия отмены", "href": "/cancellations"}, {"label": "Доверие и безопасность", "href": "/trust-safety"}}},
+				{"title": "Правовая информация", "links": []map[string]string{{"label": "Политика конфиденциальности", "href": "/privacy"}, {"label": "Условия использования", "href": "/terms"}, {"label": "Политика cookie", "href": "/cookies"}, {"label": "Доступность", "href": "/accessibility"}}},
 			},
 			"lv": []map[string]any{
-				{"title": "Uzņēmums", "links": []string{"Par mums", "Žurnāls", "Kontakti"}},
-				{"title": "Atbalsts", "links": []string{"Palīdzības centrs", "Atcelšanas nosacījumi", "Uzticamība un drošība"}},
-				{"title": "Juridiskā informācija", "links": []string{"Privātuma politika", "Pakalpojumu noteikumi", "Piekļūstamība"}},
+				{"title": "Uzņēmums", "links": []map[string]string{{"label": "Par mums", "href": "/about"}, {"label": "Žurnāls", "href": "/journal"}, {"label": "Kontakti", "href": "/contact"}}},
+				{"title": "Atbalsts", "links": []map[string]string{{"label": "Palīdzības centrs", "href": "/help"}, {"label": "Atcelšanas nosacījumi", "href": "/cancellations"}, {"label": "Uzticamība un drošība", "href": "/trust-safety"}}},
+				{"title": "Juridiskā informācija", "links": []map[string]string{{"label": "Privātuma politika", "href": "/privacy"}, {"label": "Pakalpojumu noteikumi", "href": "/terms"}, {"label": "Sīkfailu politika", "href": "/cookies"}, {"label": "Piekļūstamība", "href": "/accessibility"}}},
 			},
 		}),
 
@@ -916,26 +921,80 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"title": "Šo noteikumu izmaiņas", "text": "Mēs laiku pa laikam varam atjaunināt šos noteikumus; jūsu ceļojumam attiecas versija, kas bija spēkā rezervēšanas brīdī."},
 			},
 		}),
+		cb("legal", "cookiesTitle", map[string]any{"en": "Cookie policy", "ru": "Политика использования cookie", "lv": "Sīkfailu politika"}),
+		cb("legal", "cookiesUpdated", map[string]any{"en": "Last updated September 2026.", "ru": "Последнее обновление: сентябрь 2026 г.", "lv": "Pēdējoreiz atjaunināts 2026. gada septembrī."}),
+		cb("legal", "cookiesSections", map[string]any{
+			"en": []map[string]string{
+				{"title": "What this covers", "text": "Cookies and similar technologies (like your browser's local storage) that Farhaven or the services we embed may set when you visit."},
+				{"title": "Strictly necessary", "text": "Keep you signed in, remember your session, and carry security tokens. Stored in your browser's local storage rather than a cookie. The site can't function without these, so they aren't part of the accept/reject choice below."},
+				{"title": "Preference", "text": "Remember choices you've made, such as light/dark theme, display currency, and language. Also local storage, not cookies. Declining these just means we ask again next visit."},
+				{"title": "Analytics & advertising", "text": "We don't currently run any analytics, advertising, or third-party tracking cookies. If that changes, this page and the banner will be updated before anything new is set, and it will be covered by your accept/reject choice."},
+				{"title": "Your choice", "text": "The banner on first visit, and the controls on this page, let you accept or reject non-essential cookies at any time. Rejecting doesn't affect strictly necessary items above. You can also block or delete cookies and local storage in your browser's own settings."},
+				{"title": "Changes to this policy", "text": "We may update this page as the site's use of cookies changes; the version in effect when you last gave consent is the one that applied to that consent."},
+			},
+			"ru": []map[string]string{
+				{"title": "Что описывает эта страница", "text": "Файлы cookie и похожие технологии (например, локальное хранилище браузера), которые Farhaven или встроенные сервисы могут использовать при посещении сайта."},
+				{"title": "Строго необходимые", "text": "Сохраняют вход в аккаунт, сессию и токены безопасности. Хранятся в локальном хранилище браузера, а не в cookie. Без них сайт не может работать, поэтому они не входят в выбор «принять/отклонить» ниже."},
+				{"title": "Пользовательские настройки", "text": "Запоминают ваш выбор — например, светлую/тёмную тему, валюту отображения и язык. Также локальное хранилище, а не cookie. Отказ от них означает, что мы спросим снова при следующем визите."},
+				{"title": "Аналитика и реклама", "text": "Сейчас мы не используем аналитические, рекламные или сторонние отслеживающие cookie. Если это изменится, эта страница и баннер будут обновлены до появления новых cookie, и это будет учтено в вашем выборе «принять/отклонить»."},
+				{"title": "Ваш выбор", "text": "Баннер при первом посещении и элементы управления на этой странице позволяют в любой момент принять или отклонить необязательные cookie. Отказ не влияет на строго необходимые пункты выше. Вы также можете заблокировать или удалить cookie и локальное хранилище в настройках браузера."},
+				{"title": "Изменения этой политики", "text": "Мы можем обновлять эту страницу по мере изменения использования cookie на сайте; версия, действовавшая на момент вашего последнего согласия, применяется к этому согласию."},
+			},
+			"lv": []map[string]string{
+				{"title": "Ko aptver šī lapa", "text": "Sīkfailus un līdzīgas tehnoloģijas (piemēram, jūsu pārlūka lokālo krātuvi), ko Farhaven vai iegultie pakalpojumi var iestatīt, kad apmeklējat vietni."},
+				{"title": "Obligāti nepieciešamie", "text": "Notur jūs pieteiktu, atceras jūsu sesiju un pārnēsā drošības marķierus. Tiek glabāti pārlūka lokālajā krātuvē, nevis sīkfailā. Bez tiem vietne nevar darboties, tāpēc tie nav iekļauti tālāk esošajā izvēlē 'pieņemt/noraidīt'."},
+				{"title": "Preferences", "text": "Atceras jūsu izvēles, piemēram, gaišo/tumšo tēmu, attēlošanas valūtu un valodu. Arī lokālā krātuve, nevis sīkfaili. Noraidot tos, mēs vienkārši jautāsim vēlreiz nākamajā apmeklējumā."},
+				{"title": "Analītika un reklāma", "text": "Šobrīd mēs neizmantojam analītikas, reklāmas vai trešo pušu izsekošanas sīkfailus. Ja tas mainīsies, šī lapa un baneris tiks atjaunināti pirms jebkādu jaunu sīkfailu iestatīšanas, un uz to attieksies jūsu izvēle 'pieņemt/noraidīt'."},
+				{"title": "Jūsu izvēle", "text": "Baneris pirmajā apmeklējumā un vadīklas šajā lapā ļauj jebkurā laikā pieņemt vai noraidīt nebūtiskos sīkfailus. Noraidīšana neietekmē iepriekš minētos obligāti nepieciešamos elementus. Sīkfailus un lokālo krātuvi varat arī bloķēt vai dzēst pārlūka iestatījumos."},
+				{"title": "Šīs politikas izmaiņas", "text": "Mēs varam atjaunināt šo lapu, mainoties vietnes sīkfailu izmantošanai; jūsu pēdējās piekrišanas brīdī spēkā esošā versija attiecas uz šo piekrišanu."},
+			},
+		}),
+		cb("seo", "cookies", map[string]any{
+			"en": map[string]string{
+				"title":       "Cookie policy",
+				"description": "What cookies and local storage Farhaven uses, why, and how to accept or reject non-essential ones at any time.",
+			},
+			"ru": map[string]string{
+				"title":       "Политика использования cookie",
+				"description": "Какие cookie и локальное хранилище использует Farhaven, зачем, и как в любой момент принять или отклонить необязательные из них.",
+			},
+			"lv": map[string]string{
+				"title":       "Sīkfailu politika",
+				"description": "Kādus sīkfailus un lokālo krātuvi izmanto Farhaven, kāpēc, un kā jebkurā laikā pieņemt vai noraidīt nebūtiskos.",
+			},
+		}),
+		cb("cookieConsent", "message", map[string]any{
+			"en": "We use strictly necessary local storage to keep you signed in, plus optional preference storage for things like theme and currency. We don't use analytics or advertising cookies.",
+			"ru": "Мы используем строго необходимое локальное хранилище, чтобы сохранять вход в аккаунт, и необязательное — для таких настроек, как тема и валюта. Мы не используем аналитические или рекламные cookie.",
+			"lv": "Mēs izmantojam obligāti nepieciešamo lokālo krātuvi, lai jūs paliktu pieteicies, un neobligātu preferenču krātuvi tādām lietām kā tēma un valūta. Mēs neizmantojam analītikas vai reklāmas sīkfailus.",
+		}),
+		cb("cookieConsent", "accept", map[string]any{"en": "Accept all", "ru": "Принять всё", "lv": "Pieņemt visu"}),
+		cb("cookieConsent", "reject", map[string]any{"en": "Reject non-essential", "ru": "Отклонить необязательные", "lv": "Noraidīt nebūtiskos"}),
+		cb("cookieConsent", "policyLink", map[string]any{"en": "Cookie policy", "ru": "Политика cookie", "lv": "Sīkfailu politika"}),
+		cb("cookieConsent", "statusAccepted", map[string]any{"en": "You've accepted non-essential cookies.", "ru": "Вы приняли необязательные cookie.", "lv": "Jūs esat pieņēmis nebūtiskos sīkfailus."}),
+		cb("cookieConsent", "statusRejected", map[string]any{"en": "You've rejected non-essential cookies.", "ru": "Вы отклонили необязательные cookie.", "lv": "Jūs esat noraidījis nebūtiskos sīkfailus."}),
+		cb("cookieConsent", "statusUnset", map[string]any{"en": "You haven't made a choice yet.", "ru": "Вы ещё не сделали выбор.", "lv": "Jūs vēl neesat izdarījis izvēli."}),
+		cb("cookieConsent", "changeChoice", map[string]any{"en": "Change your choice", "ru": "Изменить выбор", "lv": "Mainīt izvēli"}),
 		cb("sitemap", "sections", map[string]any{
 			"en": []map[string]any{
 				{"title": "Explore", "links": []map[string]string{{"label": "Home", "href": "/"}, {"label": "Destinations", "href": "/destinations"}, {"label": "Journal", "href": "/journal"}}},
 				{"title": "Company", "links": []map[string]string{{"label": "About us", "href": "/about"}, {"label": "Contact", "href": "/contact"}}},
 				{"title": "Support", "links": []map[string]string{{"label": "Help center", "href": "/help"}, {"label": "Cancellation options", "href": "/cancellations"}, {"label": "Trust & safety", "href": "/trust-safety"}}},
-				{"title": "Legal", "links": []map[string]string{{"label": "Privacy policy", "href": "/privacy"}, {"label": "Terms of service", "href": "/terms"}, {"label": "Accessibility", "href": "/accessibility"}}},
+				{"title": "Legal", "links": []map[string]string{{"label": "Privacy policy", "href": "/privacy"}, {"label": "Terms of service", "href": "/terms"}, {"label": "Cookie policy", "href": "/cookies"}, {"label": "Accessibility", "href": "/accessibility"}}},
 				{"title": "Account", "links": []map[string]string{{"label": "Log in", "href": "/login"}, {"label": "Register", "href": "/register"}, {"label": "Profile", "href": "/profile"}}},
 			},
 			"ru": []map[string]any{
 				{"title": "Навигация", "links": []map[string]string{{"label": "Главная", "href": "/"}, {"label": "Направления", "href": "/destinations"}, {"label": "Журнал", "href": "/journal"}}},
 				{"title": "Компания", "links": []map[string]string{{"label": "О нас", "href": "/about"}, {"label": "Контакты", "href": "/contact"}}},
 				{"title": "Поддержка", "links": []map[string]string{{"label": "Центр помощи", "href": "/help"}, {"label": "Условия отмены", "href": "/cancellations"}, {"label": "Доверие и безопасность", "href": "/trust-safety"}}},
-				{"title": "Правовая информация", "links": []map[string]string{{"label": "Политика конфиденциальности", "href": "/privacy"}, {"label": "Условия использования", "href": "/terms"}, {"label": "Доступность", "href": "/accessibility"}}},
+				{"title": "Правовая информация", "links": []map[string]string{{"label": "Политика конфиденциальности", "href": "/privacy"}, {"label": "Условия использования", "href": "/terms"}, {"label": "Политика cookie", "href": "/cookies"}, {"label": "Доступность", "href": "/accessibility"}}},
 				{"title": "Аккаунт", "links": []map[string]string{{"label": "Войти", "href": "/login"}, {"label": "Регистрация", "href": "/register"}, {"label": "Профиль", "href": "/profile"}}},
 			},
 			"lv": []map[string]any{
 				{"title": "Pārlūkot", "links": []map[string]string{{"label": "Sākums", "href": "/"}, {"label": "Galamērķi", "href": "/destinations"}, {"label": "Žurnāls", "href": "/journal"}}},
 				{"title": "Uzņēmums", "links": []map[string]string{{"label": "Par mums", "href": "/about"}, {"label": "Kontakti", "href": "/contact"}}},
 				{"title": "Atbalsts", "links": []map[string]string{{"label": "Palīdzības centrs", "href": "/help"}, {"label": "Atcelšanas nosacījumi", "href": "/cancellations"}, {"label": "Uzticamība un drošība", "href": "/trust-safety"}}},
-				{"title": "Juridiskā informācija", "links": []map[string]string{{"label": "Privātuma politika", "href": "/privacy"}, {"label": "Pakalpojumu noteikumi", "href": "/terms"}, {"label": "Piekļūstamība", "href": "/accessibility"}}},
+				{"title": "Juridiskā informācija", "links": []map[string]string{{"label": "Privātuma politika", "href": "/privacy"}, {"label": "Pakalpojumu noteikumi", "href": "/terms"}, {"label": "Sīkfailu politika", "href": "/cookies"}, {"label": "Piekļūstamība", "href": "/accessibility"}}},
 				{"title": "Konts", "links": []map[string]string{{"label": "Pieteikties", "href": "/login"}, {"label": "Reģistrēties", "href": "/register"}, {"label": "Profils", "href": "/profile"}}},
 			},
 		}),

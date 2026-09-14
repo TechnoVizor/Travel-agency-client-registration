@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getPathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { getPathname } from "@/lib/i18n/navigation";
+import { routing } from "@/lib/i18n/routing";
 
 // Absolute origin for canonical URLs, sitemap entries, and JSON-LD @id/url.
 // Metadata itself resolves relative paths against metadataBase (set in the

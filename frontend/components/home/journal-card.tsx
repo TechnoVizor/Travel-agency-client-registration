@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { PhotoPlate } from "@/components/photo-plate";
 import { formatJournalDate } from "@/lib/format";
 import type { JournalPost } from "@/lib/types";

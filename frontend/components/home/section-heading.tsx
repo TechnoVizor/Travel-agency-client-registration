@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { TextReveal } from "@/components/ui/text-reveal";
 
 type SectionHeadingProps = {

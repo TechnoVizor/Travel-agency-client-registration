@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Select } from "@base-ui/react/select";
 import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
