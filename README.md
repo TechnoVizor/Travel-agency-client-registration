@@ -5,6 +5,14 @@ REST API, and a back-office admin panel.
 
 ![Farhaven homepage](docs/screenshot.png)
 
+<p>
+  <img src="docs/screenshot-destinations.png" width="49%" alt="Destinations grid with filters" />
+  <img src="docs/screenshot-tour.png" width="49%" alt="Tour detail page" />
+</p>
+<p>
+  <img src="docs/screenshot-journal.png" width="49%" alt="Journal listing" />
+</p>
+
 ## Stack
 
 Next.js (React) · Go (chi, GORM) · PostgreSQL · GoAdmin · Docker Compose · nginx
