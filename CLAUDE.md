@@ -120,6 +120,22 @@ it doubles as the `?where=` filter value matched against that English
 `tour.title`/`tour.country`, so translating it would silently break the
 destination-browsing filter for ru/lv visitors.
 
+### Currency conversion is a second flatten step, easy to miss the same way
+Every `priceCents` is stored in USD. `httpapi/currency.go` converts it at
+response time from `?currency=` (default USD, rate 1) via two helpers that
+mirror `localized()`/`withLocalizedTour()` above: `priceInto(m, code, rate)`
+rewrites a top-level `priceCents` in place, and `nestedTourPriceInto(m, code,
+rate)` does the same for a response's embedded `tour` object (wishlist,
+trip-history, booking — same shape `withLocalizedTour` produces).
+**Any new endpoint returning a `priceCents` field, top-level or nested, must
+call one of these** — this exact bug shipped once (currency switcher updated
+the header but not the profile page's booking/wishlist/trip totals, fixed in
+commit `854f49e`) because the first pass only wired `priceInto` into the
+booking handlers and missed that `/me/wishlist`/`/me/trips` share the same
+nested-tour shape. Rates themselves come from `GET /exchange-rates`
+(`models.ExchangeRate`, refreshed once at boot from frankfurter.app's ECB
+feed — not a recurring job, see `docs/architecture.md`).
+
 Non-catalog UI copy — nav, footer, buttons, empty states, error strings,
 everything that isn't Tour/Experience/JournalPost content — lives in the
 `content_blocks` table instead: one row per `(namespace, key)`, same
@@ -138,10 +154,11 @@ follow the same shape: a Go literal of content, upserted onto rows *by slug*
 every boot (`Updates(...)` after a `Where("slug = ?", …)`), so the seed stays
 the single source of truth for this data in dev — editing a tour's copy
 means editing the seed file, not the live DB (unless via the admin panel,
-see below). Reviews (`seed_reviews.go`) are the one exception: there's no
-per-tour review content, just a shared `reviewPool` of persona reviews
-rotated by tour id, so counts/authors differ per tour without hand-writing
-real reviews for all ten.
+see below). Tour ratings/review counts are the one exception to this
+seed-file pattern: `Tour.Rating`/`Tour.ReviewCount` are Viator's own synced
+numbers (`SyncViatorTours`), not local content — there's no
+`seed_reviews.go`/local review pool backing them, and no per-tour
+review-composer UI either.
 
 Any component that calls `useTranslations()` (the client hook from
 `"next-intl"`) must itself be a Client Component (`"use client"`) — not
@@ -292,10 +309,21 @@ effect instead of reaching for `motion`/Framer.
 
 ## Testing
 
-No committed end-to-end suite yet — verification during development has
-been ad-hoc headless-Playwright scripts, not checked in. Backend:
-`internal/auth` has real unit tests; everything else is covered by
-`go vet`/`go build` plus manual/scripted checks. Frontend: `npm run lint`
+Two committed Playwright scripts live in `e2e/` (own `package.json`, runs
+from the host, not a container — see `e2e/README.md`): `smoke.mjs` (a
+read-only route sweep, light/dark, jank probe) and `booking.mjs` (`#54`,
+register → reserve → check in profile → cancel). Neither runs in CI yet
+(`make e2e` / `make e2e-booking` locally against a running stack) — wiring
+either into `.github/workflows/ci.yml` needs a working Viator sandbox key
+first, since both hit a real synced tour (`/tours/santorini-caldera`); see
+`#41` (secrets).
+
+Backend: `internal/httpapi` has real handler tests backed by a real
+Postgres (`bookings_test.go`, `currency_test.go`, `auth_test.go`,
+`me_test.go`, `middleware_test.go` — needs `TEST_DATABASE_URL`, see
+CONTRIBUTING.md), plus `internal/auth`, `internal/currency`,
+`internal/cache`, and `internal/pdf` each have their own unit tests.
+Everything else is covered by `go vet`/`go build`. Frontend: `npm run lint`
 currently has 4 pre-existing `react-hooks/set-state-in-effect`
 errors-as-warnings in `site-header.tsx`, `count-up.tsx`, `session.ts`, and
 `wishlist-context.tsx` — known, not yet fixed; check the file list before

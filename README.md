@@ -31,6 +31,11 @@ strong `JWT_SECRET`.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 ```
 
+## Architecture
+
+Services, traffic paths, and external API dependencies:
+[docs/architecture.md](docs/architecture.md).
+
 ## Layout
 
 ```
@@ -40,11 +45,14 @@ backend/
   cmd/admin/  GoAdmin back-office → :9033
   migrations/ DB schema + seed
 nginx/      reverse proxy (single :80 entry point)
+e2e/        Playwright smoke + booking-flow scripts, run from the host
+docs/       API reference, architecture, i18n design notes
 ```
 
 ## API
 
-Base path `/api/v1`.
+Base path `/api/v1`. Full reference (every endpoint, request/response
+shapes, rate limits, locale/currency query params): [docs/API.md](docs/API.md).
 
 | Method | Path | |
 |---|---|---|
@@ -53,12 +61,15 @@ Base path `/api/v1`.
 | GET | `/auth/me` | Current client (Bearer token) |
 | GET | `/tours`, `/tours/{slug}` | Catalog |
 | GET | `/experiences`, `/journal` | Catalog |
+| POST | `/me/bookings`, `/me/wishlist/{tourID}` | Reserve a tour / save for later (auth) |
 | POST | `/inquiries` | Contact form |
 
 ## Tests
 
 ```bash
-make test-all   # backend vet + tests, frontend lint + build
+make test-all       # backend vet + tests, frontend lint + build
+make e2e             # Playwright smoke sweep, needs the stack running (see e2e/README.md)
+make e2e-booking     # register → reserve → cancel, against a running stack
 ```
 
 ## Contributing
