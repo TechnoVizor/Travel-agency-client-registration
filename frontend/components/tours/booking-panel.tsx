@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Popover } from "@base-ui/react/popover";

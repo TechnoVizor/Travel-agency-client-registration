@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { Compass, Building2, LifeBuoy, Scale, UserCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";

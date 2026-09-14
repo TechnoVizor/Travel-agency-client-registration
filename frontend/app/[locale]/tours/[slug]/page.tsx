@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, Download, Plus, Star, X } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";

@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { AuroraGrain } from "@/components/ui/aurora-grain";
 import { buttonVariants } from "@/components/ui/button";

@@ -1,15 +1,16 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowUp, Compass } from "lucide-react";
 import { BrandReveal } from "@/components/site/brand-reveal";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Tooltip } from "@/components/ui/tooltip";
-import { usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/lib/i18n/navigation";
 import { scrollToTop } from "@/lib/lenis";
 
-type FooterColumn = { title: string; links: string[] };
+type FooterLinkItem = { label: string; href: string };
+type FooterColumn = { title: string; links: FooterLinkItem[] };
 
 // Inline brand glyphs, lucide has no X icon and drops brand marks between
 // versions, so keep them local. 24-grid, fill: currentColor.
@@ -35,28 +36,13 @@ function SocialIcon({ path }: { path: string }) {
   );
 }
 
-const LINK_HREFS: Record<string, string> = {
-  "About us": "/about",
-  Journal: "/journal",
-  Contact: "/contact",
-  "Help center": "/help",
-  "Cancellation options": "/cancellations",
-  "Trust & safety": "/trust-safety",
-  "Privacy policy": "/privacy",
-  "Terms of service": "/terms",
-  Accessibility: "/accessibility",
-  Privacy: "/privacy",
-  Terms: "/terms",
-  Sitemap: "/sitemap",
-};
-
 // A footer link whose underline draws in from the left on hover, rather
 // than just switching color, same restrained, no-bounce motion as the
 // header's nav-item roll, so the two navigation systems read as one voice.
-function FooterLink({ label }: { label: string }) {
+function FooterLink({ label, href }: FooterLinkItem) {
   return (
     <Link
-      href={LINK_HREFS[label] ?? "#"}
+      href={href}
       className="text-sm text-ink-body transition-colors hover:text-ink"
     >
       <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-px transition-[background-size] duration-300 ease-out hover:bg-[length:100%_1px]">
@@ -90,7 +76,7 @@ export function SiteFooter() {
   const t = useTranslations("footer");
   const pathname = usePathname();
   const columns = t.raw("columns") as FooterColumn[];
-  const legal = t.raw("legal") as string[];
+  const legal = t.raw("legal") as FooterLinkItem[];
   return (
     <footer className="relative isolate overflow-clip border-t border-hairline bg-canvas">
       <div className="relative z-10 bg-canvas px-5 pt-16 pb-10 md:px-10 md:pt-20 lg:px-20">
@@ -145,8 +131,8 @@ export function SiteFooter() {
                 <h4 className="mb-4 text-sm font-semibold text-ink">{col.title}</h4>
                 <ul className="grid gap-3">
                   {col.links.map((link) => (
-                    <li key={link}>
-                      <FooterLink label={link} />
+                    <li key={link.href}>
+                      <FooterLink label={link.label} href={link.href} />
                     </li>
                   ))}
                 </ul>
@@ -159,10 +145,10 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink-muted">
             <span>{t("copyright")}</span>
             {legal.map((item) => (
-              <span key={item} className="flex items-center gap-3">
+              <span key={item.href} className="flex items-center gap-3">
                 <span aria-hidden>·</span>
-                <Link href={LINK_HREFS[item] ?? "#"} className="text-ink-muted hover:text-rausch">
-                  {item}
+                <Link href={item.href} className="text-ink-muted hover:text-rausch">
+                  {item.label}
                 </Link>
               </span>
             ))}

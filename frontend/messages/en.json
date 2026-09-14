@@ -87,6 +87,16 @@
     "photoAlt": "Two travellers comparing notes",
     "title": "Contact us"
   },
+  "cookieConsent": {
+    "accept": "Accept all",
+    "changeChoice": "Change your choice",
+    "message": "We use strictly necessary local storage to keep you signed in, plus optional preference storage for things like theme and currency. We don't use analytics or advertising cookies.",
+    "policyLink": "Cookie policy",
+    "reject": "Reject non-essential",
+    "statusAccepted": "You've accepted non-essential cookies.",
+    "statusRejected": "You've rejected non-essential cookies.",
+    "statusUnset": "You haven't made a choice yet."
+  },
   "destinations": {
     "browseByDestination": "Browse by destination",
     "categories": [
@@ -242,34 +252,78 @@
     "columns": [
       {
         "links": [
-          "About us",
-          "Journal",
-          "Contact"
+          {
+            "href": "/about",
+            "label": "About us"
+          },
+          {
+            "href": "/journal",
+            "label": "Journal"
+          },
+          {
+            "href": "/contact",
+            "label": "Contact"
+          }
         ],
         "title": "Company"
       },
       {
         "links": [
-          "Help center",
-          "Cancellation options",
-          "Trust & safety"
+          {
+            "href": "/help",
+            "label": "Help center"
+          },
+          {
+            "href": "/cancellations",
+            "label": "Cancellation options"
+          },
+          {
+            "href": "/trust-safety",
+            "label": "Trust & safety"
+          }
         ],
         "title": "Support"
       },
       {
         "links": [
-          "Privacy policy",
-          "Terms of service",
-          "Accessibility"
+          {
+            "href": "/privacy",
+            "label": "Privacy policy"
+          },
+          {
+            "href": "/terms",
+            "label": "Terms of service"
+          },
+          {
+            "href": "/cookies",
+            "label": "Cookie policy"
+          },
+          {
+            "href": "/accessibility",
+            "label": "Accessibility"
+          }
         ],
         "title": "Legal"
       }
     ],
     "copyright": "© 2026 Farhaven Travel Co.",
     "legal": [
-      "Privacy",
-      "Terms",
-      "Sitemap"
+      {
+        "href": "/privacy",
+        "label": "Privacy"
+      },
+      {
+        "href": "/terms",
+        "label": "Terms"
+      },
+      {
+        "href": "/cookies",
+        "label": "Cookies"
+      },
+      {
+        "href": "/sitemap",
+        "label": "Sitemap"
+      }
     ],
     "newsletterButton": "Subscribe",
     "newsletterDone": "You're subscribed — welcome aboard.",
@@ -471,6 +525,34 @@
     "kicker": "Stories · guides · trip notes"
   },
   "legal": {
+    "cookiesSections": [
+      {
+        "text": "Cookies and similar technologies (like your browser's local storage) that Farhaven or the services we embed may set when you visit.",
+        "title": "What this covers"
+      },
+      {
+        "text": "Keep you signed in, remember your session, and carry security tokens. Stored in your browser's local storage rather than a cookie. The site can't function without these, so they aren't part of the accept/reject choice below.",
+        "title": "Strictly necessary"
+      },
+      {
+        "text": "Remember choices you've made, such as light/dark theme, display currency, and language. Also local storage, not cookies. Declining these just means we ask again next visit.",
+        "title": "Preference"
+      },
+      {
+        "text": "We don't currently run any analytics, advertising, or third-party tracking cookies. If that changes, this page and the banner will be updated before anything new is set, and it will be covered by your accept/reject choice.",
+        "title": "Analytics & advertising"
+      },
+      {
+        "text": "The banner on first visit, and the controls on this page, let you accept or reject non-essential cookies at any time. Rejecting doesn't affect strictly necessary items above. You can also block or delete cookies and local storage in your browser's own settings.",
+        "title": "Your choice"
+      },
+      {
+        "text": "We may update this page as the site's use of cookies changes; the version in effect when you last gave consent is the one that applied to that consent.",
+        "title": "Changes to this policy"
+      }
+    ],
+    "cookiesTitle": "Cookie policy",
+    "cookiesUpdated": "Last updated September 2026.",
     "privacySections": [
       {
         "text": "Your name, email, and travel preferences when you register or book, plus basic usage data (pages viewed, device type) to keep the site working well.",
@@ -657,6 +739,10 @@
       "description": "Questions about a trip or a booking? Reach the Farhaven team by phone, email, or the contact form. We reply within one business day.",
       "title": "Contact"
     },
+    "cookies": {
+      "description": "What cookies and local storage Farhaven uses, why, and how to accept or reject non-essential ones at any time.",
+      "title": "Cookie policy"
+    },
     "destinations": {
       "description": "Browse every Farhaven small-group trip by destination, from beach escapes to mountain treks and city breaks across six continents.",
       "title": "Tours & destinations"
@@ -763,6 +849,10 @@
           {
             "href": "/terms",
             "label": "Terms of service"
+          },
+          {
+            "href": "/cookies",
+            "label": "Cookie policy"
           },
           {
             "href": "/accessibility",

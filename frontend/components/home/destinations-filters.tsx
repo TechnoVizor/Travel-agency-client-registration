@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Slider } from "@base-ui/react/slider";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import { formatPrice } from "@/lib/format";
 import {
   PRICE_STEP,
