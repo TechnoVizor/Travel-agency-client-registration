@@ -38,6 +38,9 @@ yarn-error.log*
 # Docker
 .postgres-data/
 
+# Let's Encrypt cert material (production host only - never commit private keys)
+/deploy/certbot-conf/
+
 # Misc
 coverage/
 
