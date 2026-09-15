@@ -86,6 +86,15 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // `collapsed` only ever gets set true through the home page's docking
+  // sequence above (it needs dockScrollRef, which only starts capturing
+  // once showSearch is true, which requires isHome) - on every other route
+  // the dock never appeared at all, scrolled or not. Those pages don't have
+  // a hero search bar to dock in the first place, so they don't get that
+  // two-stage animation - just the same "past the pill threshold" scroll
+  // point the header itself already shrinks at.
+  const dockOpen = isHome ? collapsed : scrolled && !open;
+
   // A brief window where the pill goes gooey (SVG blur+contrast, the
   // classic metaball trick) right as the second row grows in or collapses
   // away, so the two rows genuinely look like one liquid shape folding into
@@ -350,7 +359,7 @@ export function SiteHeader() {
 
       {/* Once the pill has slid up off the top, the dock rises from the
           bottom edge to carry navigation for the rest of the page. */}
-      <SiteDock open={collapsed} pathname={pathname} client={client} />
+      <SiteDock open={dockOpen} pathname={pathname} client={client} />
     </header>
   );
 }
