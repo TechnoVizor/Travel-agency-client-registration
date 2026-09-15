@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { HeroSearch } from "@/components/home/hero-search";
 import { TextReveal } from "@/components/ui/text-reveal";
+import { useVideoEligible } from "@/lib/use-video-eligible";
 import { cn } from "@/lib/utils";
 
 const CLIPS = [
@@ -35,28 +36,10 @@ export function Hero() {
   // Default to the static poster (server-rendered, so no flash-of-video)
   // and only switch a real <video> in once we know we're on a wide-enough
   // viewport without a reduced-motion/data-saver preference.
-  const [isVideo, setIsVideo] = useState(false);
+  const isVideo = useVideoEligible();
 
   const frameRef = useRef<HTMLDivElement>(null);
   const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
-
-  useEffect(() => {
-    const wide = window.matchMedia("(min-width: 768px)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData =
-      "connection" in navigator &&
-      Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
-
-    const update = () => setIsVideo(wide.matches && !reduced.matches && !saveData);
-    update();
-
-    wide.addEventListener("change", update);
-    reduced.addEventListener("change", update);
-    return () => {
-      wide.removeEventListener("change", update);
-      reduced.removeEventListener("change", update);
-    };
-  }, []);
 
   const goTo = useCallback((raw: number) => {
     setIndex(((raw % CLIPS.length) + CLIPS.length) % CLIPS.length);
