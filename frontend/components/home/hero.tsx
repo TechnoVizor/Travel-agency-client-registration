@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { HeroSearch } from "@/components/home/hero-search";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { cn } from "@/lib/utils";
@@ -13,15 +14,49 @@ const CLIPS = [
   "/video/59303-492700405_large.mp4",
 ];
 
+// Static frames pulled from each clip (ffmpeg, ~2s in), used in place of the
+// video on small/narrow viewports - see the isVideo check below.
+const POSTERS = [
+  "/hero/186115-877653483_large-poster.jpg",
+  "/hero/244754_large-poster.jpg",
+  "/hero/47213-451041047_large-poster.jpg",
+  "/hero/59303-492700405_large-poster.jpg",
+];
+
 const AUTO_ADVANCE_MS = 7000;
 
 export function Hero() {
   const t = useTranslations("home");
   const [index, setIndex] = useState(0);
   const [inView, setInView] = useState(true);
+  // The 4 clips are 8-17 MB each, and the video pool preloads two of them
+  // up front - fine on desktop, but on mobile networks (what Lighthouse's
+  // mobile run throttles to) that alone blew the page weight/LCP budget.
+  // Default to the static poster (server-rendered, so no flash-of-video)
+  // and only switch a real <video> in once we know we're on a wide-enough
+  // viewport without a reduced-motion/data-saver preference.
+  const [isVideo, setIsVideo] = useState(false);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
+
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 768px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const saveData =
+      "connection" in navigator &&
+      Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+
+    const update = () => setIsVideo(wide.matches && !reduced.matches && !saveData);
+    update();
+
+    wide.addEventListener("change", update);
+    reduced.addEventListener("change", update);
+    return () => {
+      wide.removeEventListener("change", update);
+      reduced.removeEventListener("change", update);
+    };
+  }, []);
 
   const goTo = useCallback((raw: number) => {
     setIndex(((raw % CLIPS.length) + CLIPS.length) % CLIPS.length);
@@ -42,12 +77,13 @@ export function Hero() {
   // an open tab kept pulling hundreds of megabytes and stalling the main
   // thread every few seconds, which is what made the page scroll janky.
   useEffect(() => {
+    if (!isVideo) return;
     videosRef.current.forEach((v, i) => {
       if (!v) return;
       if (i === index && inView) v.play().catch(() => {});
       else v.pause();
     });
-  }, [index, inView]);
+  }, [index, inView, isVideo]);
 
   // Pause everything while the hero is scrolled out of the (long) home page.
   useEffect(() => {
@@ -68,28 +104,53 @@ export function Hero() {
       <div>
         <div
           ref={frameRef}
-          className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-surface-strong"
+          // 16/7 is a wide, short band on desktop - great for a frame that's
+          // mostly image with an overlaid heading. At phone width the same
+          // ratio comes out well under 200px tall, too short to fit the
+          // 2-line heading + subtitle, so the last line was getting hidden
+          // under the floating search bar (-mt-8 below). Taller on narrow
+          // viewports, widening back out at sm/md.
+          className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-strong sm:aspect-[16/9] md:aspect-[16/7]"
         >
-          {CLIPS.map((src, i) => (
-            <video
+          {POSTERS.map((src, i) => (
+            <Image
               key={src}
-              ref={(el) => {
-                videosRef.current[i] = el;
-              }}
               src={src}
-              muted
-              loop
-              playsInline
-              // Only fetch the current clip up front; warm the next one so
-              // its fade-in isn't a black frame. The rest load lazily the
-              // first time they're shown.
-              preload={i === index || i === nextIndex ? "auto" : "none"}
+              alt=""
+              fill
+              priority={i === 0}
+              sizes="100vw"
               className={cn(
-                "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out",
+                "object-cover transition-opacity duration-700 ease-out",
                 i === index ? "opacity-100" : "opacity-0",
               )}
             />
           ))}
+
+          {/* Rendered after (so painted on top of) the posters above - an
+              opaque, same-framed video fully occludes its matching poster,
+              no need to fight over opacity between the two layers. */}
+          {isVideo &&
+            CLIPS.map((src, i) => (
+              <video
+                key={src}
+                ref={(el) => {
+                  videosRef.current[i] = el;
+                }}
+                src={src}
+                muted
+                loop
+                playsInline
+                // Only fetch the current clip up front; warm the next one so
+                // its fade-in isn't a black frame. The rest load lazily the
+                // first time they're shown.
+                preload={i === index || i === nextIndex ? "auto" : "none"}
+                className={cn(
+                  "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out",
+                  i === index ? "opacity-100" : "opacity-0",
+                )}
+              />
+            ))}
 
           <div className="absolute inset-0 z-10 flex flex-col justify-center gap-5 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-14 lg:px-16">
             <h1 className="tracking-display max-w-2xl text-3xl font-bold leading-[1.05] text-white md:text-5xl lg:text-6xl">
