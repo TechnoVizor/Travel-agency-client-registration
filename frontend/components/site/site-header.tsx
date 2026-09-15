@@ -136,6 +136,17 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex justify-center">
+      {/* The mobile nav panel below is only as tall as its own links, not a
+          full-screen sheet - without a scrim behind it the hero (or
+          whatever's scrolled to) stays fully visible and clickable right
+          under it, which read as broken rather than an intentional dropdown. */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-ink/40 md:hidden"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       <svg aria-hidden className="absolute size-0">
         <defs>
           <filter id="header-goo">
