@@ -174,7 +174,14 @@ export function SiteHeader() {
           ...(pillWidth !== undefined ? { width: pillWidth } : undefined),
         }}
         className={cn(
-          "bg-canvas/95 transition-all duration-300 ease-out",
+          "transition-all duration-300 ease-out",
+          // Asked for explicitly: the mobile dropdown (nested inside this
+          // same div, below) should read as a frosted-glass panel with the
+          // page showing through, not an opaque sheet - bg-canvas/95 is
+          // nearly solid, which painted over whatever this div's own
+          // background covered (bar *and* dropdown) regardless of any
+          // transparency given to children stacked on top of it.
+          open ? "bg-canvas/70 backdrop-blur-lg" : "bg-canvas/95",
           pillWidth === undefined && "w-full",
           pill && "mt-3 w-[min(96%,76rem)] rounded-full shadow-float",
           // Slides straight up off the top of the screen as the globe tab
@@ -297,7 +304,10 @@ export function SiteHeader() {
         </div>
 
         {open && (
-          <div className="border-t border-hairline bg-canvas px-5 py-4 md:hidden">
+          // Transparency/blur lives on the shared parent above (it also
+          // covers the header row), not here - this div only needs the
+          // divider and spacing.
+          <div className="border-t border-hairline px-5 py-4 md:hidden">
             <nav className="flex flex-col gap-1">
               {NAV.map((item) => (
                 <Link
