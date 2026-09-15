@@ -139,10 +139,17 @@ export function SiteHeader() {
       {/* The mobile nav panel below is only as tall as its own links, not a
           full-screen sheet - without a scrim behind it the hero (or
           whatever's scrolled to) stays fully visible and clickable right
-          under it, which read as broken rather than an intentional dropdown. */}
+          under it, which read as broken rather than an intentional dropdown.
+          -z-10, not just an earlier position in the DOM: this is a
+          position:fixed sibling of the (unpositioned, static) pill div
+          below, and per CSS stacking rules a positioned element with
+          z-index:auto always paints above static in-flow content regardless
+          of source order - without the negative value the scrim covered
+          the header bar and menu themselves, washing them out (bright white
+          in dark mode, since it's bg-ink) and eating their clicks. */}
       {open && (
         <div
-          className="fixed inset-0 bg-ink/40 md:hidden"
+          className="fixed inset-0 -z-10 bg-ink/40 md:hidden"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
