@@ -24,6 +24,7 @@ export default async function AboutPage() {
       <VideoBanner
         className="mb-10"
         videoSrc="https://cdn.pixabay.com/video/2023/06/28/169249-840702546_tiny.mp4"
+        mobileVideoSrc="/about/about-hero-mobile.mp4"
         posterSrc="/about/about-hero-poster.jpg"
       >
         <div className="absolute inset-0 flex flex-col justify-center gap-4 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-12">
