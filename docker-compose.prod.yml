@@ -20,7 +20,7 @@ services:
   db:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports: []
+    ports: !reset []
 
   api:
     environment:
@@ -30,13 +30,13 @@ services:
       WEB_ORIGIN: https://farhaven.cloud
       PUBLIC_API_URL: https://farhaven.cloud
       SEED_DEMO_CLIENT: ""
-    ports: []
+    ports: !reset []
 
   admin:
     environment:
       DATABASE_URL: postgres://travel:${POSTGRES_PASSWORD}@db:5432/travel_agency?sslmode=disable
       PGPASSWORD: ${POSTGRES_PASSWORD}
-    ports: []
+    ports: !reset []
 
   web:
     build:
@@ -47,7 +47,7 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: https://farhaven.cloud
       NEXT_PUBLIC_ADMIN_URL: https://farhaven.cloud
-    ports: []
+    ports: !reset []
 
   nginx:
     volumes:
