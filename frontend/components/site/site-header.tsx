@@ -86,6 +86,15 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // `collapsed` only ever gets set true through the home page's docking
+  // sequence above (it needs dockScrollRef, which only starts capturing
+  // once showSearch is true, which requires isHome) - on every other route
+  // the dock never appeared at all, scrolled or not. Those pages don't have
+  // a hero search bar to dock in the first place, so they don't get that
+  // two-stage animation - just the same "past the pill threshold" scroll
+  // point the header itself already shrinks at.
+  const dockOpen = isHome ? collapsed : scrolled && !open;
+
   // A brief window where the pill goes gooey (SVG blur+contrast, the
   // classic metaball trick) right as the second row grows in or collapses
   // away, so the two rows genuinely look like one liquid shape folding into
@@ -174,7 +183,14 @@ export function SiteHeader() {
           ...(pillWidth !== undefined ? { width: pillWidth } : undefined),
         }}
         className={cn(
-          "bg-canvas/95 transition-all duration-300 ease-out",
+          "transition-all duration-300 ease-out",
+          // Asked for explicitly: the mobile dropdown (nested inside this
+          // same div, below) should read as a frosted-glass panel with the
+          // page showing through, not an opaque sheet - bg-canvas/95 is
+          // nearly solid, which painted over whatever this div's own
+          // background covered (bar *and* dropdown) regardless of any
+          // transparency given to children stacked on top of it.
+          open ? "bg-canvas/70 backdrop-blur-lg" : "bg-canvas/95",
           pillWidth === undefined && "w-full",
           pill && "mt-3 w-[min(96%,76rem)] rounded-full shadow-float",
           // Slides straight up off the top of the screen as the globe tab
@@ -297,7 +313,10 @@ export function SiteHeader() {
         </div>
 
         {open && (
-          <div className="border-t border-hairline bg-canvas px-5 py-4 md:hidden">
+          // Transparency/blur lives on the shared parent above (it also
+          // covers the header row), not here - this div only needs the
+          // divider and spacing.
+          <div className="border-t border-hairline px-5 py-4 md:hidden">
             <nav className="flex flex-col gap-1">
               {NAV.map((item) => (
                 <Link
@@ -340,7 +359,7 @@ export function SiteHeader() {
 
       {/* Once the pill has slid up off the top, the dock rises from the
           bottom edge to carry navigation for the rest of the page. */}
-      <SiteDock open={collapsed} pathname={pathname} client={client} />
+      <SiteDock open={dockOpen} pathname={pathname} client={client} />
     </header>
   );
 }

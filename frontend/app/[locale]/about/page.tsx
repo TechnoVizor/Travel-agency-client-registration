@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MapPin, Users, BadgeCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { CountUp } from "@/components/ui/count-up";
+import { VideoBanner } from "@/components/ui/video-banner";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,18 +21,12 @@ export default async function AboutPage() {
 
   return (
     <div className="px-5 py-12 md:px-10 lg:px-20">
-      <div className="relative mb-10 aspect-[16/7] overflow-hidden rounded-xl bg-surface-strong">
-        <video
-          className="absolute inset-0 size-full object-cover"
-          src="https://cdn.pixabay.com/video/2023/06/28/169249-840702546_tiny.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        />
-
+      <VideoBanner
+        className="mb-10"
+        videoSrc="https://cdn.pixabay.com/video/2023/06/28/169249-840702546_tiny.mp4"
+        mobileVideoSrc="/about/about-hero-mobile.mp4"
+        posterSrc="/about/about-hero-poster.jpg"
+      >
         <div className="absolute inset-0 flex flex-col justify-center gap-4 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-12">
           <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight text-white md:text-[44px]">
             {t("title")}
@@ -42,7 +37,7 @@ export default async function AboutPage() {
             </p>
           ))}
         </div>
-      </div>
+      </VideoBanner>
 
       <div className="mt-12 grid gap-8 border-t border-hairline pt-12 sm:grid-cols-3">
         {stats.map((stat) => (
