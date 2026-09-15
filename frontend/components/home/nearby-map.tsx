@@ -103,6 +103,22 @@ export function NearbyMap({ className }: { className?: string } = {}) {
         // which stalls indefinitely in some throttled/background-tab states
         // and silently leaves the map on the old view.
         map.setView([latitude, longitude], 12);
+        // Interaction handlers were all off at construction (see the
+        // "decorative backdrop" comment above) to keep the pre-permission
+        // teaser from trapping page scroll/swipes. Once the visitor has
+        // opted in and it's their actual location, it's the section's real
+        // content, not a backdrop - so it should behave like a real map:
+        // draggable and pinch/double-click zoomable, with visible +/-
+        // controls. scrollWheelZoom stays off on purpose - that one's about
+        // not trapping mouse-wheel page scroll, unrelated to touch/pinch.
+        map.dragging.enable();
+        map.touchZoom.enable();
+        map.doubleClickZoom.enable();
+        map.boxZoom.enable();
+        map.keyboard.enable();
+        if (!map.zoomControl) {
+          map.zoomControl = new L.Control.Zoom().addTo(map);
+        }
         const icon = L.divIcon({
           className: "",
           html: YOU_ARE_HERE_HTML,
