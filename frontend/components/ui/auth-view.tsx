@@ -21,7 +21,14 @@ const SHELL_MIN_HEIGHT = "clamp(660px, 86vh, 860px)";
 export function AuthShellFallback() {
   return (
     <div
-      className="grid md:grid-cols-2"
+      // grid-cols-1 (not bare "grid", which leaves an implicit auto-sized
+      // track) matters here specifically: Tailwind's *-cols-N utilities
+      // size tracks as minmax(0, 1fr), while a plain implicit column sizes
+      // to its content's max-content width. The form side below has
+      // max-w-[480px] - on mobile (no md:grid-cols-2 yet) that "auto" track
+      // was winning and stretching the grid to 520px, pushing 130px of the
+      // page off the right edge of the viewport.
+      className="grid grid-cols-1 md:grid-cols-2"
       style={{ minHeight: SHELL_MIN_HEIGHT }}
       aria-hidden
     >
@@ -73,7 +80,7 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
 
   return (
     <div
-      className="grid md:grid-cols-2"
+      className="grid grid-cols-1 md:grid-cols-2"
       style={{ minHeight: SHELL_MIN_HEIGHT }}
     >
       <AuthPanel
