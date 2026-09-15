@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Link } from "@/lib/i18n/navigation";
 import {
   Home,
@@ -27,6 +28,31 @@ const ITEMS = [
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+// The vendored Dock (magicui/dock.tsx) drives its proximity magnification
+// from a mouseX motion value that's only ever updated on mousemove and only
+// ever reset on mouseleave. A tap on a touch device fires the compatibility
+// mousemove (setting it to the tapped icon's position) but never a
+// mouseleave - there's no pointer to leave - so the icon nearest that tap
+// stayed magnified permanently afterward, including on whatever page the
+// tap navigated to (the dock lives in the persistent header, so it isn't
+// remounted by the navigation). Magnification only ever made sense for a
+// real hovering pointer anyway; (hover: hover) and (pointer: fine) is the
+// standard way to ask for exactly that, rather than guessing from viewport
+// width (a touchscreen laptop should still get it, a mouse-less tablet
+// shouldn't). Not editing dock.tsx itself for this - see its own header
+// comment on staying close to upstream.
+function useCanHover() {
+  const [canHover, setCanHover] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setCanHover(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return canHover;
 }
 
 // CSS-only label above a dock icon. The Magic UI DockIcon sizes its inner
@@ -57,6 +83,7 @@ export function SiteDock({
 }) {
   const t = useTranslations("nav");
   const accountLabel = client ? t("profile") : t("logIn");
+  const canHover = useCanHover();
   return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center transition-all duration-300 ease-out"
@@ -71,6 +98,7 @@ export function SiteDock({
         iconSize={44}
         iconMagnification={76}
         iconDistance={170}
+        disableMagnification={!canHover}
         className={cn(
           "pointer-events-auto mt-0 border-hairline bg-canvas/90 shadow-float",
           !open && "pointer-events-none",
