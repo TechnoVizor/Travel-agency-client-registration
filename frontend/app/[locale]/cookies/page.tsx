@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cookie } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
-import { CookiePreferences } from "@/components/site/cookie-preferences";
+import { Button } from "@/components/ui/button";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +26,11 @@ export default async function CookiesPage() {
       </Reveal>
 
       <Reveal className="max-w-[720px]" delay={100}>
-        <CookiePreferences />
+        {/* CookieYes' documented hook for reopening its own banner: any
+            element with this class becomes a "revisit consent" trigger. */}
+        <Button type="button" className="cky-banner-element">
+          {t("cookieSettingsButton")}
+        </Button>
       </Reveal>
 
       <Reveal className="max-w-[720px]" delay={150}>
