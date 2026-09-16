@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { hasFunctionalConsent, subscribeCookieyesConsent } from "@/lib/cookieyes";
 
 const COOKIE_NAME = "currency";
 const DEFAULT_CURRENCY = "USD";
@@ -17,15 +18,39 @@ export function readCurrencyCookie(): string {
 }
 
 /** Task #31: stores the choice in a cookie the server catalogue also reads
- *  (#13, see lib/catalog.ts) and notifies every mounted useCurrency(). */
+ *  (#13, see lib/catalog.ts) and notifies every mounted useCurrency().
+ *  Persisted a year only with Functional consent (CookieYes) - without it,
+ *  still set so the current page/session reflects the pick immediately, but
+ *  as a session cookie (no max-age) so it doesn't outlive the browser
+ *  session, matching the /cookies policy copy ("ask again next visit"). */
 export function writeCurrencyCookie(value: string) {
-  document.cookie = `${COOKIE_NAME}=${value}; path=/; max-age=31536000; samesite=lax`;
+  const persist = hasFunctionalConsent();
+  const maxAge = persist ? "; max-age=31536000" : "";
+  document.cookie = `${COOKIE_NAME}=${value}; path=/${maxAge}; samesite=lax`;
   window.dispatchEvent(new Event(CURRENCY_EVENT));
 }
 
+// Tracks the last-seen consent state so a revoke (true -> false) can expire
+// the persisted cookie, without a same-state re-fire (CookieYes re-emits its
+// update event on every page load, not just on an actual banner action)
+// wiping the session-scoped cookie writeCurrencyCookie() falls back to.
+let lastFunctionalConsent: boolean | undefined;
+
 function subscribeCurrency(onChange: () => void) {
   window.addEventListener(CURRENCY_EVENT, onChange);
-  return () => window.removeEventListener(CURRENCY_EVENT, onChange);
+  const unsubscribeConsent = subscribeCookieyesConsent(() => {
+    const consent = hasFunctionalConsent();
+    const revoked = lastFunctionalConsent === true && consent === false;
+    lastFunctionalConsent = consent;
+    if (revoked && readCurrencyCookie() !== DEFAULT_CURRENCY) {
+      document.cookie = `${COOKIE_NAME}=; path=/; max-age=0; samesite=lax`;
+      onChange();
+    }
+  });
+  return () => {
+    window.removeEventListener(CURRENCY_EVENT, onChange);
+    unsubscribeConsent();
+  };
 }
 
 function getServerCurrencySnapshot() {

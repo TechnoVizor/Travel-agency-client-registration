@@ -87,16 +87,6 @@
     "photoAlt": "Two travellers comparing notes",
     "title": "Contact us"
   },
-  "cookieConsent": {
-    "accept": "Accept all",
-    "changeChoice": "Change your choice",
-    "message": "We use strictly necessary local storage to keep you signed in, plus optional preference storage for things like theme and currency. We don't use analytics or advertising cookies.",
-    "policyLink": "Cookie policy",
-    "reject": "Reject non-essential",
-    "statusAccepted": "You've accepted non-essential cookies.",
-    "statusRejected": "You've rejected non-essential cookies.",
-    "statusUnset": "You haven't made a choice yet."
-  },
   "destinations": {
     "browseByDestination": "Browse by destination",
     "categories": [
@@ -525,25 +515,26 @@
     "kicker": "Stories · guides · trip notes"
   },
   "legal": {
+    "cookieSettingsButton": "Manage cookie preferences",
     "cookiesSections": [
       {
         "text": "Cookies and similar technologies (like your browser's local storage) that Farhaven or the services we embed may set when you visit.",
         "title": "What this covers"
       },
       {
-        "text": "Keep you signed in, remember your session, and carry security tokens. Stored in your browser's local storage rather than a cookie. The site can't function without these, so they aren't part of the accept/reject choice below.",
+        "text": "Keep you signed in, remember your session, carry security tokens, and remember your light/dark theme. Stored in your browser's local storage rather than a cookie. The site can't function without these, so they aren't part of the consent choice below.",
         "title": "Strictly necessary"
       },
       {
-        "text": "Remember choices you've made, such as light/dark theme, display currency, and language. Also local storage, not cookies. Declining these just means we ask again next visit.",
-        "title": "Preference"
+        "text": "Remembers your chosen display currency in a cookie. Rejecting it just means we fall back to USD and ask again next visit.",
+        "title": "Functional"
       },
       {
-        "text": "We don't currently run any analytics, advertising, or third-party tracking cookies. If that changes, this page and the banner will be updated before anything new is set, and it will be covered by your accept/reject choice.",
+        "text": "We don't currently run any analytics, advertising, or third-party tracking cookies. If that changes, this page and the consent banner will be updated before anything new is set, and it will be covered by your accept/reject choice.",
         "title": "Analytics & advertising"
       },
       {
-        "text": "The banner on first visit, and the controls on this page, let you accept or reject non-essential cookies at any time. Rejecting doesn't affect strictly necessary items above. You can also block or delete cookies and local storage in your browser's own settings.",
+        "text": "We use CookieYes, a third-party consent management platform, to show the banner on first visit and record your choice (it sets its own cookie to remember that record). Use the button below to reopen it and change your choice at any time. Rejecting Functional doesn't affect the strictly necessary items above. You can also block or delete cookies and local storage in your browser's own settings.",
         "title": "Your choice"
       },
       {

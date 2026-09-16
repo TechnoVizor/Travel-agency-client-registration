@@ -1,6 +1,29 @@
 "use client";
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { useEffect } from "react";
+import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
+
+// Matches --canvas in globals.css (light :root / .dark overrides).
+const THEME_COLOR = { light: "#ffffff", dark: "#0b0b0c" } as const;
+
+/**
+ * Keeps the browser-chrome tint (<meta name="theme-color">, set statically
+ * in app/layout.tsx's `viewport` export) matching the site's own light/dark
+ * toggle rather than the OS preference the static tag alone reflects -
+ * otherwise a visitor who flips to dark here still gets a light address
+ * bar. Runs after mount/theme change only; the static tag already covers
+ * first paint, so there's nothing to do before hydration.
+ */
+function ThemeColorSync() {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    if (resolvedTheme !== "light" && resolvedTheme !== "dark") return;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", THEME_COLOR[resolvedTheme]);
+  }, [resolvedTheme]);
+  return null;
+}
 
 /**
  * Client wrapper so the Server Component layout can still render <html>.
@@ -23,6 +46,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
       storageKey="farhaven.theme"
     >
+      <ThemeColorSync />
       {children}
     </NextThemesProvider>
   );

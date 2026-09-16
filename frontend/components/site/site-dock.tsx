@@ -131,16 +131,32 @@ export function SiteDock({
         <div className="mx-1 h-7 w-px shrink-0 bg-hairline" />
 
         <DockIcon className="relative">
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label={t("backToSearch")}
-            tabIndex={open ? 0 : -1}
-            className="group absolute inset-0 flex items-center justify-center text-ink-muted transition-colors hover:text-ink"
-          >
-            <DockLabel text={t("backToSearch")} />
-            <Search className="size-3/5" strokeWidth={1.75} />
-          </button>
+          {pathname === "/" ? (
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label={t("backToSearch")}
+              tabIndex={open ? 0 : -1}
+              className="group absolute inset-0 flex items-center justify-center text-ink-muted transition-colors hover:text-ink"
+            >
+              <DockLabel text={t("backToSearch")} />
+              <Search className="size-3/5" strokeWidth={1.75} />
+            </button>
+          ) : (
+            // The search bar only lives on the home page's hero - scrollToTop
+            // here would just scroll whatever page you're already on, never
+            // taking you anywhere near a search bar. Navigate home instead;
+            // client-side routing already scrolls the new page to the top.
+            <Link
+              href="/"
+              aria-label={t("backToSearch")}
+              tabIndex={open ? 0 : -1}
+              className="group absolute inset-0 flex items-center justify-center text-ink-muted transition-colors hover:text-ink"
+            >
+              <DockLabel text={t("backToSearch")} />
+              <Search className="size-3/5" strokeWidth={1.75} />
+            </Link>
+          )}
         </DockIcon>
 
         <DockIcon className="relative">

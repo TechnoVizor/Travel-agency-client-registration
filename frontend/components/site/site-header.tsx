@@ -128,7 +128,14 @@ export function SiteHeader() {
     const logo = logoRef.current;
     const nav = navRef.current;
     const acct = acctRef.current;
-    if (!showSearch || !row || !logo || !nav || !acct) {
+    // The merged two-tier search row only ever renders md and up ("hidden
+    // ... md:grid" below) - nav/acct themselves are also "hidden md:flex" on
+    // mobile, so below md their measured width is 0 and this shrank the
+    // whole header down to a tiny badge hugging just the logo instead of
+    // leaving it full-width, uncovering most of the top strip to whatever
+    // was scrolling underneath (no header, no blur - just a hole).
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    if (!showSearch || !isDesktop || !row || !logo || !nav || !acct) {
       setPillWidth(undefined);
       return;
     }
@@ -190,9 +197,14 @@ export function SiteHeader() {
           // nearly solid, which painted over whatever this div's own
           // background covered (bar *and* dropdown) regardless of any
           // transparency given to children stacked on top of it.
-          open ? "bg-canvas/70 backdrop-blur-lg" : "bg-canvas/95",
+          open ? "bg-canvas/50 backdrop-blur-xl" : "bg-canvas/95",
           pillWidth === undefined && "w-full",
-          pill && "mt-3 w-[min(96%,76rem)] rounded-full shadow-float",
+          // The floating, inset pill treatment is a desktop-only affordance -
+          // on mobile it left a gap between the true top of the viewport and
+          // the pill's own mt-3 margin, with nothing there to blur behind the
+          // status bar as the page scrolled underneath it. Below md, stay
+          // flush and full-width instead so there's never a raw sliver.
+          pill && "md:mt-3 md:w-[min(96%,76rem)] md:rounded-full md:shadow-float",
           // Slides straight up off the top of the screen as the globe tab
           // takes over, rather than just vanishing in place.
           collapsed && "pointer-events-none -translate-y-full opacity-0",
