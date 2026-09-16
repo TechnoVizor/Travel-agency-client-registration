@@ -384,3 +384,64 @@
     animation: none;
   }
 }
+
+/* CookieYes consent banner/preference-center (lib/cookieyes.ts, script tag
+   in app/[locale]/layout.tsx). Its dashboard color config is baked into
+   inline `style` attributes at render time, and it has no concept of our
+   .dark toggle - so matching the site palette (and reacting to theme
+   changes at all) has to happen here instead of in their dashboard.
+   `!important` is required to beat those inline styles; referencing our own
+   custom properties (already flipped under .dark in :root.dark above) means
+   this block doesn't need a separate dark-mode copy. */
+.cky-consent-bar,
+.cky-preference-center {
+  background-color: var(--canvas) !important;
+  border-color: var(--hairline) !important;
+}
+.cky-title,
+.cky-preference-title,
+.cky-accordion-btn,
+.cky-accordion-header-des,
+.cky-cookie-des-table,
+.cky-btn-close {
+  color: var(--ink) !important;
+}
+.cky-notice-des {
+  color: var(--ink-body) !important;
+}
+.cky-always-active {
+  color: var(--ink-muted) !important;
+}
+.cky-btn-accept,
+.cky-btn-preferences {
+  background-color: var(--ink) !important;
+  border-color: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+.cky-btn-reject {
+  background-color: var(--canvas) !important;
+  border-color: var(--hairline) !important;
+  color: var(--ink) !important;
+}
+.cky-btn-customize,
+.cky-show-desc-btn {
+  background-color: transparent !important;
+  border-color: var(--hairline) !important;
+  color: var(--ink) !important;
+}
+.cky-show-desc-btn {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cky-footer-shadow {
+  background: linear-gradient(180deg, transparent 0%, var(--canvas) 100%) !important;
+}
+/* Extra ancestor qualifier bumps specificity above CookieYes' own
+   `input:checked` rule so the accent color wins regardless of injection
+   order - the checked state is class-driven, not an inline style like the
+   rest of this block. */
+.cky-consent-container .cky-switch input:checked,
+.cky-modal .cky-switch input:checked {
+  background-color: var(--ink) !important;
+  border-color: var(--ink) !important;
+}
