@@ -197,7 +197,7 @@ export function SiteHeader() {
           // nearly solid, which painted over whatever this div's own
           // background covered (bar *and* dropdown) regardless of any
           // transparency given to children stacked on top of it.
-          open ? "bg-canvas/70 backdrop-blur-lg" : "bg-canvas/95",
+          open ? "bg-canvas/50 backdrop-blur-xl" : "bg-canvas/95",
           pillWidth === undefined && "w-full",
           // The floating, inset pill treatment is a desktop-only affordance -
           // on mobile it left a gap between the true top of the viewport and
