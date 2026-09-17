@@ -29,7 +29,7 @@ export function TourCard({ tour }: { tour: Tour }) {
 
       <div className="pt-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-semibold text-ink">{tour.title}</h3>
+          <h3 className="min-w-0 break-words text-base font-semibold text-ink">{tour.title}</h3>
           <span className="flex shrink-0 items-center gap-1 text-sm text-ink">
             <Star className="size-3 fill-ink text-ink" />
             {tour.rating.toFixed(2)}
