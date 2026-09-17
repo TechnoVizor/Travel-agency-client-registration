@@ -41,6 +41,9 @@ yarn-error.log*
 # Let's Encrypt cert material (production host only - never commit private keys)
 /deploy/certbot-conf/
 
+# Postgres dumps (production host only - never commit customer data)
+/deploy/backups/
+
 # Misc
 coverage/
 
