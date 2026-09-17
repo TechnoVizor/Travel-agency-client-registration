@@ -1,0 +1,121 @@
+# Standalone staging stack - NOT an override of docker-compose.yml (unlike
+# docker-compose.prod.yml). Staging needs its own db/api/admin/web services
+# with different names so they can coexist with the running prod containers,
+# so this is a full second stack rather than a 4-line merge. Run alone:
+#
+#   docker compose -f docker-compose.staging.yml --env-file .env.staging -p travel-agency-staging up -d --build
+#
+# `.env.staging` holds STAGING_POSTGRES_PASSWORD / STAGING_JWT_SECRET (see
+# docs/staging.md - same idea as deploy/.env.prod.example, never committed).
+#
+# It deliberately joins the *same* docker network prod already created
+# (`travel-agency_default`, from docker-compose.yml's `name: travel-agency`)
+# instead of getting its own - that's what lets prod's single nginx
+# container (the only thing bound to host ports 80/443) reach these
+# containers by name and route staging.farhaven.cloud to them. See
+# nginx/nginx.prod.conf's second server block and docs/staging.md for the
+# full picture; this file cannot do anything useful by itself without prod's
+# stack (specifically its nginx + that network) already running.
+
+services:
+  staging-db:
+    image: postgres:16-alpine
+    container_name: staging-db-1
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD}
+      POSTGRES_DB: travel_agency
+    volumes:
+      - staging-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travel -d travel_agency"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  staging-api:
+    build:
+      context: ./backend
+      target: runtime
+    container_name: staging-api-1
+    command: ["/app/api"]
+    environment:
+      DATABASE_URL: postgres://travel:${STAGING_POSTGRES_PASSWORD}@staging-db:5432/travel_agency?sslmode=disable
+      APP_ENV: staging
+      JWT_SECRET: ${STAGING_JWT_SECRET}
+      WEB_ORIGIN: https://staging.farhaven.cloud
+      PUBLIC_API_URL: https://staging.farhaven.cloud
+      SEED_DEMO_CLIENT: "1"
+      VIATOR_API_KEY: ${VIATOR_API_KEY:-}
+      VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.sandbox.viator.com/partner}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+    volumes:
+      - staging-api-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/v1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      staging-db:
+        condition: service_healthy
+
+  staging-admin:
+    build:
+      context: ./backend
+      target: runtime
+    container_name: staging-admin-1
+    command: ["/app/entrypoint-admin.sh"]
+    environment:
+      DATABASE_URL: postgres://travel:${STAGING_POSTGRES_PASSWORD}@staging-db:5432/travel_agency?sslmode=disable
+      PGHOST: staging-db
+      PGPORT: "5432"
+      PGUSER: travel
+      PGPASSWORD: ${STAGING_POSTGRES_PASSWORD}
+      PGDATABASE: travel_agency
+      ADMIN_PORT: "9033"
+    volumes:
+      - staging-admin-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9033/admin/login"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      staging-db:
+        condition: service_healthy
+      staging-api:
+        condition: service_healthy
+
+  staging-web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://staging.farhaven.cloud
+        NEXT_PUBLIC_ADMIN_URL: https://staging.farhaven.cloud
+    container_name: staging-web-1
+    environment:
+      NEXT_PUBLIC_API_URL: https://staging.farhaven.cloud
+      NEXT_PUBLIC_ADMIN_URL: https://staging.farhaven.cloud
+      API_INTERNAL_URL: http://staging-api:8080
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      staging-api:
+        condition: service_healthy
+
+volumes:
+  staging-db-data:
+  staging-admin-uploads:
+  staging-api-uploads:
+
+networks:
+  default:
+    name: travel-agency_default
+    external: true
