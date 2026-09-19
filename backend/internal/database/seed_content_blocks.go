@@ -64,11 +64,11 @@ func seedContentBlocks(db *gorm.DB) error {
 			},
 			"ru": map[string]string{
 				"title":       "Туры и направления",
-				"description": "Просматривайте все групповые туры Farhaven по направлениям — от пляжного отдыха до горных походов и городских поездок на шести континентах.",
+				"description": "Просматривайте все групповые туры Farhaven по направлениям, от пляжного отдыха до горных походов и городских поездок на шести континентах.",
 			},
 			"lv": map[string]string{
 				"title":       "Tūres un galamērķi",
-				"description": "Pārlūkojiet visus Farhaven nelielu grupu ceļojumus pēc galamērķa — no pludmales atpūtas līdz kalnu pārgājieniem un pilsētu ceļojumiem sešos kontinentos.",
+				"description": "Pārlūkojiet visus Farhaven nelielu grupu ceļojumus pēc galamērķa, no pludmales atpūtas līdz kalnu pārgājieniem un pilsētu ceļojumiem sešos kontinentos.",
 			},
 		}),
 		cb("seo", "journal", map[string]any{
@@ -288,13 +288,13 @@ func seedContentBlocks(db *gorm.DB) error {
 		}),
 		cb("footer", "newsletterSubtitle", map[string]any{
 			"en": "New itineraries and last-minute spots, a couple of times a month.",
-			"ru": "Новые маршруты и горящие предложения — пару раз в месяц.",
+			"ru": "Новые маршруты и горящие предложения, пару раз в месяц.",
 			"lv": "Jauni maršruti un pēdējā brīža piedāvājumi dažas reizes mēnesī.",
 		}),
 		cb("footer", "newsletterPlaceholder", map[string]any{"en": "you@example.com", "ru": "you@example.com", "lv": "you@example.com"}),
 		cb("footer", "newsletterButton", map[string]any{"en": "Subscribe", "ru": "Подписаться", "lv": "Abonēt"}),
 		cb("footer", "newsletterSending", map[string]any{"en": "Subscribing…", "ru": "Оформляем подписку…", "lv": "Abonē…"}),
-		cb("footer", "newsletterDone", map[string]any{"en": "You're subscribed — welcome aboard.", "ru": "Вы подписаны — добро пожаловать!", "lv": "Jūs esat abonējis — laipni lūdzam!"}),
+		cb("footer", "newsletterDone", map[string]any{"en": "You're subscribed. Welcome aboard.", "ru": "Вы подписаны. Добро пожаловать!", "lv": "Jūs esat abonējis. Laipni lūdzam!"}),
 		cb("footer", "newsletterError", map[string]any{"en": "Something went wrong. Try again.", "ru": "Что-то пошло не так. Попробуйте снова.", "lv": "Kaut kas nogāja greizi. Mēģiniet vēlreiz."}),
 		cb("footer", "newsletterHoneypotLabel", map[string]any{"en": "Leave this field empty", "ru": "Оставьте это поле пустым", "lv": "Atstājiet šo lauku tukšu"}),
 
@@ -338,7 +338,7 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"title": "Bez slēptiem apkārtceļiem", "text": "Bez pārpildītiem autobusiem un apstāšanās komisijas dēļ."},
 			},
 		}),
-		cb("home", "ctaTitle", map[string]any{"en": "Your next trip is one click away", "ru": "Ваша следующая поездка — в одном клике", "lv": "Jūsu nākamais ceļojums ir viena klikšķa attālumā"}),
+		cb("home", "ctaTitle", map[string]any{"en": "Your next trip is one click away", "ru": "Ваша следующая поездка - в одном клике", "lv": "Jūsu nākamais ceļojums ir viena klikšķa attālumā"}),
 		cb("home", "ctaSubtitle", map[string]any{"en": "Browse the full catalogue and find the trip that fits.", "ru": "Просмотрите весь каталог и найдите подходящую поездку.", "lv": "Pārlūkojiet visu katalogu un atrodiet piemērotu ceļojumu."}),
 		cb("home", "ctaButton", map[string]any{"en": "Find your tour", "ru": "Найти тур", "lv": "Atrast tūri"}),
 		cb("home", "mapPrompt", map[string]any{"en": "Allow location access to see trips near you", "ru": "Разрешите доступ к геолокации, чтобы увидеть поездки рядом с вами", "lv": "Atļaujiet piekļuvi atrašanās vietai, lai redzētu ceļojumus jūsu tuvumā"}),
@@ -376,7 +376,7 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"quote": "Small group meant we actually got to know the other travelers. Already planning our next one.", "author": "Aiden M.", "trip": "Vietnam Coast to Highlands", "rating": "4"},
 			},
 			"ru": []map[string]string{
-				{"quote": "Наш гид знал каждую скрытую тратторию в городе — ничего похожего на автобусный тур.", "author": "Maren K.", "trip": "Неделя еды и вина в Тоскане", "rating": "5"},
+				{"quote": "Наш гид знал каждую скрытую тратторию в городе, ничего похожего на автобусный тур.", "author": "Maren K.", "trip": "Неделя еды и вина в Тоскане", "rating": "5"},
 				{"quote": "Десять человек, один микроавтобус и гиды, которые явно делали это уже сотню раз. Лучшая поездка нашей семьи.", "author": "Diego R.", "trip": "Треккинговый маршрут по Патагонии", "rating": "5"},
 				{"quote": "Я и раньше бывал в групповых турах и терпеть не мог темп. Это первый тур, где не было спешки.", "author": "Priya S.", "trip": "Киото и Внутреннее Японское море", "rating": "4"},
 				{"quote": "Никаких навязчивых продаж, ювелирных магазинов и обязательных остановок за сувенирами. Только те места, которые мы действительно хотели увидеть.", "author": "Tomasz W.", "trip": "Переход через марокканскую пустыню", "rating": "5"},
@@ -384,7 +384,7 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"quote": "Небольшая группа позволила нам по-настоящему познакомиться с другими путешественниками. Уже планируем следующую поездку.", "author": "Aiden M.", "trip": "Вьетнам: от побережья до нагорья", "rating": "4"},
 			},
 			"lv": []map[string]string{
-				{"quote": "Mūsu gids zināja katru slēpto trattoria pilsētā — nekas neatgādināja autobusa ekskursiju.", "author": "Maren K.", "trip": "Toskānas ēdiena un vīna nedēļa", "rating": "5"},
+				{"quote": "Mūsu gids zināja katru slēpto trattoria pilsētā, nekas neatgādināja autobusa ekskursiju.", "author": "Maren K.", "trip": "Toskānas ēdiena un vīna nedēļa", "rating": "5"},
 				{"quote": "Desmit cilvēki, viens mikroautobuss un gidi, kas acīmredzot to darījuši simtiem reižu. Labākais ceļojums, ko mūsu ģimene jebkad piedzīvojusi.", "author": "Diego R.", "trip": "Patagonijas pārgājienu maršruts", "rating": "5"},
 				{"quote": "Iepriekš esmu bijis grupu tūrēs un ienīdu tempu. Šī bija pirmā, kur nekur nesteidzās.", "author": "Priya S.", "trip": "Kioto un Japānas Iekšējā jūra", "rating": "4"},
 				{"quote": "Bez pārdošanas runām, dārgakmeņu veikaliem un piespiedu suvenīru pieturām. Tikai tās vietas, ko patiešām gribējām redzēt.", "author": "Tomasz W.", "trip": "Marokas tuksneša šķērsojums", "rating": "5"},
@@ -492,7 +492,7 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "openInMaps", map[string]any{"en": "Open in Google Maps", "ru": "Открыть в Google Картах", "lv": "Atvērt Google Maps"}),
 		cb("tour", "verifiedOnly", map[string]any{"en": "Verified travellers only", "ru": "Только проверенные путешественники", "lv": "Tikai pārbaudīti ceļotāji"}),
 		cb("tour", "leaveReview", map[string]any{"en": "Leave a review", "ru": "Оставить отзыв", "lv": "Atstāt atsauksmi"}),
-		cb("tour", "leaveReviewNote", map[string]any{"en": "You need an account to leave a review, and can post one per trip.", "ru": "Чтобы оставить отзыв, нужен аккаунт — на одну поездку можно оставить один отзыв.", "lv": "Lai atstātu atsauksmi, nepieciešams konts, un par katru ceļojumu var atstāt vienu atsauksmi."}),
+		cb("tour", "leaveReviewNote", map[string]any{"en": "You need an account to leave a review, and can post one per trip.", "ru": "Чтобы оставить отзыв, нужен аккаунт, на одну поездку можно оставить один отзыв.", "lv": "Lai atstātu atsauksmi, nepieciešams konts, un par katru ceļojumu var atstāt vienu atsauksmi."}),
 		cb("tour", "perPerson", map[string]any{"en": "/ person", "ru": "/ чел.", "lv": "/ personai"}),
 		cb("tour", "reserve", map[string]any{"en": "Reserve", "ru": "Забронировать", "lv": "Rezervēt"}),
 		cb("tour", "notChargedYet", map[string]any{"en": "You won't be charged yet", "ru": "Оплата пока не будет списана", "lv": "Maksa vēl netiks iekasēta"}),
@@ -502,7 +502,7 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "contactUs", map[string]any{"en": "Contact us", "ru": "Свяжитесь с нами", "lv": "Sazinieties ar mums"}),
 		cb("tour", "pickRating", map[string]any{"en": "Pick a star rating first.", "ru": "Сначала выберите оценку в звёздах.", "lv": "Vispirms izvēlieties vērtējumu zvaigznēs."}),
 		cb("tour", "reviewTooShort", map[string]any{"en": "Add a few words about the trip.", "ru": "Добавьте несколько слов о поездке.", "lv": "Pievienojiet dažus vārdus par ceļojumu."}),
-		cb("tour", "reviewSubmitted", map[string]any{"en": "Thanks — your review is now live.", "ru": "Спасибо — ваш отзыв опубликован.", "lv": "Paldies — jūsu atsauksme ir publicēta."}),
+		cb("tour", "reviewSubmitted", map[string]any{"en": "Thanks, your review is now live.", "ru": "Спасибо, ваш отзыв опубликован.", "lv": "Paldies, jūsu atsauksme ir publicēta."}),
 		cb("tour", "reviewError", map[string]any{"en": "Could not post your review. Please try again.", "ru": "Не удалось опубликовать отзыв. Попробуйте снова.", "lv": "Neizdevās publicēt atsauksmi. Lūdzu, mēģiniet vēlreiz."}),
 		cb("tour", "reviewSignedOut", map[string]any{"en": "Sign in to leave a review.", "ru": "Войдите, чтобы оставить отзыв.", "lv": "Piesakieties, lai atstātu atsauksmi."}),
 		cb("tour", "signIn", map[string]any{"en": "Sign in", "ru": "Войти", "lv": "Pieteikties"}),
@@ -860,7 +860,7 @@ func seedContentBlocks(db *gorm.DB) error {
 
 		cb("accessibility", "title", map[string]any{"en": "Accessibility", "ru": "Доступность", "lv": "Piekļūstamība"}),
 		cb("accessibility", "p1", map[string]any{"en": "We want everyone to be able to browse tours, read the journal, and book a trip on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.", "ru": "Мы хотим, чтобы каждый мог просматривать туры, читать журнал и бронировать поездки на этом сайте, независимо от возможностей. Мы стремимся соответствовать уровню WCAG 2.1 AA на всех страницах: навигация с клавиатуры, достаточная контрастность цветов и разметка, удобная для программ чтения с экрана.", "lv": "Mēs vēlamies, lai ikviens varētu pārlūkot tūres, lasīt žurnālu un rezervēt ceļojumu šajā vietnē, neatkarīgi no spējām. Mēs strādājam pie atbilstības WCAG 2.1 AA līmenim visās mūsu lapās: navigācija ar tastatūru, pietiekams krāsu kontrasts un ekrāna lasītājiem draudzīgs marķējums."}),
-		cb("accessibility", "p2", map[string]any{"en": "This is an ongoing effort. If you run into a page or feature that isn't accessible to you, we want to know so we can fix it.", "ru": "Это постоянная работа. Если вы столкнулись со страницей или функцией, недоступной для вас, сообщите нам — мы это исправим.", "lv": "Šis ir nepārtraukts process. Ja saskaraties ar lapu vai funkciju, kas jums nav pieejama, mēs vēlamies par to zināt, lai to labotu."}),
+		cb("accessibility", "p2", map[string]any{"en": "This is an ongoing effort. If you run into a page or feature that isn't accessible to you, we want to know so we can fix it.", "ru": "Это постоянная работа. Если вы столкнулись со страницей или функцией, недоступной для вас, сообщите нам, мы это исправим.", "lv": "Šis ir nepārtraukts process. Ja saskaraties ar lapu vai funkciju, kas jums nav pieejama, mēs vēlamies par to zināt, lai to labotu."}),
 		cb("accessibility", "p3", map[string]any{"en": "Reach us at {email} with the page and a description of the issue, and we'll get back to you.", "ru": "Напишите нам на {email}, указав страницу и описание проблемы, и мы свяжемся с вами.", "lv": "Sazinieties ar mums {email}, norādot lapu un problēmas aprakstu, un mēs sazināsimies ar jums."}),
 
 		cb("notFound", "label", map[string]any{"en": "404", "ru": "404", "lv": "404"}),
@@ -883,7 +883,7 @@ func seedContentBlocks(db *gorm.DB) error {
 			"ru": []map[string]string{
 				{"title": "Что мы собираем", "text": "Ваше имя, адрес электронной почты и предпочтения в поездках при регистрации или бронировании, а также базовые данные об использовании сайта (просмотренные страницы, тип устройства), чтобы сайт работал корректно."},
 				{"title": "Как мы это используем", "text": "Для обработки бронирований, отправки обновлений о поездках и персонализации туров и направлений, которые мы вам показываем. Мы не продаём ваши данные третьим лицам."},
-				{"title": "Обмен с партнёрами", "text": "Местные гиды и партнёры по размещению получают только те данные бронирования, которые нужны для проведения поездки, но никогда — полную информацию об аккаунте."},
+				{"title": "Обмен с партнёрами", "text": "Местные гиды и партнёры по размещению получают только те данные бронирования, которые нужны для проведения поездки, но никогда полную информацию об аккаунте."},
 				{"title": "Ваши права", "text": "Вы можете запросить копию своих данных, попросить их исправить или удалить аккаунт в любое время через настройки профиля или связавшись с нами."},
 				{"title": "Файлы cookie", "text": "Мы используем обязательные файлы cookie, чтобы сохранять вход в аккаунт, и лёгкие аналитические cookie, чтобы понимать, какие страницы полезны. Вы можете в любой момент отключить необязательные cookie в браузере."},
 			},
@@ -938,7 +938,7 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"title": "Строго необходимые", "text": "Сохраняют вход в аккаунт, сессию, токены безопасности и вашу светлую/тёмную тему. Хранятся в локальном хранилище браузера, а не в cookie. Без них сайт не может работать, поэтому они не входят в выбор согласия ниже."},
 				{"title": "Функциональные", "text": "Запоминают выбранную вами валюту отображения в cookie-файле. Отказ от них означает, что мы вернёмся к USD и спросим снова при следующем визите."},
 				{"title": "Аналитика и реклама", "text": "Сейчас мы не используем аналитические, рекламные или сторонние отслеживающие cookie. Если это изменится, эта страница и баннер согласия будут обновлены до появления новых cookie, и это будет учтено в вашем выборе «принять/отклонить»."},
-				{"title": "Ваш выбор", "text": "Мы используем CookieYes — стороннюю платформу управления согласием — чтобы показывать баннер при первом посещении и записывать ваш выбор (она устанавливает собственный cookie для хранения этой записи). Используйте кнопку ниже, чтобы открыть его снова и изменить выбор в любой момент. Отказ от функциональных cookie не влияет на строго необходимые пункты выше. Вы также можете заблокировать или удалить cookie и локальное хранилище в настройках браузера."},
+				{"title": "Ваш выбор", "text": "Мы используем CookieYes, стороннюю платформу управления согласием, чтобы показывать баннер при первом посещении и записывать ваш выбор (она устанавливает собственный cookie для хранения этой записи). Используйте кнопку ниже, чтобы открыть его снова и изменить выбор в любой момент. Отказ от функциональных cookie не влияет на строго необходимые пункты выше. Вы также можете заблокировать или удалить cookie и локальное хранилище в настройках браузера."},
 				{"title": "Изменения этой политики", "text": "Мы можем обновлять эту страницу по мере изменения использования cookie на сайте; версия, действовавшая на момент вашего последнего согласия, применяется к этому согласию."},
 			},
 			"lv": []map[string]string{
@@ -946,7 +946,7 @@ func seedContentBlocks(db *gorm.DB) error {
 				{"title": "Obligāti nepieciešamie", "text": "Notur jūs pieteiktu, atceras jūsu sesiju, pārnēsā drošības marķierus un atceras jūsu gaišo/tumšo tēmu. Tiek glabāti pārlūka lokālajā krātuvē, nevis sīkfailā. Bez tiem vietne nevar darboties, tāpēc tie nav iekļauti tālāk esošajā piekrišanas izvēlē."},
 				{"title": "Funkcionālie", "text": "Sīkfailā atceras jūsu izvēlēto attēlošanas valūtu. Noraidot to, mēs vienkārši atgriežamies pie USD un jautāsim vēlreiz nākamajā apmeklējumā."},
 				{"title": "Analītika un reklāma", "text": "Šobrīd mēs neizmantojam analītikas, reklāmas vai trešo pušu izsekošanas sīkfailus. Ja tas mainīsies, šī lapa un piekrišanas baneris tiks atjaunināti pirms jebkādu jaunu sīkfailu iestatīšanas, un uz to attieksies jūsu izvēle 'pieņemt/noraidīt'."},
-				{"title": "Jūsu izvēle", "text": "Mēs izmantojam CookieYes — trešās puses piekrišanas pārvaldības platformu —, lai pirmajā apmeklējumā parādītu baneri un ierakstītu jūsu izvēli (tā iestata savu sīkfailu, lai atcerētos šo ierakstu). Izmantojiet zemāk esošo pogu, lai to atkārtoti atvērtu un jebkurā laikā mainītu savu izvēli. Funkcionālo sīkfailu noraidīšana neietekmē iepriekš minētos obligāti nepieciešamos elementus. Sīkfailus un lokālo krātuvi varat arī bloķēt vai dzēst pārlūka iestatījumos."},
+				{"title": "Jūsu izvēle", "text": "Mēs izmantojam CookieYes, trešās puses piekrišanas pārvaldības platformu, lai pirmajā apmeklējumā parādītu baneri un ierakstītu jūsu izvēli (tā iestata savu sīkfailu, lai atcerētos šo ierakstu). Izmantojiet zemāk esošo pogu, lai to atkārtoti atvērtu un jebkurā laikā mainītu savu izvēli. Funkcionālo sīkfailu noraidīšana neietekmē iepriekš minētos obligāti nepieciešamos elementus. Sīkfailus un lokālo krātuvi varat arī bloķēt vai dzēst pārlūka iestatījumos."},
 				{"title": "Šīs politikas izmaiņas", "text": "Mēs varam atjaunināt šo lapu, mainoties vietnes sīkfailu izmantošanai; jūsu pēdējās piekrišanas brīdī spēkā esošā versija attiecas uz šo piekrišanu."},
 			},
 		}),
