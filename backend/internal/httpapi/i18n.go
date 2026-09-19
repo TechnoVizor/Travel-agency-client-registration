@@ -32,6 +32,31 @@ func resolveLocale(r *http.Request) string {
 	return defaultLocale
 }
 
+// stripEmDash removes em-dashes from synced third-party copy (Viator tour
+// data) that keeps reintroducing them on every sync - a spaced dash reads as
+// a clause break (becomes a comma), a bare one as a range/compound
+// (becomes a hyphen). Applied recursively since tour translations nest
+// strings inside itinerary/faq/gallery arrays, not just top-level fields.
+func stripEmDash(v any) any {
+	switch t := v.(type) {
+	case string:
+		t = strings.ReplaceAll(t, " — ", ", ")
+		return strings.ReplaceAll(t, "—", "-")
+	case map[string]any:
+		for k, val := range t {
+			t[k] = stripEmDash(val)
+		}
+		return t
+	case []any:
+		for i, val := range t {
+			t[i] = stripEmDash(val)
+		}
+		return t
+	default:
+		return v
+	}
+}
+
 // mergedFields returns the requested locale's fields from a
 // { "<locale>": { ... } } blob, layered over the "en" defaults per key.
 func mergedFields(tx datatypes.JSON, locale string) map[string]any {
@@ -44,11 +69,11 @@ func mergedFields(tx datatypes.JSON, locale string) map[string]any {
 	}
 	out := make(map[string]any, len(all[defaultLocale]))
 	for k, v := range all[defaultLocale] {
-		out[k] = v
+		out[k] = stripEmDash(v)
 	}
 	if locale != defaultLocale {
 		for k, v := range all[locale] {
-			out[k] = v
+			out[k] = stripEmDash(v)
 		}
 	}
 	return out
