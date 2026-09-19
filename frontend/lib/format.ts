@@ -10,10 +10,12 @@ export function formatPrice(cents: number, currency = "USD"): string {
   }).format(cents / 100);
 }
 
-export function formatJournalDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
+export function formatJournalDate(iso: string, locale = "en"): string {
+  return new Date(iso).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
+    // publishedAt is UTC midnight; without this a viewer west of UTC sees the previous day.
+    timeZone: "UTC",
   });
 }

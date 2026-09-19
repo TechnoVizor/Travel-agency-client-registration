@@ -320,6 +320,29 @@
   }
 }
 
+/* Reading progress bar (journal article): a 2px bar pinned to the top whose
+   width tracks the root scroll position, pure CSS via animation-timeline.
+   Browsers without scroll timelines get no bar rather than a stuck one. */
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@utility scroll-progress {
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: scroll-progress linear both;
+  animation-timeline: scroll(root);
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
 /* Indeterminate route-transition bar (app/loading.tsx): a short segment
    sweeping under the header while the next route resolves. */
 @keyframes loading-bar {

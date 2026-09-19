@@ -510,6 +510,7 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("journal", "kicker", map[string]any{"en": "Stories · guides · trip notes", "ru": "Истории · гиды · заметки о поездках", "lv": "Stāsti · ceļveži · ceļojumu piezīmes"}),
 		cb("journal", "heading", map[string]any{"en": "Journal", "ru": "Журнал", "lv": "Žurnāls"}),
 		cb("journal", "backToJournal", map[string]any{"en": "Back to journal", "ru": "Назад в журнал", "lv": "Atpakaļ uz žurnālu"}),
+		cb("journal", "readNext", map[string]any{"en": "Read next", "ru": "Читайте далее", "lv": "Lasiet tālāk"}),
 
 		cb("forms", "orDivider", map[string]any{"en": "or", "ru": "или", "lv": "vai"}),
 		cb("forms", "backToHome", map[string]any{"en": "Back to home", "ru": "На главную", "lv": "Atpakaļ uz sākumu"}),
