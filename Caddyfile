@@ -1,0 +1,67 @@
+farhaven.cloud, www.farhaven.cloud {
+	route {
+		redir /admin /admin/dashboard 301
+		redir /admin/ /admin/dashboard 301
+
+		handle /uploads/avatars/* {
+			reverse_proxy api:8080 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		handle /api/* {
+			reverse_proxy api:8080 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		handle /admin/* {
+			reverse_proxy admin:9033 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		handle /uploads/* {
+			reverse_proxy admin:9033
+		}
+		handle {
+			reverse_proxy web:3000 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+	}
+}
+
+staging.farhaven.cloud {
+	route {
+		redir /admin /admin/dashboard 301
+		redir /admin/ /admin/dashboard 301
+
+		handle /uploads/avatars/* {
+			reverse_proxy staging-api:8080 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		handle /api/* {
+			reverse_proxy staging-api:8080 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		handle /admin/* {
+			reverse_proxy staging-admin:9033 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		handle /uploads/* {
+			reverse_proxy staging-admin:9033
+		}
+		handle {
+			reverse_proxy staging-web:3000 {
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+	}
+}
+
+dashboard.farhaven.cloud {
+	reverse_proxy grafana:3000 {
+		header_up X-Forwarded-For {http.request.remote.host}
+	}
+}

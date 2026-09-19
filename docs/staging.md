@@ -22,21 +22,13 @@ host's CPU/RAM are shared.
 1. **DNS**: add an `A` record for `staging` pointing at the same IP as the
    existing `farhaven.cloud` / `www` records (same registrar/DNS panel used
    for those). Propagation is usually minutes, occasionally longer.
-2. **Issue a cert for the new subdomain** (once DNS above has propagated —
-   certbot's HTTP-01 challenge needs `staging.farhaven.cloud` to actually
-   resolve to this server):
-   ```
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml stop nginx
-   docker run --rm -p 80:80 \
-     -v "$(pwd)/deploy/certbot-conf:/etc/letsencrypt" \
-     certbot/certbot certonly --standalone -d staging.farhaven.cloud
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml start nginx
-   ```
-   This writes into the *same* `deploy/certbot-conf` directory prod's cert
-   already lives in (certbot keys each lineage by domain under
-   `live/<domain>/`, so this doesn't touch or replace the prod cert) —
-   `deploy/renew-certs.sh`'s existing `certbot renew` cron job will pick up
-   this new lineage automatically going forward, no changes needed there.
+2. **Cert is automatic** — the reverse proxy is Caddy (`Caddyfile` at repo
+   root, see `docs/tls.md`), which issues and renews its own Let's Encrypt
+   certs per domain listed in the Caddyfile with no manual step and no
+   proxy downtime. Add the new `server_name`-equivalent block to the
+   Caddyfile (once DNS above has propagated) and recreate the `nginx`
+   service (still the compose key, image is Caddy) — it picks up the new
+   domain on its own.
 3. **Create `.env.staging`** from `deploy/.env.staging.example`, filling in
    fresh random values (`openssl rand ...`, same commands as prod's
    `.env`) — never reuse prod's `POSTGRES_PASSWORD`/`JWT_SECRET`.
