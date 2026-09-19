@@ -16,6 +16,8 @@ fields in `*_test.go`, not a real exception).
 | `JWT_SECRET` | api | dev fallback `dev-secret-change-me` (`backend/.env.example`) | random, in server-root `.env` — api refuses to start without it once `APP_ENV != development` |
 | `VIATOR_API_KEY` | api (tour sync, excursions) | optional, sandbox base URL | optional, prod base URL — endpoints 503 without it, nothing crashes |
 | `GEOAPIFY_API_KEY` | api (hotel listings) | optional | optional — same 503-not-crash behavior |
+| `DEPLOY_SSH_KEY` | CI `deploy` job | not used | GitHub Actions repo secret: private half of a key that can only run `deploy/deploy.sh` on the VPS (`docs/deploy.md`) |
+| `DEPLOY_KNOWN_HOSTS` | CI `deploy` job | not used | GitHub Actions repo secret: the VPS's pinned SSH host key (public, but pinned so the runner rejects an impostor) |
 
 No secret is required by the frontend build — `NEXT_PUBLIC_*` vars
 (`frontend/.env.example` is empty on purpose) are public origins, not
@@ -34,7 +36,7 @@ credentials, and are fine to bake into the image.
   `docker-compose.prod.yml`), never in git. Generate values with
   `openssl rand -base64 24` (Postgres) / `openssl rand -hex 32` (JWT) per the
   comments in the example file.
-- **CI**: no secret is currently consumed by `.github/workflows/ci.yml` — the
+- **CI**: the test jobs in `.github/workflows/ci.yml` consume no secret (only its `deploy` job does, the two `DEPLOY_*` rows above; both are created by `deploy/bootstrap-cd.sh`): the
   backend test job runs against a throwaway `postgres:16-alpine` service
   container with a fixed test-only password, and the e2e job (the one thing
   that would need `VIATOR_API_KEY`) is deliberately not wired in yet (see

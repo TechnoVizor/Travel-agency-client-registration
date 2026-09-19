@@ -1,14 +1,21 @@
 name: CI
 
-# main is the deploy branch (Hetzner) - CI gates it: every push to main and
-# every PR targeting main. dev is the free-push branch (no CI, no cost);
-# work lands on main only through a PR from dev (or a fix/* branch), which
-# is exactly what triggers this.
+# CI + CD (see docs/deploy.md). Every push to dev or main runs the checks,
+# and only if they are green does the `deploy` job ship that exact commit to
+# the Hetzner VPS: dev goes to staging, main goes to production. PRs into main
+# run the checks only, they never deploy. Work happens on dev, is tested on
+# staging.farhaven.cloud, and reaches production by merging dev into main.
+# workflow_dispatch ("Run workflow" button) redeploys a branch tip without a
+# new commit.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   backend:
@@ -74,6 +81,50 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Request validation of deploy/deploy.sh, the one script the CI SSH key can
+  # run on the server. Cheap (no toolchain), so it gates every deploy.
+  deploy-script:
+    name: deploy.sh request validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh deploy/test-deploy.sh
+
+  # Ships the commit CI just validated. Switched on by the repo variable
+  # CD_ENABLED=true (set by deploy/bootstrap-cd.sh once the server side and the
+  # secrets exist), until then the job is skipped instead of failing every push.
+  # The SSH key on the server can only run deploy/deploy.sh, which itself
+  # refuses a sha that is not on origin/main (prod) or origin/dev (staging).
+  deploy:
+    name: deploy
+    if: >-
+      vars.CD_ENABLED == 'true' && github.event_name != 'pull_request' &&
+      (github.ref_name == 'main' || github.ref_name == 'dev')
+    needs: [backend, frontend, deploy-script]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One deploy per branch at a time. A newer push waits, and an older one
+    # still waiting is dropped since the newer commit contains it.
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      DEPLOY_ENV: ${{ github.ref_name == 'main' && 'prod' || 'staging' }}
+      DEPLOY_TARGET: root@farhaven.cloud
+    steps:
+      - name: Deploy ${{ env.DEPLOY_ENV }} over SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+              "$DEPLOY_TARGET" "$DEPLOY_ENV $GITHUB_SHA"
 
   # e2e (full-stack docker compose + e2e/smoke.mjs) deliberately left out for
   # now - not needed yet. Add back when it earns its cost: boots the whole

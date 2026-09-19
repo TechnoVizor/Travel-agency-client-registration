@@ -2,9 +2,15 @@
 
 ## Branches
 
-- `dev` - active development. Commit work directly to it.
-- `main` - deployable snapshot. Updated only by merging `dev` into it
-  (PR or fast-forward merge), never by committing to it directly.
+- `dev` - active development. Commit work directly to it. Every push that
+  passes CI deploys to https://staging.farhaven.cloud.
+- `main` - production. Updated only by merging `dev` into it (PR or
+  fast-forward merge), never by committing to it directly. Every push that
+  passes CI deploys to https://farhaven.cloud.
+
+Flow: work on `dev`, check it on staging, and only when it looks right merge
+`dev` into `main`. How the deploys work, the one-time setup and rollback are in
+[docs/deploy.md](docs/deploy.md).
 
 ## Local setup
 

@@ -19,6 +19,10 @@ host's CPU/RAM are shared.
 
 ## One-time setup (in order)
 
+This is how staging was first created, from `/root/farhaven`. Since CD was
+introduced it is built from its own checkout, `/root/farhaven-staging`, created
+by `deploy/bootstrap-cd.sh`; see `docs/deploy.md`.
+
 1. **DNS**: add an `A` record for `staging` pointing at the same IP as the
    existing `farhaven.cloud` / `www` records (same registrar/DNS panel used
    for those). Propagation is usually minutes, occasionally longer.
@@ -50,19 +54,23 @@ host's CPU/RAM are shared.
 
 ## Redeploying staging after a code change
 
-```
-docker compose -f docker-compose.staging.yml --env-file .env.staging \
-  -p travel-agency-staging up -d --build
-```
+Automatic: every push to `dev` that passes CI redeploys staging (see
+`docs/deploy.md`). Staging is built from its own checkout,
+`/root/farhaven-staging` (branch `dev`), not from `/root/farhaven`.
 
-Same one-liner as step 4 — rebuilds only the images whose source changed.
+Manual fallback, e.g. while CI is down. Run on the VPS; it is the same script
+CI calls, so it validates, locks and health-checks the same way:
+
+```
+git -C /root/farhaven-staging fetch -q origin
+/root/farhaven/deploy/deploy.sh staging "$(git -C /root/farhaven-staging rev-parse origin/dev)"
+```
 
 ## What's deliberately NOT done here
 
-- **No separate CI gate for staging** — `.github/workflows/ci.yml` already
-  gates `main` before anything reaches either environment; staging is a
-  manual deploy target for now (like prod itself — there's no auto-deploy
-  webhook for prod either yet, see `#38`).
+- **No separate CI gate for staging**: `.github/workflows/ci.yml` runs on
+  every push to `dev` and `main`, and the `deploy` job needs it green before
+  it ships to either environment (see `docs/deploy.md`).
 - **No public-facing difference from prod** (same login page, same admin
   panel path) — if staging ends up needing to be kept out of search
   engines/randos, the cheapest add-on is nginx `auth_basic` on the staging
