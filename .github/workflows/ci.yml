@@ -97,7 +97,7 @@ jobs:
   # The SSH key on the server can only run deploy/deploy.sh, which itself
   # refuses a sha that is not on origin/main (prod) or origin/dev (staging).
   deploy:
-    name: deploy (${{ github.ref_name == 'main' && 'prod' || 'staging' }})
+    name: deploy
     if: >-
       vars.CD_ENABLED == 'true' && github.event_name != 'pull_request' &&
       (github.ref_name == 'main' || github.ref_name == 'dev')
@@ -113,7 +113,7 @@ jobs:
       DEPLOY_ENV: ${{ github.ref_name == 'main' && 'prod' || 'staging' }}
       DEPLOY_TARGET: root@farhaven.cloud
     steps:
-      - name: Deploy over SSH
+      - name: Deploy ${{ env.DEPLOY_ENV }} over SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
