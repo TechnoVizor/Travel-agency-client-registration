@@ -512,7 +512,8 @@
   "journal": {
     "backToJournal": "Back to journal",
     "heading": "Journal",
-    "kicker": "Stories · guides · trip notes"
+    "kicker": "Stories · guides · trip notes",
+    "readNext": "Read next"
   },
   "legal": {
     "cookieSettingsButton": "Manage cookie preferences",
