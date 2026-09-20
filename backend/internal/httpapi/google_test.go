@@ -8,8 +8,10 @@ import (
 	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -31,9 +33,19 @@ var googleTestKey = sync.OnceValue(func() *rsa.PrivateKey {
 	return k
 })
 
-// newGoogleTestServer is newTestServer plus a verifier that trusts
-// googleTestKey, served from an httptest JWKS endpoint.
+// newGoogleTestServer is newTestServer plus everything the Google sign-in
+// needs: a verifier that trusts googleTestKey (served from an httptest JWKS
+// endpoint) and a code exchanger pointed at a fake token endpoint.
 func newGoogleTestServer(t *testing.T) (*Server, *gorm.DB) {
+	s, tx, _ := newGoogleTestServerForm(t)
+	return s, tx
+}
+
+// newGoogleTestServerForm also returns a func that reports the form the fake
+// token endpoint received last. The fake treats the authorization code as the
+// ID token to hand back (tests pass googleIDToken(...) as the code), except
+// the code "expired-code", which Google would answer with invalid_grant.
+func newGoogleTestServerForm(t *testing.T) (*Server, *gorm.DB, func() url.Values) {
 	t.Helper()
 	s, tx := newTestServer(t)
 	pub := &googleTestKey().PublicKey
@@ -45,8 +57,31 @@ func newGoogleTestServer(t *testing.T) (*Server, *gorm.DB) {
 		}}})
 	}))
 	t.Cleanup(jwks.Close)
+
+	var lastForm atomic.Pointer[url.Values]
+	tokens := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		form := r.PostForm
+		lastForm.Store(&form)
+		w.Header().Set("Content-Type", "application/json")
+		if form.Get("code") == "expired-code" {
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "invalid_grant"})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]string{"id_token": form.Get("code")})
+	}))
+	t.Cleanup(tokens.Close)
+
 	s.google = auth.NewGoogleVerifier(testGoogleClientID, jwks.URL)
-	return s, tx
+	// Built at run time so no secret-shaped literal sits in the source.
+	s.googleCode = auth.NewGoogleCodeExchanger(testGoogleClientID, strings.Repeat("s", 12), tokens.URL)
+	return s, tx, func() url.Values {
+		if f := lastForm.Load(); f != nil {
+			return *f
+		}
+		return nil
+	}
 }
 
 // googleIDToken mints an ID token as Google would; override replaces claims.
@@ -69,9 +104,23 @@ func googleIDToken(t *testing.T, override jwt.MapClaims) string {
 	return signed
 }
 
-func postGoogle(t *testing.T, s *Server, credential string) *httptest.ResponseRecorder {
+// postGoogleFrom posts an authorization code the way the browser does: with an
+// Origin header (empty means none).
+func postGoogleFrom(t *testing.T, s *Server, code, origin string) *httptest.ResponseRecorder {
 	t.Helper()
-	return doJSON(t, s.handleGoogleLogin, http.MethodPost, "/auth/google", mustJSON(t, googleRequest{Credential: credential}))
+	req := httptest.NewRequest(http.MethodPost, "/auth/google", strings.NewReader(mustJSON(t, googleRequest{Code: code})))
+	req.Header.Set("Content-Type", "application/json")
+	if origin != "" {
+		req.Header.Set("Origin", origin)
+	}
+	rec := httptest.NewRecorder()
+	s.handleGoogleLogin(rec, req)
+	return rec
+}
+
+func postGoogle(t *testing.T, s *Server, code string) *httptest.ResponseRecorder {
+	t.Helper()
+	return postGoogleFrom(t, s, code, "https://farhaven.cloud")
 }
 
 func TestHandleGoogleLogin_CreatesAccount(t *testing.T) {
@@ -201,18 +250,19 @@ func TestHandleGoogleLogin_Rejects(t *testing.T) {
 	s, _ := newGoogleTestServer(t)
 
 	cases := []struct {
-		name       string
-		credential string
-		want       int
+		name string
+		code string
+		want int
 	}{
-		{"missing credential", "", http.StatusUnprocessableEntity},
-		{"garbage", "not-a-jwt", http.StatusUnauthorized},
-		{"wrong audience", googleIDToken(t, jwt.MapClaims{"aud": "someone-else"}), http.StatusUnauthorized},
+		{"missing code", "", http.StatusUnprocessableEntity},
+		{"code Google rejects (expired or used)", "expired-code", http.StatusUnauthorized},
+		{"code that yields a garbage id token", "not-a-jwt", http.StatusUnauthorized},
+		{"id token for another audience", googleIDToken(t, jwt.MapClaims{"aud": "someone-else"}), http.StatusUnauthorized},
 		{"unverified email", googleIDToken(t, jwt.MapClaims{"email_verified": false}), http.StatusForbidden},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			rec := postGoogle(t, s, c.credential)
+			rec := postGoogle(t, s, c.code)
 			if rec.Code != c.want {
 				t.Fatalf("got %d, want %d (body: %s)", rec.Code, c.want, rec.Body.String())
 			}
@@ -221,17 +271,67 @@ func TestHandleGoogleLogin_Rejects(t *testing.T) {
 }
 
 func TestHandleGoogleLogin_NotConfigured(t *testing.T) {
-	s := &Server{} // no DB and no verifier: must answer before touching either
-	rec := postGoogle(t, s, "anything")
+	// No DB and no Google config: must answer before touching either.
+	rec := postGoogle(t, &Server{}, "anything")
 	if rec.Code != http.StatusServiceUnavailable {
-		t.Fatalf("got %d, want %d", rec.Code, http.StatusServiceUnavailable)
+		t.Fatalf("no client id: got %d, want %d", rec.Code, http.StatusServiceUnavailable)
+	}
+
+	// The client id alone is not enough: the code exchange needs the secret.
+	withID := &Server{google: auth.NewGoogleVerifier(testGoogleClientID, "http://127.0.0.1:1")}
+	rec = postGoogle(t, withID, "anything")
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("client id without secret: got %d, want %d", rec.Code, http.StatusServiceUnavailable)
+	}
+}
+
+func TestHandleGoogleLogin_ExchangesWithTheRequestOrigin(t *testing.T) {
+	s, _, lastForm := newGoogleTestServerForm(t)
+
+	rec := postGoogleFrom(t, s, googleIDToken(t, nil), "https://staging.farhaven.cloud")
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("got %d, want %d (body: %s)", rec.Code, http.StatusCreated, rec.Body.String())
+	}
+	form := lastForm()
+	if got := form.Get("redirect_uri"); got != "https://staging.farhaven.cloud" {
+		t.Errorf("redirect_uri sent to Google = %q, want the request's Origin", got)
+	}
+	if got := form.Get("grant_type"); got != "authorization_code" {
+		t.Errorf("grant_type = %q, want authorization_code", got)
+	}
+	if got := form.Get("client_id"); got != testGoogleClientID {
+		t.Errorf("client_id = %q, want %q", got, testGoogleClientID)
+	}
+}
+
+func TestHandleGoogleLogin_FallsBackToTheSiteOrigin(t *testing.T) {
+	s, _, lastForm := newGoogleTestServerForm(t)
+	s.siteURL = "https://farhaven.cloud"
+
+	rec := postGoogleFrom(t, s, googleIDToken(t, nil), "") // no Origin header
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("got %d, want %d (body: %s)", rec.Code, http.StatusCreated, rec.Body.String())
+	}
+	if got := lastForm().Get("redirect_uri"); got != "https://farhaven.cloud" {
+		t.Errorf("redirect_uri sent to Google = %q, want the site origin", got)
+	}
+}
+
+func TestHandleGoogleLogin_GoogleUnreachable(t *testing.T) {
+	s, _ := newGoogleTestServer(t)
+	// Nothing listens here, so the exchange fails the way a Google outage would.
+	s.googleCode = auth.NewGoogleCodeExchanger(testGoogleClientID, strings.Repeat("s", 12), "http://127.0.0.1:1")
+
+	rec := postGoogle(t, s, googleIDToken(t, nil))
+	if rec.Code != http.StatusBadGateway {
+		t.Fatalf("got %d, want %d (body: %s)", rec.Code, http.StatusBadGateway, rec.Body.String())
 	}
 }
 
 // The route itself must be registered, not just the handler written.
 func TestGoogleRouteIsRegistered(t *testing.T) {
 	s := &Server{}
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/google", strings.NewReader(`{"credential":"x"}`))
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/google", strings.NewReader(`{"code":"x"}`))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	s.Router("http://localhost:3000").ServeHTTP(rec, req)

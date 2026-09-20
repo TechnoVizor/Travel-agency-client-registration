@@ -86,11 +86,12 @@ func main() {
 	})
 
 	srv := httpapi.NewServer(db, auth.NewIssuer(cfg.JWTSecret), httpapi.ExternalAPIs{
-		ViatorAPIKey:   cfg.ViatorAPIKey,
-		ViatorBaseURL:  cfg.ViatorBaseURL,
-		GeoapifyAPIKey: cfg.GeoapifyAPIKey,
-		GoogleClientID: cfg.GoogleClientID,
-		SiteURL:        cfg.WebOrigin,
+		ViatorAPIKey:       cfg.ViatorAPIKey,
+		ViatorBaseURL:      cfg.ViatorBaseURL,
+		GeoapifyAPIKey:     cfg.GeoapifyAPIKey,
+		GoogleClientID:     cfg.GoogleClientID,
+		GoogleClientSecret: cfg.GoogleClientSecret,
+		SiteURL:            cfg.WebOrigin,
 	})
 	handler := srv.Router(cfg.WebOrigin)
 

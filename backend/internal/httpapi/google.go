@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"regexp"
 	"strings"
@@ -13,18 +14,21 @@ import (
 )
 
 type googleRequest struct {
-	Credential string `json:"credential"`
+	Code string `json:"code"`
 }
 
 // errGoogleEmailTaken: the Google email belongs to an account that is already
 // linked to a different Google account.
 var errGoogleEmailTaken = errors.New("email linked to a different google account")
 
-// handleGoogleLogin turns a Google ID token into our own session: it signs in
-// the client already linked to that Google account, links a matching password
-// account, or creates a new one, then answers exactly like a password login.
+// handleGoogleLogin turns the authorization code from Google's popup flow into
+// our own session. The code is redeemed at Google's token endpoint (that is
+// what needs the client secret) for an ID token, which is verified like any
+// other; then the client already linked to that Google account signs in, a
+// matching password account gets linked, or a new one is created, and the
+// answer is exactly a password login's.
 func (s *Server) handleGoogleLogin(w http.ResponseWriter, r *http.Request) {
-	if s.google == nil {
+	if s.google == nil || s.googleCode == nil {
 		writeError(w, http.StatusServiceUnavailable, "google sign-in is not configured")
 		return
 	}
@@ -33,21 +37,25 @@ func (s *Server) handleGoogleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	if strings.TrimSpace(req.Credential) == "" {
-		writeError(w, http.StatusUnprocessableEntity, "missing google credential")
+	if strings.TrimSpace(req.Code) == "" {
+		writeError(w, http.StatusUnprocessableEntity, "missing google authorization code")
 		return
 	}
 
-	claims, err := s.google.Verify(r.Context(), req.Credential)
-	switch {
-	case errors.Is(err, auth.ErrEmailUnverified):
-		writeError(w, http.StatusForbidden, "your google email is not verified")
+	// Google's rule for the popup flow: the code is redeemed with the origin of
+	// the page that opened the popup as redirect_uri. The browser sets Origin on
+	// this POST and a page on another site cannot forge it; a wrong value only
+	// makes Google refuse the exchange.
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		origin = s.siteURL
+	}
+	idToken, err := s.googleCode.Exchange(r.Context(), req.Code, origin)
+	if writeGoogleError(w, err) {
 		return
-	case errors.Is(err, auth.ErrGoogleUnavailable):
-		writeError(w, http.StatusBadGateway, "could not reach google, please try again")
-		return
-	case err != nil:
-		writeError(w, http.StatusUnauthorized, "google sign-in failed")
+	}
+	claims, err := s.google.Verify(r.Context(), idToken)
+	if writeGoogleError(w, err) {
 		return
 	}
 
@@ -65,6 +73,26 @@ func (s *Server) handleGoogleLogin(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusCreated
 	}
 	s.issueAndRespond(w, status, client)
+}
+
+// writeGoogleError answers for a failed code exchange or token verification and
+// reports whether err was one. Google being unreachable, or refusing us because
+// our own client id, secret or redirect_uri is off, is logged for the operator
+// (the message carries Google's error code, never a secret) and shown to the
+// caller as a plain 502.
+func writeGoogleError(w http.ResponseWriter, err error) bool {
+	switch {
+	case err == nil:
+		return false
+	case errors.Is(err, auth.ErrEmailUnverified):
+		writeError(w, http.StatusForbidden, "your google email is not verified")
+	case errors.Is(err, auth.ErrGoogleUnavailable):
+		log.Printf("google sign-in: %v", err)
+		writeError(w, http.StatusBadGateway, "could not reach google, please try again")
+	default:
+		writeError(w, http.StatusUnauthorized, "google sign-in failed")
+	}
+	return true
 }
 
 // resolveGoogleClient finds, links or creates the client for a verified Google

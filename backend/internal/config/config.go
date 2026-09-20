@@ -27,6 +27,11 @@ type Config struct {
 	// (not a secret). Empty disables the feature: the button is hidden and
 	// POST /auth/google answers 503.
 	GoogleClientID string
+	// GoogleClientSecret redeems the authorization code the Google popup flow
+	// returns. Unlike the client ID this IS a secret: server env only, never a
+	// NEXT_PUBLIC_ variable and never part of the web build. Empty disables
+	// Google sign-in the same way an empty client ID does.
+	GoogleClientSecret string
 }
 
 // Load reads a local .env file if present, then resolves config from the
@@ -47,7 +52,8 @@ func Load() Config {
 		// Geoapify Places (hotels) - geoapify.com, free-tier key.
 		GeoapifyAPIKey: os.Getenv("GEOAPIFY_API_KEY"),
 		// Sign In With Google - public client ID from Google Cloud Console.
-		GoogleClientID: strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
+		GoogleClientID:     strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
+		GoogleClientSecret: strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_SECRET")),
 	}
 }
 
