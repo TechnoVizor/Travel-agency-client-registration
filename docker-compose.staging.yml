@@ -50,6 +50,7 @@ services:
       VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.sandbox.viator.com/partner}
       GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - staging-api-uploads:/app/uploads
     healthcheck:

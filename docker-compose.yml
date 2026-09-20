@@ -50,6 +50,11 @@ services:
       # a root .env (gitignored) - while empty the button is hidden and
       # POST /auth/google answers 503.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      # The OAuth client SECRET: the api redeems the authorization code from
+      # Google's popup flow with it. A real secret - root .env only, and never
+      # passed to the web service or its build. While empty, POST /auth/google
+      # answers 503.
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ports:
       - "8080:8080"
     volumes:
