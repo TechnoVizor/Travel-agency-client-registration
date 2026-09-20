@@ -49,6 +49,7 @@ services:
       VIATOR_API_KEY: ${VIATOR_API_KEY:-}
       VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.sandbox.viator.com/partner}
       GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     volumes:
       - staging-api-uploads:/app/uploads
     healthcheck:
@@ -95,10 +96,12 @@ services:
       args:
         NEXT_PUBLIC_API_URL: https://staging.farhaven.cloud
         NEXT_PUBLIC_ADMIN_URL: https://staging.farhaven.cloud
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     container_name: staging-web-1
     environment:
       NEXT_PUBLIC_API_URL: https://staging.farhaven.cloud
       NEXT_PUBLIC_ADMIN_URL: https://staging.farhaven.cloud
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       API_INTERNAL_URL: http://staging-api:8080
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
