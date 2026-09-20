@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TURNSTILE_SLOT_CLASS, useTurnstile } from "@/components/forms/turnstile";
 import { newsletterApi, ApiError } from "@/lib/api";
 import { isEmail } from "@/lib/validation";
 
@@ -21,6 +22,7 @@ export function NewsletterForm() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [mountedAt] = useState(() => Date.now());
+  const { slotRef: captchaSlotRef, solve: solveCaptcha } = useTurnstile();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,7 +37,8 @@ export function NewsletterForm() {
     setError(null);
     setSubmitting(true);
     try {
-      await newsletterApi.subscribe({ email: email.trim() });
+      const turnstileToken = await solveCaptcha();
+      await newsletterApi.subscribe({ email: email.trim(), turnstileToken });
       setDone(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t("newsletterError"));
@@ -77,6 +80,7 @@ export function NewsletterForm() {
         className="h-10 rounded-lg border-hairline bg-canvas text-sm"
       />
       {error && <p className="text-sm text-destructive">{error}</p>}
+      <div ref={captchaSlotRef} className={TURNSTILE_SLOT_CLASS} />
       <Button type="submit" size="pill" className="w-full" disabled={submitting}>
         {submitting ? t("newsletterSending") : t("newsletterButton")}
       </Button>

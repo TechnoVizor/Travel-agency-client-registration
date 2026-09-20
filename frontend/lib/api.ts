@@ -72,6 +72,7 @@ export const authApi = {
     password: string;
     travelers: number;
     preferences: string[];
+    turnstileToken?: string;
   }) =>
     api<AuthResponse>("/auth/register", {
       method: "POST",
@@ -94,12 +95,12 @@ export const authApi = {
 };
 
 export const inquiriesApi = {
-  create: (payload: { name: string; email: string; message: string; website?: string }) =>
+  create: (payload: { name: string; email: string; message: string; website?: string; turnstileToken?: string }) =>
     api("/inquiries", { method: "POST", body: JSON.stringify(payload) }),
 };
 
 export const newsletterApi = {
-  subscribe: (payload: { email: string; website?: string }) =>
+  subscribe: (payload: { email: string; website?: string; turnstileToken?: string }) =>
     api("/newsletter", { method: "POST", body: JSON.stringify(payload) }),
 };
 
