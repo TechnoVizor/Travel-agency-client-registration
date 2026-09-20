@@ -249,6 +249,43 @@ all three in lockstep or the category chips silently show the wrong label
 for the wrong id — there's a `ponytail:` comment on the zip site flagging
 this.
 
+### Google sign-in: we verify the ID token, then it is just our JWT
+`POST /auth/google` takes the ID token (`credential`) that Google's own
+rendered button hands to the browser (Google Identity Services: no client
+secret, no redirect URI), verifies it in `internal/auth/google.go` (RS256
+against Google's JWKS cached 1h; `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`,
+`email_verified`) and answers with the same `{ token, client }` as a password
+login. Account resolution lives in `httpapi/google.go`: by `google_sub`, else
+by email, else a new account. **Linking to an existing password account
+disables its password** (random-token hash plus a `token_version` bump)
+because registration does not verify email, so a pre-registered password
+would otherwise outlive the real owner's first Google sign-in; there is no
+password reset, so that account is Google-only afterwards.
+`Client.MarshalJSON` adds `googleLinked`, which hides the change-password
+section on the profile page. `GOOGLE_CLIENT_ID` (api env) and
+`NEXT_PUBLIC_GOOGLE_CLIENT_ID` (web build arg, inlined at build time) are the
+same public value; unset hides the button and makes the endpoint answer 503.
+Origins to register in Google Cloud Console: `http://localhost`,
+`http://localhost:3000`, staging, apex and `www`, no redirect URIs. The two
+i18n keys `forms.continueWithGoogle` and `forms.googleDemoToast` are dead but
+left in place (the content seed is upsert-only). Design and rationale:
+`docs/superpowers/specs/2026-09-20-google-login-design.md`.
+
+### Analytics (GA4) is consent-gated and prod-only
+`components/site/analytics.tsx` loads Google Analytics only when
+`NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (production build only, from
+`docker-compose.prod.yml`; staging and dev leave it unset so their traffic never
+reaches the real property) **and** CookieYes reports consent for its
+`analytics` category (`hasAnalyticsConsent` in `lib/cookieyes.ts`). No consent
+means no request to Google at all. Withdrawing consent sets Google's
+`ga-disable-<ID>` flag, so collection stops without a reload. The published
+`/cookies` and `/privacy` copy (`legal.cookiesSections`, `legal.privacySections`)
+describes exactly this: if analytics ever changes (another tool, advertising),
+update that copy and the CookieYes dashboard before shipping it. The `analytics`
+category and the `_ga`, `_ga_*` cookies live in the CookieYes dashboard, not in
+this repo: without the category there, `categories.analytics` is never true and
+GA never loads (a safe failure, but no data).
+
 ### Frontend data flow
 Server Components read the catalog through `frontend/lib/catalog.ts`
 (`revalidate: 60s`; every read falls back to `frontend/lib/seed-data.ts`'s

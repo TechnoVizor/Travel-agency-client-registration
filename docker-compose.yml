@@ -45,6 +45,11 @@ services:
       # Geoapify Places API (hotels). Set in a root .env (gitignored) -
       # /cities/:city/hotels returns 503 while this is empty.
       GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+      # Sign In With Google client ID (public, not a secret). The same value
+      # the web build below inlines as NEXT_PUBLIC_GOOGLE_CLIENT_ID. Set it in
+      # a root .env (gitignored) - while empty the button is hidden and
+      # POST /auth/google answers 503.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
       - "8080:8080"
     volumes:
@@ -94,9 +99,11 @@ services:
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8080
         NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
       NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       # Server-side fetches use the in-network service name, not the
       # browser base above (which is unreachable from inside the container).
       API_INTERNAL_URL: http://api:8080

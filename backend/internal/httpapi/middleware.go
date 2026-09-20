@@ -60,9 +60,16 @@ func clientIDFrom(r *http.Request) (uint, bool) {
 // mistyped password) proves too strict in practice.
 const authAttemptCooldown = 12 * time.Second
 
+// googleAttemptCooldown is much shorter than authAttemptCooldown: a Google
+// sign-in has no password to brute-force (the token must be validly signed by
+// Google), so this only stops rapid double-submits and cheap floods of
+// garbage tokens, not credential guessing.
+const googleAttemptCooldown = 3 * time.Second
+
 var (
 	loginIPLimiter    = &perIPLimiter{last: make(map[string]time.Time)}
 	registerIPLimiter = &perIPLimiter{last: make(map[string]time.Time)}
+	googleIPLimiter   = &perIPLimiter{last: make(map[string]time.Time)}
 )
 
 // rateLimitMiddleware rejects a request with 429 when limiter has already

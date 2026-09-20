@@ -76,6 +76,9 @@ export type Client = {
   email: string;
   travelers: number;
   avatarUrl: string;
+  // True once the account signs in with Google (its password is disabled).
+  // Absent on sessions saved before this field existed, treated as false.
+  googleLinked?: boolean;
   preferences?: Preference[];
   createdAt: string;
   updatedAt: string;

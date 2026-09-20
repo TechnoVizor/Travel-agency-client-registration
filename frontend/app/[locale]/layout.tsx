@@ -7,6 +7,7 @@ import { setRequestLocale, getMessages } from "next-intl/server";
 import { routing } from "@/lib/i18n/routing";
 import { SITE_NAME } from "@/lib/seo";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
+import { Analytics } from "@/components/site/analytics";
 import { ThemeProvider } from "@/components/site/theme-provider";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -85,6 +86,9 @@ export default async function LocaleLayout({
           src="https://cdn-cookieyes.com/client_data/e3a6e00bf53926cc5afe272f28b1af18/script.js"
         />
         <OrganizationJsonLd />
+        {/* Google Analytics: prod build only, and only after the Analytics
+            consent above (see components/site/analytics.tsx). */}
+        <Analytics />
         <ThemeProvider>
           <NextIntlClientProvider>
             <TooltipProvider>

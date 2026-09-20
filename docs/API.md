@@ -43,6 +43,7 @@ RealIP-resolved) except where noted:
 | Endpoint | Cooldown |
 |---|---|
 | `POST /auth/register`, `POST /auth/login` | ~12s per IP (~5/min) |
+| `POST /auth/google` | 3s per IP |
 | `POST /inquiries` | 60s per IP, plus 60s per email address |
 | `POST /newsletter` | 60s per IP |
 | `POST /me/avatar` | 3s per **client** (authenticated identity, not IP) |
@@ -84,11 +85,25 @@ either a wrong password or an unknown email — the two are indistinguishable
 by design (both timing- and message-matched, see the `dummyPasswordHash`
 comment in `auth.go`) to prevent email enumeration.
 
+### `POST /auth/google`
+Rate-limited (3s/IP). Body: `{ "credential": "<Google ID token>" }`, the value
+Google's sign-in button returns to the browser. The token is verified
+server-side (signature against Google's keys, audience, issuer, expiry,
+verified email). Resolution: an account already linked to that Google `sub`
+signs in; else an account with the same email is **linked and its password
+disabled** (all earlier sessions are revoked); else a new account is created
+(2 travelers, no preferences, no usable password).
+200 → `{ token, client }` (sign-in or link), 201 → same shape (new account).
+`401` invalid token, `403` Google email not verified, `409` the email belongs
+to an account linked to a different Google account, `422` missing credential,
+`502` Google's signing keys could not be fetched, `503` when `GOOGLE_CLIENT_ID`
+is not configured.
+
 ### `GET /auth/me`
 Auth required. 200 → the current `Client` (with `preferences` preloaded).
 404 if the account was deleted since the token was issued.
 
-**Client shape** (also returned by register/login/me, `passwordHash`/`tokenVersion` never serialized):
+**Client shape** (also returned by register/login/me/google; `passwordHash`, `tokenVersion` and `googleSub` are never serialized, `googleLinked` is derived):
 ```json
 {
   "id": 1,
@@ -96,6 +111,7 @@ Auth required. 200 → the current `Client` (with `preferences` preloaded).
   "email": "jamie@example.com",
   "travelers": 2,
   "avatarUrl": "",
+  "googleLinked": false,
   "preferences": [{ "id": 1, "clientId": 1, "key": "beach" }],
   "createdAt": "...", "updatedAt": "..."
 }
