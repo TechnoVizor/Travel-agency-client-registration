@@ -55,6 +55,11 @@ services:
       # passed to the web service or its build. While empty, POST /auth/google
       # answers 503.
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Cloudflare Turnstile widget SECRET key (captcha on the sign-up, contact
+      # and newsletter forms). A real secret - root .env only, and never passed
+      # to the web service. Set it together with TURNSTILE_SITE_KEY below: a
+      # secret without the site key would reject every form. Empty = no captcha.
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
     ports:
       - "8080:8080"
     volumes:
@@ -105,10 +110,12 @@ services:
         NEXT_PUBLIC_API_URL: http://localhost:8080
         NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8080
       NEXT_PUBLIC_ADMIN_URL: http://localhost:9033
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       # Server-side fetches use the in-network service name, not the
       # browser base above (which is unreachable from inside the container).
       API_INTERNAL_URL: http://api:8080
