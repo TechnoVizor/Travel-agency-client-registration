@@ -523,7 +523,7 @@
         "title": "What this covers"
       },
       {
-        "text": "Keep you signed in, remember your session, carry security tokens, and remember your light/dark theme. Stored in your browser's local storage rather than a cookie. The site can't function without these, so they aren't part of the consent choice below.",
+        "text": "Keep you signed in, remember your session, carry security tokens, and remember your light/dark theme. Stored in your browser's local storage rather than a cookie. The sign-up, contact and newsletter forms also run Cloudflare Turnstile, an anti-bot check that keeps them safe; it loads only when you submit one of them. The site can't function without these, so they aren't part of the consent choice below.",
         "title": "Strictly necessary"
       },
       {
@@ -555,7 +555,7 @@
         "title": "How we use it"
       },
       {
-        "text": "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information.",
+        "text": "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information. Cloudflare (Turnstile, the anti-bot check on our sign-up, contact and newsletter forms) receives the technical data needed to run that check, such as your IP address and browser details, when you submit one of those forms.",
         "title": "Sharing with partners"
       },
       {
