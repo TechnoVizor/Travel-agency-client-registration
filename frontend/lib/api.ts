@@ -84,8 +84,9 @@ export const authApi = {
       body: JSON.stringify(payload),
     }),
 
-  /** `credential` is the ID token Google's button hands to the browser. */
-  google: (payload: { credential: string }) =>
+  /** `code` is the one-time authorization code Google's popup hands to the
+   *  browser; the backend redeems it for the user's identity. */
+  google: (payload: { code: string }) =>
     api<AuthResponse>("/auth/google", {
       method: "POST",
       body: JSON.stringify(payload),

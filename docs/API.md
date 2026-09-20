@@ -86,18 +86,22 @@ by design (both timing- and message-matched, see the `dummyPasswordHash`
 comment in `auth.go`) to prevent email enumeration.
 
 ### `POST /auth/google`
-Rate-limited (3s/IP). Body: `{ "credential": "<Google ID token>" }`, the value
-Google's sign-in button returns to the browser. The token is verified
-server-side (signature against Google's keys, audience, issuer, expiry,
-verified email). Resolution: an account already linked to that Google `sub`
+Rate-limited (3s/IP). Body: `{ "code": "<authorization code>" }`, the one-time
+code Google's popup flow (`initCodeClient`, `ux_mode: popup`) returns to the
+browser. The server redeems it at Google's token endpoint (client id and
+secret, `redirect_uri` = the request's `Origin` header, falling back to the
+site origin), then verifies the returned ID token (signature against Google's
+keys, audience, issuer, expiry, verified email). Resolution: an account already
+linked to that Google `sub`
 signs in; else an account with the same email is **linked and its password
 disabled** (all earlier sessions are revoked); else a new account is created
 (2 travelers, no preferences, no usable password).
 200 → `{ token, client }` (sign-in or link), 201 → same shape (new account).
-`401` invalid token, `403` Google email not verified, `409` the email belongs
-to an account linked to a different Google account, `422` missing credential,
-`502` Google's signing keys could not be fetched, `503` when `GOOGLE_CLIENT_ID`
-is not configured.
+`401` invalid, expired or already used code, `403` Google email not verified,
+`409` the email belongs to an account linked to a different Google account,
+`422` missing code, `502` Google could not be reached or refused our own client
+config (logged server-side), `503` when `GOOGLE_CLIENT_ID` or
+`GOOGLE_CLIENT_SECRET` is not configured.
 
 ### `GET /auth/me`
 Auth required. 200 → the current `Client` (with `preferences` preloaded).

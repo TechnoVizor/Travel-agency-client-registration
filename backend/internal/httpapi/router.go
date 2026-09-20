@@ -2,6 +2,7 @@
 package httpapi
 
 import (
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -16,12 +17,15 @@ import (
 
 // Server holds the dependencies shared by the HTTP handlers.
 type Server struct {
-	db      *gorm.DB
-	tokens  *auth.Issuer
-	viator  *viator.Client
-	hotels  *hotelsClient
-	google  *auth.GoogleVerifier // nil when GOOGLE_CLIENT_ID is unset
-	siteURL string               // public site origin, for QR/canonical links
+	db     *gorm.DB
+	tokens *auth.Issuer
+	viator *viator.Client
+	hotels *hotelsClient
+	google *auth.GoogleVerifier // nil when GOOGLE_CLIENT_ID is unset
+	// googleCode is nil unless both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET
+	// are set; without it POST /auth/google answers 503.
+	googleCode *auth.GoogleCodeExchanger
+	siteURL    string // public site origin, for QR/canonical links
 }
 
 // ExternalAPIs collects the credentials for third-party integrations. Any
@@ -32,22 +36,31 @@ type ExternalAPIs struct {
 	ViatorBaseURL  string
 	GeoapifyAPIKey string
 	GoogleClientID string
-	SiteURL        string
+	// GoogleClientSecret is a real secret (see config.Config).
+	GoogleClientSecret string
+	SiteURL            string
 }
 
 // NewServer builds a Server.
 func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
 	var google *auth.GoogleVerifier
+	var googleCode *auth.GoogleCodeExchanger
 	if ext.GoogleClientID != "" {
 		google = auth.NewGoogleVerifier(ext.GoogleClientID, auth.GoogleJWKSURL)
+		if ext.GoogleClientSecret != "" {
+			googleCode = auth.NewGoogleCodeExchanger(ext.GoogleClientID, ext.GoogleClientSecret, auth.GoogleTokenURL)
+		} else {
+			log.Println("GOOGLE_CLIENT_ID is set but GOOGLE_CLIENT_SECRET is not: Google sign-in stays disabled (POST /auth/google answers 503)")
+		}
 	}
 	return &Server{
-		db:      db,
-		tokens:  tokens,
-		viator:  viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
-		hotels:  newHotelsClient(ext.GeoapifyAPIKey),
-		google:  google,
-		siteURL: strings.TrimRight(ext.SiteURL, "/"),
+		db:         db,
+		tokens:     tokens,
+		viator:     viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
+		hotels:     newHotelsClient(ext.GeoapifyAPIKey),
+		google:     google,
+		googleCode: googleCode,
+		siteURL:    strings.TrimRight(ext.SiteURL, "/"),
 	}
 }
 
