@@ -1,6 +1,23 @@
 # Google sign-in
 
-Date: 2026-09-20. Status: design approved in chat, waiting for spec review.
+Date: 2026-09-20. Status: implemented and live; amended the same day (see
+Amendment).
+
+## Amendment (2026-09-20, after the first release)
+
+The flow described below (Google's own rendered button returning an ID token)
+shipped, but the button had to go back to the site's own design, and Google's
+button is an iframe (fixed 40px height, 400px max width, Google's font) that
+cannot be styled. It was replaced by our own button driving the popup
+**authorization-code flow**: the browser gets a one-time `code`,
+`POST /auth/google` takes `{ "code" }` instead of `{ "credential" }`, and the
+server redeems the code at Google's token endpoint (`GoogleCodeExchanger`, needs
+the client secret, `redirect_uri` = the request's `Origin`), then verifies the
+returned ID token with the same `GoogleVerifier`. Account resolution, the
+linking policy, the errors and the model are unchanged. New env
+`GOOGLE_CLIENT_SECRET`, server only. Everything below that mentions the
+rendered button, its `renderButton` options or "no client secret" describes the
+first version.
 
 ## Goal
 

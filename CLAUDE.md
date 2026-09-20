@@ -249,13 +249,20 @@ all three in lockstep or the category chips silently show the wrong label
 for the wrong id — there's a `ponytail:` comment on the zip site flagging
 this.
 
-### Google sign-in: we verify the ID token, then it is just our JWT
-`POST /auth/google` takes the ID token (`credential`) that Google's own
-rendered button hands to the browser (Google Identity Services: no client
-secret, no redirect URI), verifies it in `internal/auth/google.go` (RS256
-against Google's JWKS cached 1h; `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`,
-`email_verified`) and answers with the same `{ token, client }` as a password
-login. Account resolution lives in `httpapi/google.go`: by `google_sub`, else
+### Google sign-in: redeem the code, verify the ID token, then it is just our JWT
+Our own styled button (`components/forms/google-button.tsx`) opens Google's
+popup authorization-code flow (Google Identity Services `initCodeClient`, scope
+`openid email profile`). The browser gets a one-time `code` and posts it to
+`POST /auth/google`; `internal/auth/google_code.go` redeems it at Google's token
+endpoint (needs `GOOGLE_CLIENT_SECRET`, a real secret, api env only; the
+`redirect_uri` must be the origin of the page that opened the popup, so the
+handler passes the request's `Origin` header, falling back to `WEB_ORIGIN`),
+then `internal/auth/google.go` verifies the returned ID token (RS256 against
+Google's JWKS cached 1h; `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`,
+`email_verified`) and the answer is the same `{ token, client }` as a password
+login. The first version used Google's own rendered button and the ID token
+directly; it was replaced because that button is an iframe with a fixed 40px
+height, 400px max width and Google's font, so it cannot follow the site design. Account resolution lives in `httpapi/google.go`: by `google_sub`, else
 by email, else a new account. **Linking to an existing password account
 disables its password** (random-token hash plus a `token_version` bump)
 because registration does not verify email, so a pre-registered password
@@ -265,7 +272,9 @@ password reset, so that account is Google-only afterwards.
 section on the profile page. `GOOGLE_CLIENT_ID` (api env) and
 `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (web build arg, inlined at build time) are the
 same public value; unset hides the button and makes the endpoint answer 503.
-Origins to register in Google Cloud Console: `http://localhost`,
+The endpoint also answers 503 while `GOOGLE_CLIENT_SECRET` is unset, but the
+button still shows (the web build only knows the client id), so set both
+together. Origins to register in Google Cloud Console: `http://localhost`,
 `http://localhost:3000`, staging, apex and `www`, no redirect URIs. The two
 i18n keys `forms.continueWithGoogle` and `forms.googleDemoToast` are dead but
 left in place (the content seed is upsert-only). Design and rationale:
