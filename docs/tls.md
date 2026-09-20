@@ -23,6 +23,22 @@ Caddy issues and renews certs from inside its own process, reloads
 in-place, and never needs the proxy container stopped. There is no cron job
 for this anymore — the `0 3,15 * * *` crontab line was removed on the VPS.
 
+## Client IP headers
+
+The API rate-limits login, register and inquiries per client IP. It gets that
+IP from chi's `RealIP` middleware, which trusts `True-Client-IP`, then
+`X-Real-IP`, then `X-Forwarded-For`, so Caddy has to overwrite all three with
+the real peer on every proxied hop or a client can rotate a spoofed header to
+dodge the limit. The `(client_ip)` snippet at the top of the `Caddyfile` does
+that; `import client_ip` in any new `reverse_proxy` block. Overwriting only
+`X-Forwarded-For` was the gap after the nginx to Caddy move (nginx also set
+`X-Real-IP`). `sh deploy/test-caddyfile.sh` checks it against the real file
+(runs in CI, needs docker).
+
+Only a `Caddyfile` change on `main` reaches the live proxy: prod's Caddy mounts
+`/root/farhaven/Caddyfile`, and `deploy.sh` recreates it only for a prod
+deploy. A push to `dev` can't exercise a `Caddyfile` change on staging.
+
 ## Adding a new domain
 
 1. DNS `A` record → the VPS IP.
