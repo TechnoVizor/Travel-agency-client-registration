@@ -13,8 +13,11 @@ COPY . .
 # set here, not just at runtime. Override per environment via build args.
 ARG NEXT_PUBLIC_API_URL=http://localhost:8080
 ARG NEXT_PUBLIC_ADMIN_URL=http://localhost:9033
+# Empty = no Google Analytics (staging and dev). Only the prod compose sets it.
+ARG NEXT_PUBLIC_GA_MEASUREMENT_ID=
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_ADMIN_URL=$NEXT_PUBLIC_ADMIN_URL
+ENV NEXT_PUBLIC_GA_MEASUREMENT_ID=$NEXT_PUBLIC_GA_MEASUREMENT_ID
 RUN npm run build
 
 FROM node:22-bookworm-slim AS runtime

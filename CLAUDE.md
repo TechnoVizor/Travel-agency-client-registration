@@ -249,6 +249,21 @@ all three in lockstep or the category chips silently show the wrong label
 for the wrong id — there's a `ponytail:` comment on the zip site flagging
 this.
 
+### Analytics (GA4) is consent-gated and prod-only
+`components/site/analytics.tsx` loads Google Analytics only when
+`NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (production build only, from
+`docker-compose.prod.yml`; staging and dev leave it unset so their traffic never
+reaches the real property) **and** CookieYes reports consent for its
+`analytics` category (`hasAnalyticsConsent` in `lib/cookieyes.ts`). No consent
+means no request to Google at all. Withdrawing consent sets Google's
+`ga-disable-<ID>` flag, so collection stops without a reload. The published
+`/cookies` and `/privacy` copy (`legal.cookiesSections`, `legal.privacySections`)
+describes exactly this: if analytics ever changes (another tool, advertising),
+update that copy and the CookieYes dashboard before shipping it. The `analytics`
+category and the `_ga`, `_ga_*` cookies live in the CookieYes dashboard, not in
+this repo: without the category there, `categories.analytics` is never true and
+GA never loads (a safe failure, but no data).
+
 ### Frontend data flow
 Server Components read the catalog through `frontend/lib/catalog.ts`
 (`revalidate: 60s`; every read falls back to `frontend/lib/seed-data.ts`'s
