@@ -2,6 +2,7 @@
 package models
 
 import (
+	"encoding/json"
 	"time"
 
 	"gorm.io/datatypes"
@@ -24,11 +25,27 @@ type Client struct {
 	// TokenVersion is embedded in every issued JWT and checked on every
 	// authenticated request; bumping it (password change, "sign out
 	// everywhere") invalidates every token issued before the bump.
-	TokenVersion int          `gorm:"not null;default:0" json:"-"`
-	AvatarURL    string       `gorm:"size:500" json:"avatarUrl"`
-	Preferences  []Preference `gorm:"constraint:OnDelete:CASCADE" json:"preferences,omitempty"`
-	CreatedAt    time.Time    `json:"createdAt"`
-	UpdatedAt    time.Time    `json:"updatedAt"`
+	TokenVersion int    `gorm:"not null;default:0" json:"-"`
+	AvatarURL    string `gorm:"size:500" json:"avatarUrl"`
+	// GoogleSub is Google's stable account id (the ID token "sub" claim), set
+	// once the account signs in with Google. NULL for password-only accounts;
+	// the unique index allows any number of NULLs. Never serialized.
+	GoogleSub   *string      `gorm:"size:255;uniqueIndex" json:"-"`
+	Preferences []Preference `gorm:"constraint:OnDelete:CASCADE" json:"preferences,omitempty"`
+	CreatedAt   time.Time    `json:"createdAt"`
+	UpdatedAt   time.Time    `json:"updatedAt"`
+}
+
+// MarshalJSON adds googleLinked (derived from GoogleSub, which is never
+// serialized itself) so every response that carries a Client - register,
+// login, me, google - tells the frontend whether the account signs in with
+// Google, in one place instead of at each handler.
+func (c Client) MarshalJSON() ([]byte, error) {
+	type plain Client // no methods, so no recursion into this one
+	return json.Marshal(struct {
+		plain
+		GoogleLinked bool `json:"googleLinked"`
+	}{plain(c), c.GoogleSub != nil})
 }
 
 // Preference is one travel interest a client selected at registration

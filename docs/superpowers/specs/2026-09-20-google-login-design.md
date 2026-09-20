@@ -38,7 +38,7 @@ lives 1h and there is no cookie session, so no CSRF surface).
 
 ### Model
 
-`models.Client.GoogleSub *string`, tagged `gorm:"size:64;uniqueIndex"` and
+`models.Client.GoogleSub *string`, tagged `gorm:"size:255;uniqueIndex"` and
 `json:"-"`. NULL for password accounts (a Postgres unique index allows many
 NULLs). AutoMigrate adds it, additive only. `Client.MarshalJSON` adds
 `googleLinked` (`GoogleSub != nil`) on top of the existing fields; one place, so
