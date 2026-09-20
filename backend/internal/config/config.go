@@ -32,6 +32,10 @@ type Config struct {
 	// NEXT_PUBLIC_ variable and never part of the web build. Empty disables
 	// Google sign-in the same way an empty client ID does.
 	GoogleClientSecret string
+	// TurnstileSecretKey is the Cloudflare Turnstile widget's secret key (the
+	// public site key is a web build arg). A real secret: server env only. Empty
+	// turns the captcha checks on the sign-up, contact and newsletter forms off.
+	TurnstileSecretKey string
 }
 
 // Load reads a local .env file if present, then resolves config from the
@@ -54,6 +58,7 @@ func Load() Config {
 		// Sign In With Google - public client ID from Google Cloud Console.
 		GoogleClientID:     strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
 		GoogleClientSecret: strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_SECRET")),
+		TurnstileSecretKey: strings.TrimSpace(os.Getenv("TURNSTILE_SECRET_KEY")),
 	}
 }
 
