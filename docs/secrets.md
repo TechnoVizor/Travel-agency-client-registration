@@ -16,6 +16,9 @@ fields in `*_test.go`, not a real exception).
 | `JWT_SECRET` | api | dev fallback `dev-secret-change-me` (`backend/.env.example`) | random, in server-root `.env` — api refuses to start without it once `APP_ENV != development` |
 | `VIATOR_API_KEY` | api (tour sync, excursions) | optional, sandbox base URL | optional, prod base URL — endpoints 503 without it, nothing crashes |
 | `GEOAPIFY_API_KEY` | api (hotel listings) | optional | optional — same 503-not-crash behavior |
+| `GOOGLE_CLIENT_ID` | api, and the web build as `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | optional | a public value, in server-root `.env` and `.env.staging`; empty hides the Google button and `POST /auth/google` answers 503 |
+| `GOOGLE_CLIENT_SECRET` | api only, never the web service or its build | optional | real secret, in server-root `.env` and `.env.staging`; the endpoint answers 503 without it. Rotate: "Add secret" in Google Cloud Console, replace the line, `up -d` the api, then disable the old secret |
+| `TURNSTILE_SECRET_KEY` | api only | optional: Cloudflare's always-pass test key works | real secret, in server-root `.env` and `.env.staging`; empty turns the captcha off. The public `TURNSTILE_SITE_KEY` (web build arg) must be set together with it |
 | `DEPLOY_SSH_KEY` | CI `deploy` job | not used | GitHub Actions repo secret: private half of a key that can only run `deploy/deploy.sh` on the VPS (`docs/deploy.md`) |
 | `DEPLOY_KNOWN_HOSTS` | CI `deploy` job | not used | GitHub Actions repo secret: the VPS's pinned SSH host key (public, but pinned so the runner rejects an impostor) |
 

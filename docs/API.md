@@ -74,9 +74,11 @@ Body:
 - `password`: 8–72 chars.
 - `travelers`: 1–12; out-of-range silently resets to `2` (not an error).
 - `preferences`: filtered to the 6 valid keys (`beach|mountain|city|culture|safari|wellness`); unknown values are dropped, not rejected.
+- `turnstileToken`: the Cloudflare Turnstile token from the form's widget, see "Captcha" under Forms below.
 
 201 → `{ "token": "<jwt>", "client": Client }`. `409` if the email is already
-registered. `422` for a validation failure (name/email/password format).
+registered. `422` for a validation failure (name/email/password format) or a
+failed captcha.
 
 ### `POST /auth/login`
 Rate-limited (12s/IP). Body: `{ "email": "...", "password": "..." }`.
@@ -287,10 +289,25 @@ serves `en`'s tree, never a 404.
 
 Both endpoints below share the same anti-spam shape: a hidden `website`
 honeypot field (any non-empty value silently returns success without
-writing a row — bots aren't tipped off), plus a per-IP cooldown.
+writing a row, so bots aren't tipped off), a per-IP cooldown, and the captcha
+below.
+
+### Captcha (Cloudflare Turnstile)
+`POST /auth/register`, `POST /inquiries` and `POST /newsletter` also take
+`"turnstileToken": "<token>"` from the form's Turnstile widget. When the server
+has `TURNSTILE_SECRET_KEY` set, the token is verified with Cloudflare's
+Siteverify before anything else is validated or written (after the honeypot on
+the two forms that have one, so a bot that fills it costs no verification). A
+missing, invalid, expired or already used token is
+`422 {"error":"captcha check failed, please try again"}`; a token is
+single-use and lives 5 minutes. If Cloudflare cannot be reached, or refuses our
+own secret, the request is let through and the problem is logged
+(`turnstile: ...`), so a problem on their side never blocks sign-ups. Without
+`TURNSTILE_SECRET_KEY` the check is off and the field is ignored.
+`POST /auth/login` is deliberately not covered (it has its own 12s/IP limit).
 
 ### `POST /inquiries`
-Body: `{ "name": "...", "email": "...", "message": "...", "tourId": 3, "website": "" }` (`tourId` optional).
+Body: `{ "name": "...", "email": "...", "message": "...", "tourId": 3, "website": "", "turnstileToken": "..." }` (`tourId` optional).
 - `name`: letters only, ≤160 chars. `message`: 10–2000 chars, `<`/`>` stripped.
 - Extra spam heuristic: a link in `name`, or ≥3 link-like strings in `message` → `422`.
 - Cooldown: 60s per IP **and** 60s per email address (whichever trips first).
@@ -298,7 +315,7 @@ Body: `{ "name": "...", "email": "...", "message": "...", "tourId": 3, "website"
 201 → the created `Inquiry` (or the honeypot's faked-success `{"status":"ok"}`).
 
 ### `POST /newsletter`
-Body: `{ "email": "...", "website": "" }`. 60s/IP cooldown. A duplicate email
+Body: `{ "email": "...", "website": "", "turnstileToken": "..." }`. 60s/IP cooldown. A duplicate email
 returns the same `201 {"status":"ok"}` as a fresh signup — the response
 never reveals whether an address was already subscribed.
 
