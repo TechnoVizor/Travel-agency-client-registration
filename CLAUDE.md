@@ -295,6 +295,31 @@ category and the `_ga`, `_ga_*` cookies live in the CookieYes dashboard, not in
 this repo: without the category there, `categories.analytics` is never true and
 GA never loads (a safe failure, but no data).
 
+### Captcha (Cloudflare Turnstile) on the sign-up, contact and newsletter forms
+`frontend/components/forms/turnstile.tsx` (`useTurnstile`) runs the widget **on
+demand**: nothing loads with the page, the Cloudflare script and challenge start
+inside the submit handler (`await captcha.solve()`), because the newsletter form
+sits in every page's footer and nobody should run a third-party challenge just
+for opening the site. The widget is invisible unless Cloudflare needs a click
+(`appearance: "interaction-only"`, floating slot so an empty one never adds
+spacing to a form). The one-time token goes in the body as `turnstileToken`;
+`httpapi/turnstile.go` `humanCheck` verifies it through `internal/turnstile`
+(Siteverify) at the top of `handleRegister`, `handleCreateInquiry` and
+`handleCreateNewsletterSubscriber`, after the honeypot on the last two.
+**Fail open on purpose:** Cloudflare unreachable, or rejecting our own secret,
+lets the request through and logs `turnstile: ...` (a rejected token is a 422);
+locking every sign-up out over an outage or a config typo costs more than a few
+bots. Login is not covered (its own 12s/IP limit). Config: `TURNSTILE_SITE_KEY`
+(public, web build arg `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) and
+`TURNSTILE_SECRET_KEY` (api only); **set both or neither**: a secret without the
+site key rejects every form, because the forms then send no token. Cloudflare's
+test keys work on any domain (site `1x00000000000000000000AA` always passes,
+`2x00000000000000000000AB` always fails; secret `1x0000000000000000000000000000000AA`
+passes, `2x0000000000000000000000000000000AA` fails). The cookie and privacy
+copy (`legal.cookiesSections`, `legal.privacySections`) names Turnstile and
+Cloudflare; the widget's hostnames are configured in the Cloudflare dashboard,
+not in this repo.
+
 ### Frontend data flow
 Server Components read the catalog through `frontend/lib/catalog.ts`
 (`revalidate: 60s`; every read falls back to `frontend/lib/seed-data.ts`'s

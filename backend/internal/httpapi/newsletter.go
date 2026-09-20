@@ -14,6 +14,8 @@ type newsletterRequest struct {
 	// never see or fill this field, but form-scraping bots fill in every
 	// input, marking the submission as spam.
 	Website string `json:"website"`
+	// TurnstileToken is the Cloudflare Turnstile token from the form's widget.
+	TurnstileToken string `json:"turnstileToken"`
 }
 
 const newsletterCooldown = 60 * time.Second
@@ -33,6 +35,10 @@ func (s *Server) handleCreateNewsletterSubscriber(w http.ResponseWriter, r *http
 	// Pretend the signup went through rather than tipping them off.
 	if strings.TrimSpace(req.Website) != "" {
 		writeJSON(w, http.StatusCreated, map[string]string{"status": "ok"})
+		return
+	}
+	// After the honeypot on purpose, see handleCreateInquiry.
+	if !s.humanCheck(w, r, req.TurnstileToken) {
 		return
 	}
 

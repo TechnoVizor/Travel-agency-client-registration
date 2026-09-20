@@ -21,6 +21,8 @@ type registerRequest struct {
 	Password    string   `json:"password"`
 	Travelers   int      `json:"travelers"`
 	Preferences []string `json:"preferences"`
+	// TurnstileToken is the Cloudflare Turnstile token from the form's widget.
+	TurnstileToken string `json:"turnstileToken"`
 }
 
 type authResponse struct {
@@ -32,6 +34,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	var req registerRequest
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+	if !s.humanCheck(w, r, req.TurnstileToken) {
 		return
 	}
 

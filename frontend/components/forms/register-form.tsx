@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
 import { GoogleButton } from "@/components/forms/google-button";
+import { TURNSTILE_SLOT_CLASS, useTurnstile } from "@/components/forms/turnstile";
 import { authApi, ApiError } from "@/lib/api";
 import { saveSession } from "@/lib/session";
 import {
@@ -34,6 +35,7 @@ export function RegisterForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const { slotRef: captchaSlotRef, solve: solveCaptcha } = useTurnstile();
 
   function validate(): boolean {
     const next: FieldErrors = {};
@@ -52,12 +54,14 @@ export function RegisterForm({
     if (!validate()) return;
     setSubmitting(true);
     try {
+      const turnstileToken = await solveCaptcha();
       const res = await authApi.register({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
         travelers: 1,
         preferences: [],
+        turnstileToken,
       });
       saveSession(res.token, res.client);
       window.dispatchEvent(new Event("storage"));
@@ -143,6 +147,7 @@ export function RegisterForm({
         autoComplete="new-password"
       />
 
+      <div ref={captchaSlotRef} className={TURNSTILE_SLOT_CLASS} />
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
         {submitting ? t("creatingAccount") : t("registerCta")}
       </Button>

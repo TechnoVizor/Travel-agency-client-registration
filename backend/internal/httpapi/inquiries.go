@@ -20,6 +20,8 @@ type inquiryRequest struct {
 	// every input tend to populate. Any value here marks the submission as
 	// spam.
 	Website string `json:"website"`
+	// TurnstileToken is the Cloudflare Turnstile token from the form's widget.
+	TurnstileToken string `json:"turnstileToken"`
 }
 
 // urlLikeRe catches the "check out my site http://..." link-drop pattern
@@ -90,6 +92,11 @@ func (s *Server) handleCreateInquiry(w http.ResponseWriter, r *http.Request) {
 	// Pretend the message went through rather than tipping them off.
 	if strings.TrimSpace(req.Website) != "" {
 		writeJSON(w, http.StatusCreated, map[string]string{"status": "ok"})
+		return
+	}
+	// After the honeypot on purpose: a bot that filled it is told it worked
+	// without costing a Siteverify call.
+	if !s.humanCheck(w, r, req.TurnstileToken) {
 		return
 	}
 

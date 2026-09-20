@@ -91,6 +91,7 @@ func main() {
 		GeoapifyAPIKey:     cfg.GeoapifyAPIKey,
 		GoogleClientID:     cfg.GoogleClientID,
 		GoogleClientSecret: cfg.GoogleClientSecret,
+		TurnstileSecretKey: cfg.TurnstileSecretKey,
 		SiteURL:            cfg.WebOrigin,
 	})
 	handler := srv.Router(cfg.WebOrigin)

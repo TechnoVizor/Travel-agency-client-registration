@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/technovizor/travel-agency/internal/auth"
+	"github.com/technovizor/travel-agency/internal/turnstile"
 	"github.com/technovizor/travel-agency/internal/viator"
 	"gorm.io/gorm"
 )
@@ -25,7 +26,9 @@ type Server struct {
 	// googleCode is nil unless both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET
 	// are set; without it POST /auth/google answers 503.
 	googleCode *auth.GoogleCodeExchanger
-	siteURL    string // public site origin, for QR/canonical links
+	// turnstile is nil when TURNSTILE_SECRET_KEY is unset: no captcha checks.
+	turnstile *turnstile.Verifier
+	siteURL   string // public site origin, for QR/canonical links
 }
 
 // ExternalAPIs collects the credentials for third-party integrations. Any
@@ -38,6 +41,9 @@ type ExternalAPIs struct {
 	GoogleClientID string
 	// GoogleClientSecret is a real secret (see config.Config).
 	GoogleClientSecret string
+	// TurnstileSecretKey is the Cloudflare Turnstile widget's secret key, a real
+	// secret (see config.Config). Empty turns the captcha checks off.
+	TurnstileSecretKey string
 	SiteURL            string
 }
 
@@ -53,6 +59,12 @@ func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
 			log.Println("GOOGLE_CLIENT_ID is set but GOOGLE_CLIENT_SECRET is not: Google sign-in stays disabled (POST /auth/google answers 503)")
 		}
 	}
+	var ts *turnstile.Verifier
+	if ext.TurnstileSecretKey != "" {
+		ts = turnstile.New(ext.TurnstileSecretKey, turnstile.VerifyURL)
+	} else {
+		log.Println("TURNSTILE_SECRET_KEY is not set: captcha checks on the public forms are disabled")
+	}
 	return &Server{
 		db:         db,
 		tokens:     tokens,
@@ -60,6 +72,7 @@ func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
 		hotels:     newHotelsClient(ext.GeoapifyAPIKey),
 		google:     google,
 		googleCode: googleCode,
+		turnstile:  ts,
 		siteURL:    strings.TrimRight(ext.SiteURL, "/"),
 	}
 }

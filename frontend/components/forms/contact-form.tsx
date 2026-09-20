@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
+import { TURNSTILE_SLOT_CLASS, useTurnstile } from "@/components/forms/turnstile";
 import { inquiriesApi, ApiError } from "@/lib/api";
 import {
   isEmail,
@@ -35,6 +36,7 @@ export function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [mountedAt] = useState(() => Date.now());
+  const { slotRef: captchaSlotRef, solve: solveCaptcha } = useTurnstile();
 
   function validate(): boolean {
     const next: FieldErrors = {};
@@ -70,7 +72,8 @@ export function ContactForm() {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      await inquiriesApi.create({ name: name.trim(), email: email.trim(), message: message.trim() });
+      const turnstileToken = await solveCaptcha();
+      await inquiriesApi.create({ name: name.trim(), email: email.trim(), message: message.trim(), turnstileToken });
       setDone(true);
     } catch (err) {
       const errorMessage =
@@ -146,6 +149,7 @@ export function ContactForm() {
         />
         {errors.message && <p className="text-sm text-destructive">{errors.message}</p>}
       </label>
+      <div ref={captchaSlotRef} className={TURNSTILE_SLOT_CLASS} />
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
         {submitting ? t("sending") : t("sendMessage")}
       </Button>
