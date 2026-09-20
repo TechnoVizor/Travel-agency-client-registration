@@ -83,13 +83,16 @@ jobs:
       - run: npm run build
 
   # Request validation of deploy/deploy.sh, the one script the CI SSH key can
-  # run on the server. Cheap (no toolchain), so it gates every deploy.
+  # run on the server, plus the Caddyfile's client-IP header check (a spoofed
+  # X-Real-IP must not reach the API's per-IP rate limits). Cheap (no
+  # toolchain), so it gates every deploy.
   deploy-script:
-    name: deploy.sh request validation
+    name: deploy checks (deploy.sh, Caddyfile)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sh deploy/test-deploy.sh
+      - run: sh deploy/test-caddyfile.sh
 
   # Ships the commit CI just validated. Switched on by the repo variable
   # CD_ENABLED=true (set by deploy/bootstrap-cd.sh once the server side and the

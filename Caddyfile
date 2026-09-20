@@ -1,3 +1,13 @@
+# Client-IP trust boundary: the API's per-IP rate limits key on the address chi's
+# RealIP reads from True-Client-IP, then X-Real-IP, then X-Forwarded-For. Every
+# proxied hop replaces all three with the real peer, or a client could choose
+# its own rate-limit key by sending a header. Checked by deploy/test-caddyfile.sh.
+(client_ip) {
+	header_up X-Forwarded-For {http.request.remote.host}
+	header_up X-Real-IP {http.request.remote.host}
+	header_up -True-Client-IP
+}
+
 farhaven.cloud, www.farhaven.cloud {
 	route {
 		redir /admin /admin/dashboard 301
@@ -5,17 +15,17 @@ farhaven.cloud, www.farhaven.cloud {
 
 		handle /uploads/avatars/* {
 			reverse_proxy api:8080 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 		handle /api/* {
 			reverse_proxy api:8080 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 		handle /admin/* {
 			reverse_proxy admin:9033 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 		handle /uploads/* {
@@ -23,7 +33,7 @@ farhaven.cloud, www.farhaven.cloud {
 		}
 		handle {
 			reverse_proxy web:3000 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 	}
@@ -36,17 +46,17 @@ staging.farhaven.cloud {
 
 		handle /uploads/avatars/* {
 			reverse_proxy staging-api:8080 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 		handle /api/* {
 			reverse_proxy staging-api:8080 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 		handle /admin/* {
 			reverse_proxy staging-admin:9033 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 		handle /uploads/* {
@@ -54,7 +64,7 @@ staging.farhaven.cloud {
 		}
 		handle {
 			reverse_proxy staging-web:3000 {
-				header_up X-Forwarded-For {http.request.remote.host}
+				import client_ip
 			}
 		}
 	}
@@ -62,6 +72,6 @@ staging.farhaven.cloud {
 
 dashboard.farhaven.cloud {
 	reverse_proxy grafana:3000 {
-		header_up X-Forwarded-For {http.request.remote.host}
+		import client_ip
 	}
 }
