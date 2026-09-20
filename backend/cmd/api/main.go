@@ -89,6 +89,7 @@ func main() {
 		ViatorAPIKey:   cfg.ViatorAPIKey,
 		ViatorBaseURL:  cfg.ViatorBaseURL,
 		GeoapifyAPIKey: cfg.GeoapifyAPIKey,
+		GoogleClientID: cfg.GoogleClientID,
 		SiteURL:        cfg.WebOrigin,
 	})
 	handler := srv.Router(cfg.WebOrigin)

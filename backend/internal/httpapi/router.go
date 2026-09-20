@@ -20,7 +20,8 @@ type Server struct {
 	tokens  *auth.Issuer
 	viator  *viator.Client
 	hotels  *hotelsClient
-	siteURL string // public site origin, for QR/canonical links
+	google  *auth.GoogleVerifier // nil when GOOGLE_CLIENT_ID is unset
+	siteURL string               // public site origin, for QR/canonical links
 }
 
 // ExternalAPIs collects the credentials for third-party integrations. Any
@@ -30,16 +31,22 @@ type ExternalAPIs struct {
 	ViatorAPIKey   string
 	ViatorBaseURL  string
 	GeoapifyAPIKey string
+	GoogleClientID string
 	SiteURL        string
 }
 
 // NewServer builds a Server.
 func NewServer(db *gorm.DB, tokens *auth.Issuer, ext ExternalAPIs) *Server {
+	var google *auth.GoogleVerifier
+	if ext.GoogleClientID != "" {
+		google = auth.NewGoogleVerifier(ext.GoogleClientID, auth.GoogleJWKSURL)
+	}
 	return &Server{
 		db:      db,
 		tokens:  tokens,
 		viator:  viator.NewClient(ext.ViatorAPIKey, ext.ViatorBaseURL),
 		hotels:  newHotelsClient(ext.GeoapifyAPIKey),
+		google:  google,
 		siteURL: strings.TrimRight(ext.SiteURL, "/"),
 	}
 }
@@ -73,6 +80,7 @@ func (s *Server) Router(webOrigin string) http.Handler {
 		r.Route("/auth", func(r chi.Router) {
 			r.With(rateLimitMiddleware(registerIPLimiter, authAttemptCooldown)).Post("/register", s.handleRegister)
 			r.With(rateLimitMiddleware(loginIPLimiter, authAttemptCooldown)).Post("/login", s.handleLogin)
+			r.With(rateLimitMiddleware(googleIPLimiter, googleAttemptCooldown)).Post("/google", s.handleGoogleLogin)
 			r.With(s.requireAuth).Get("/me", s.handleMe)
 		})
 

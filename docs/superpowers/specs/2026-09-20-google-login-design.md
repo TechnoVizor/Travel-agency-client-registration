@@ -95,7 +95,8 @@ the "no markup" rule of `isValidName` still holds for what gets stored.
 Errors: 503 when `GOOGLE_CLIENT_ID` is unset (the server's verifier is nil, the
 same pattern as Viator and Geoapify), 422 missing credential, 401 verification
 failed (one generic message, no detail leaked), 403 unverified email, 409 as
-above, 500 database.
+above, 502 Google's signing keys could not be fetched (not the
+caller's fault, so not a 401), 500 database.
 
 A password login against a Google account fails with the existing generic
 "incorrect email or password" (the random hash never matches), so the

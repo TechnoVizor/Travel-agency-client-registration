@@ -4,6 +4,7 @@ package config
 import (
 	"log"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -22,6 +23,10 @@ type Config struct {
 	ViatorAPIKey   string
 	ViatorBaseURL  string
 	GeoapifyAPIKey string
+	// GoogleClientID is the public OAuth client ID for Sign In With Google
+	// (not a secret). Empty disables the feature: the button is hidden and
+	// POST /auth/google answers 503.
+	GoogleClientID string
 }
 
 // Load reads a local .env file if present, then resolves config from the
@@ -41,6 +46,8 @@ func Load() Config {
 		ViatorBaseURL: env("VIATOR_BASE_URL", "https://api.sandbox.viator.com/partner"),
 		// Geoapify Places (hotels) - geoapify.com, free-tier key.
 		GeoapifyAPIKey: os.Getenv("GEOAPIFY_API_KEY"),
+		// Sign In With Google - public client ID from Google Cloud Console.
+		GoogleClientID: strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
 	}
 }
 
