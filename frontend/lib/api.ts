@@ -83,6 +83,13 @@ export const authApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  /** `credential` is the ID token Google's button hands to the browser. */
+  google: (payload: { credential: string }) =>
+    api<AuthResponse>("/auth/google", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const inquiriesApi = {

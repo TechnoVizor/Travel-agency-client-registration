@@ -113,12 +113,6 @@ export function RegisterForm({
 
       <GoogleButton />
 
-      <div className="flex items-center gap-3 text-[13px] text-ink-muted">
-        <span className="h-px flex-1 bg-hairline" />
-        {t("orDivider")}
-        <span className="h-px flex-1 bg-hairline" />
-      </div>
-
       <Field
         label={t("nameLabel")}
         name="fullName"

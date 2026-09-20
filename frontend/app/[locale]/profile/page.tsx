@@ -84,10 +84,12 @@ export default function ProfilePage() {
         <AvatarUploader />
       </section>
 
-      <section className="border-b border-hairline py-10">
-        <h2 className="mb-4 text-lg font-semibold text-ink">{t("passwordTitle")}</h2>
-        <ChangePasswordForm />
-      </section>
+      {!client.googleLinked && (
+        <section className="border-b border-hairline py-10">
+          <h2 className="mb-4 text-lg font-semibold text-ink">{t("passwordTitle")}</h2>
+          <ChangePasswordForm />
+        </section>
+      )}
 
       <section className="border-b border-hairline py-10">
         <div className="mb-4 flex items-baseline gap-2">
