@@ -5,6 +5,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { HotelCard } from "@/components/tours/hotel-card";
 import { getCityHotels, getCitySummary } from "@/lib/catalog";
+import { hotelPhoto } from "@/lib/hotel-photos";
 
 /**
  * The two city blocks on a tour page (Wikipedia blurb, hotels) sit below the
@@ -37,7 +38,7 @@ const AboutSkeleton = (
 
 const HotelsSkeleton = (
   <SectionSkeleton>
-    <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="skeleton-shimmer aspect-[4/3] rounded-lg" />
       ))}
@@ -104,9 +105,9 @@ async function CityHotels({ city }: { city: string }) {
         <h2 className="text-2xl font-bold tracking-tight text-ink">
           <TextReveal text={t("whereToStay")} />
         </h2>
-        <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {hotels.map((hotel) => (
-            <HotelCard key={hotel.hotelId} hotel={hotel} />
+        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {hotels.map((hotel, i) => (
+            <HotelCard key={hotel.hotelId} hotel={hotel} photo={hotelPhoto(city, i)} />
           ))}
         </div>
         {searchUrl && (

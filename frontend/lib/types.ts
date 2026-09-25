@@ -135,7 +135,6 @@ export type Hotel = {
   starRating?: number;
   rating?: number;
   reviewCount?: number;
-  photoUrl?: string;
   /** The hotel's own site, when Geoapify has one - preferred over a
    * Booking.com name search as the redirect target (see HotelCard). */
   website?: string;

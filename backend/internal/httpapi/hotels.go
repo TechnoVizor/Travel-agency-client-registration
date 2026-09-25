@@ -4,14 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"net"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
-	"sync"
-	"syscall"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -32,20 +27,14 @@ import (
 // Trade-off versus StayAPI: Geoapify is a general places index, not a
 // booking site, so a result carries no rating, review count, star rating,
 // or photo - just name/address/coordinates(/website when Geoapify happens
-// to have one). HotelCard already renders those fields as optional, so this
-// degrades to a plainer card rather than breaking.
+// to have one). HotelCard renders those fields as optional and supplies its
+// own stock photo, so this degrades to a plainer card rather than breaking.
 const (
 	geoapifyTimeout    = 10 * time.Second
 	geoapifyBaseURL    = "https://api.geoapify.com/v2/places"
 	geoapifyHotelsTTL  = 6 * time.Hour
 	geoapifyRadiusM    = 20000
 	geoapifyMaxResults = 12
-
-	// ogImageTimeout bounds one hotel-site fetch; ogImageMaxBytes caps how
-	// much of the page is read - og:image lives in <head>, so the tag is
-	// always within the first chunk of a normal page.
-	ogImageTimeout  = 4 * time.Second
-	ogImageMaxBytes = 200 * 1024
 )
 
 type hotel struct {
@@ -57,7 +46,6 @@ type hotel struct {
 	StarRating  int     `json:"starRating,omitempty"`
 	Rating      float64 `json:"rating,omitempty"`
 	ReviewCount int     `json:"reviewCount,omitempty"`
-	PhotoURL    string  `json:"photoUrl,omitempty"`
 	// Website, when Geoapify has one, is the hotel's own page - a better
 	// redirect target than a generic Booking.com name search. Round-tripped
 	// through the client (see HotelCard), not resolved server-side per
@@ -156,123 +144,7 @@ func (c *hotelsClient) fetchHotels(ctx context.Context, lat, lng float64) (hotel
 			Provider: "geoapify",
 		})
 	}
-	// Geoapify has no photo of its own (OpenStreetMap, its data source,
-	// mostly doesn't carry one - confirmed live via /place-details). A
-	// hotel's own site almost always has a real, specific photo of that
-	// hotel behind an og:image tag, so fetch it for whichever hotels have a
-	// website - concurrently, since these are independent third-party
-	// fetches that would otherwise add up sequentially.
-	var wg sync.WaitGroup
-	for i := range hotels {
-		if hotels[i].Website == "" {
-			continue
-		}
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			ctx, cancel := context.WithTimeout(context.Background(), ogImageTimeout)
-			defer cancel()
-			hotels[i].PhotoURL = fetchOGImage(ctx, hotels[i].Website)
-		}(i)
-	}
-	wg.Wait()
-
 	return hotelsResult{Hotels: hotels}, nil
-}
-
-var (
-	metaTagRe = regexp.MustCompile(`(?i)<meta\s+[^>]*>`)
-	ogImageRe = regexp.MustCompile(`(?i)property\s*=\s*["'](?:og:image|og:image:secure_url)["']`)
-	contentRe = regexp.MustCompile(`(?i)content\s*=\s*["']([^"']*)["']`)
-)
-
-// blockPrivateDial is an http.Transport dial hook that refuses to connect to
-// a loopback, private, link-local, or unspecified address. It runs on the
-// already-resolved IP, not the hostname, so it also closes DNS rebinding (a
-// name that resolves to a public IP on lookup and a private one on dial) -
-// and because it's the dialer, it re-runs on every hop of a redirect chain
-// too, not just the first request.
-func blockPrivateDial(_, address string, _ syscall.RawConn) error {
-	host, _, err := net.SplitHostPort(address)
-	if err != nil {
-		host = address
-	}
-	ip := net.ParseIP(host)
-	if ip == nil {
-		return fmt.Errorf("refusing to dial non-IP address %q", address)
-	}
-	if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
-		return fmt.Errorf("refusing to dial private/local address %s", ip)
-	}
-	return nil
-}
-
-// ogImageClient is used only by fetchOGImage. Its target comes from a
-// hotel's "website" tag in Geoapify/OSM data - free text anyone can edit in
-// OpenStreetMap, so it's untrusted input, not a curated list. Without a
-// guard, that field is an SSRF vector: an edited
-// website=http://169.254.169.254/... (or a same-site page that redirects
-// there) would make this server fetch cloud metadata, localhost services, or
-// anything else reachable from inside its network.
-var ogImageClient = &http.Client{
-	Transport: &http.Transport{
-		DialContext: (&net.Dialer{Control: blockPrivateDial}).DialContext,
-	},
-	CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if req.URL.Scheme != "https" {
-			return fmt.Errorf("refusing non-https redirect to %s", req.URL)
-		}
-		if len(via) >= 3 {
-			return fmt.Errorf("too many redirects")
-		}
-		return nil
-	},
-}
-
-// fetchOGImage fetches pageURL and pulls its <meta property="og:image">
-// content, or "" if the page is unreachable, non-https, or has none. No HTML
-// parser dependency for one tag - a plain regex over <meta> tags is enough,
-// and avoids pulling in a full parser for something this narrow.
-func fetchOGImage(ctx context.Context, pageURL string) string {
-	if u, err := url.Parse(pageURL); err != nil || u.Scheme != "https" {
-		// https-only rejects bare domains, plain http, and scheme tricks
-		// (javascript:, file:, gopher:) in one check.
-		return ""
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, pageURL, nil)
-	if err != nil {
-		return ""
-	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; FarhavenBot/1.0; +https://farhaven.example)")
-	resp, err := ogImageClient.Do(req)
-	if err != nil {
-		return ""
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return ""
-	}
-
-	body, err := io.ReadAll(io.LimitReader(resp.Body, ogImageMaxBytes))
-	if err != nil {
-		return ""
-	}
-	for _, tag := range metaTagRe.FindAllString(string(body), -1) {
-		if !ogImageRe.MatchString(tag) {
-			continue
-		}
-		m := contentRe.FindStringSubmatch(tag)
-		if len(m) != 2 || m[1] == "" {
-			continue
-		}
-		// A handful of sites give a root-relative path instead of an
-		// absolute URL - resolve it against the page's own URL.
-		if abs, err := resp.Request.URL.Parse(m[1]); err == nil {
-			return abs.String()
-		}
-		return m[1]
-	}
-	return ""
 }
 
 // handleHotelRedirect sends a visitor to the best link a hotel card has:
@@ -283,13 +155,11 @@ func fetchOGImage(ctx context.Context, pageURL string) string {
 //
 // #21 audit: "website" is caller-supplied and unauthenticated, so this is
 // an open-redirect surface by construction - restricting it to https
-// closes the javascript:/data:/plain-http tricks (matches ogImageClient's
-// own https-only rule in fetchOGImage), but a caller can still point it at
-// any https URL. Accepted: a well-behaved client only ever sends a website
-// this same server just returned from handleCityHotels, and a redirect
-// target that merely embarrasses rather than compromises (unlike the
-// og-image fetch this endpoint doesn't make, this one never touches
-// internal state or reads the response back).
+// closes the javascript:/data:/plain-http tricks, but a caller can still
+// point it at any https URL. Accepted: a well-behaved client only ever sends
+// a website this same server just returned from handleCityHotels, and a
+// redirect target that merely embarrasses rather than compromises (this
+// endpoint never touches internal state or reads the response back).
 func (s *Server) handleHotelRedirect(w http.ResponseWriter, r *http.Request) {
 	if website := r.URL.Query().Get("website"); website != "" {
 		if u, err := url.Parse(website); err == nil && u.Scheme == "https" {

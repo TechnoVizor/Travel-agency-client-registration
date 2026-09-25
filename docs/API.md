@@ -255,10 +255,10 @@ Hotel roster near the city from Geoapify Places (`category=accommodation.hotel`,
 ```json
 {
   "hotelId": "...", "name": "...", "address": "...", "lat": 0, "lng": 0,
-  "website": "https://...", "photoUrl": "https://...", "provider": "geoapify"
+  "website": "https://...", "provider": "geoapify"
 }
 ```
-`photoUrl` (when present) is scraped from the hotel's own site's `og:image` tag, not from Geoapify itself.
+No photo field: Geoapify has none, and the API no longer scrapes hotel sites for `og:image` (that fetch added seconds on a cold cache and covered ~8% of hotels). The frontend shows a curated stock photo per card (`frontend/lib/hotel-photos.ts`).
 
 ### `GET /hotels/{hotelID}/redirect`
 Query params: `website` (must be `https://...` or it's ignored) or `name`
