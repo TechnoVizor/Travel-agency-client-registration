@@ -98,12 +98,14 @@ services:
       args:
         NEXT_PUBLIC_API_URL: https://staging.farhaven.cloud
         NEXT_PUBLIC_ADMIN_URL: https://staging.farhaven.cloud
+        NEXT_PUBLIC_SITE_URL: https://staging.farhaven.cloud
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     container_name: staging-web-1
     environment:
       NEXT_PUBLIC_API_URL: https://staging.farhaven.cloud
       NEXT_PUBLIC_ADMIN_URL: https://staging.farhaven.cloud
+      NEXT_PUBLIC_SITE_URL: https://staging.farhaven.cloud
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       API_INTERNAL_URL: http://staging-api:8080

@@ -13,6 +13,9 @@ COPY . .
 # set here, not just at runtime. Override per environment via build args.
 ARG NEXT_PUBLIC_API_URL=http://localhost:8080
 ARG NEXT_PUBLIC_ADMIN_URL=http://localhost:9033
+# Public origin: canonical/hreflang/OpenGraph URLs, sitemap and JSON-LD are all
+# built from it at build time. Must be non-empty (metadataBase does new URL()).
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
 # Empty = no Google Analytics (staging and dev). Only the prod compose sets it.
 ARG NEXT_PUBLIC_GA_MEASUREMENT_ID=
 # Sign In With Google client ID. Empty = the button is not rendered.
@@ -21,6 +24,7 @@ ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_ADMIN_URL=$NEXT_PUBLIC_ADMIN_URL
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_GA_MEASUREMENT_ID=$NEXT_PUBLIC_GA_MEASUREMENT_ID
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY

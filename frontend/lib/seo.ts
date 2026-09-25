@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import { getPathname } from "@/lib/i18n/navigation";
 import { routing } from "@/lib/i18n/routing";
 
@@ -51,7 +52,7 @@ function languageAlternates(path: string): Record<string, string> {
   return languages;
 }
 
-export function pageMeta({
+export async function pageMeta({
   title,
   description,
   path,
@@ -60,8 +61,11 @@ export function pageMeta({
   publishedTime,
   absoluteTitle = false,
   noIndex = false,
-}: PageMetaInput): Metadata {
-  const canonical = localePath(path, routing.defaultLocale);
+}: PageMetaInput): Promise<Metadata> {
+  // Self-referencing canonical: /ru must not name the English page as its
+  // canonical, or search engines drop it and the hreflang set stops being
+  // reciprocal.
+  const canonical = localePath(path, await getLocale());
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

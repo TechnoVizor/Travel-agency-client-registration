@@ -45,6 +45,9 @@ services:
       args:
         NEXT_PUBLIC_API_URL: https://farhaven.cloud
         NEXT_PUBLIC_ADMIN_URL: https://farhaven.cloud
+        # Origin used for canonical/hreflang/sitemap/JSON-LD. Unset, these all
+        # fell back to http://localhost:3000 in the shipped HTML.
+        NEXT_PUBLIC_SITE_URL: https://farhaven.cloud
         # GA4 measurement ID (public). Prod only: staging and dev leave it unset,
         # so their traffic never reaches the real property. The site loads GA
         # only after Analytics consent (frontend/components/site/analytics.tsx).
@@ -52,6 +55,7 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: https://farhaven.cloud
       NEXT_PUBLIC_ADMIN_URL: https://farhaven.cloud
+      NEXT_PUBLIC_SITE_URL: https://farhaven.cloud
       NEXT_PUBLIC_GA_MEASUREMENT_ID: G-GR9V9F04KL
     ports: !reset []
 
