@@ -62,6 +62,9 @@ async function CityAbout({ city }: { city: string }) {
           {summary.thumbnailUrl && (
             <img
               src={summary.thumbnailUrl}
+              // Wikimedia sets cookies on its image hosts; a credential-less
+              // CORS fetch (it serves ACAO: *) makes the browser drop them.
+              crossOrigin="anonymous"
               alt=""
               loading="lazy"
               decoding="async"

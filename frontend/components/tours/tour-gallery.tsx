@@ -1,4 +1,6 @@
+import { preconnect } from "react-dom";
 import { cn } from "@/lib/utils";
+import { tripAdvisorSrcSet } from "@/lib/photo";
 
 /**
  * Header for the tour detail page. Given the place's photos it lays out a
@@ -33,6 +35,14 @@ export function TourGallery({
   const shots = photos.slice(0, 5);
   const bento = shots.length >= 3;
 
+  // The lead photo is the page's LCP element and lives on a third-party CDN:
+  // open that connection during the HTML parse instead of at the <img>.
+  try {
+    preconnect(new URL(shots[0]).origin);
+  } catch {
+    // relative or missing URL: same origin, nothing to warm up
+  }
+
   return (
     <header className="mx-auto max-w-[1100px] px-5 pt-6 md:px-10">
       {bento ? (
@@ -49,8 +59,12 @@ export function TourGallery({
             >
               <img
                 src={src}
+                // Lead keeps the full 720w; the four small tiles take the 480w.
+                srcSet={i === 0 ? undefined : tripAdvisorSrcSet(src)}
+                sizes={i === 0 ? undefined : "(max-width: 639px) 50vw, 260px"}
                 alt={i === 0 ? alt : ""}
                 loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
                 decoding="async"
                 className={cn(
                   "w-full rounded-lg object-cover",
@@ -69,6 +83,7 @@ export function TourGallery({
             src={shots[0]}
             alt={alt}
             loading="eager"
+            fetchPriority="high"
             decoding="async"
             className="w-full rounded-lg object-cover"
             style={{ height: "clamp(360px, 50vh, 520px)" }}
