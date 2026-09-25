@@ -16,7 +16,8 @@ export function TourCard({ tour }: { tour: Tour }) {
         src={tour.photoUrl}
         alt={tour.title}
         ratio="1 / 1"
-        sizes="(max-width: 768px) 100vw, 260px"
+        // Matches the 2 / 3 / 6 column grids the card is rendered in.
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
         className="transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-float"
       >
         {tour.featured && (

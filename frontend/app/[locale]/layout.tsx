@@ -12,16 +12,27 @@ import { ThemeProvider } from "@/components/site/theme-provider";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
-import { Toaster } from "@/components/ui/sonner";
+import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { WishlistProvider } from "@/lib/wishlist-context";
 import { SearchDockProvider } from "@/lib/search-dock-context";
 
 const inter = Inter({
   variable: "--font-inter",
-  // latin-ext covers Latvian's extended diacritics, cyrillic covers Russian.
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  // cyrillic covers Russian.
+  subsets: ["latin", "cyrillic"],
   display: "swap",
+});
+
+// latin-ext covers Latvian's extended diacritics. A separate, non-preloaded
+// instance: the @font-face unicode-range makes the browser fetch it only when a
+// page actually contains those glyphs, instead of every locale preloading ~49KB
+// it never uses. Chained after --font-inter in globals.css.
+const interExt = Inter({
+  variable: "--font-inter-ext",
+  subsets: ["latin-ext"],
+  display: "swap",
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -46,11 +57,9 @@ export async function generateMetadata({
   return {
     title: { default: title, template: `%s · ${SITE_NAME}` },
     description,
-    alternates: { canonical: "/" },
     openGraph: {
       title,
       description,
-      url: "/",
       siteName: SITE_NAME,
       type: "website",
       images: ["/tours/bali-1.jpg"],
@@ -73,7 +82,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} h-full`}
+      className={`${inter.variable} ${interExt.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
@@ -98,7 +107,7 @@ export default async function LocaleLayout({
                   <SiteHeader />
                   <main className="flex-1 pt-16">{children}</main>
                   <SiteFooter />
-                  <Toaster position="top-center" />
+                  <LazyToaster />
                 </SearchDockProvider>
               </WishlistProvider>
             </TooltipProvider>

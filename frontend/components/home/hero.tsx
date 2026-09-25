@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { HeroSearch } from "@/components/home/hero-search";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { cn } from "@/lib/utils";
 
-// Each clip ships two encodes: the original (desktop) and a 750px-wide,
-// audio-stripped re-encode for small screens (~700KB-1.6MB vs. the
-// originals' 8-17MB - see the <source media> pair below). Video always
-// plays on every device now; this is about what it costs to do that on a
-// phone connection, not whether it plays at all.
+// Each clip ships two encodes: a 1280px-wide, audio-stripped desktop one
+// (~1.3-3MB) and a 750px-wide one for small screens (~700KB-1.6MB) - see the
+// <source media> pair below. Video always plays on every device; this is about
+// what it costs to do that, not whether it plays at all.
 const CLIPS = [
   {
     src: "/video/186115-877653483_large.mp4",
@@ -38,26 +38,51 @@ const AUTO_ADVANCE_MS = 7000;
 
 export function Hero() {
   const t = useTranslations("home");
-  const [index, setIndex] = useState(0);
+  // `armed` = slides that have been on screen. A slide is only mounted once it
+  // is armed (or, after videos start, is the next one), so the first paint
+  // fetches exactly one poster instead of four posters plus two videos.
+  const [{ index, armed }, setPos] = useState({ index: 0, armed: [0] });
   const [inView, setInView] = useState(true);
+  const [videosOn, setVideosOn] = useState(false);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
 
-  const goTo = useCallback((raw: number) => {
-    setIndex(((raw % CLIPS.length) + CLIPS.length) % CLIPS.length);
+  const moveTo = useCallback((next: (i: number) => number) => {
+    setPos((p) => {
+      const i = ((next(p.index) % CLIPS.length) + CLIPS.length) % CLIPS.length;
+      return { index: i, armed: p.armed.includes(i) ? p.armed : [...p.armed, i] };
+    });
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(
-      () => setIndex((i) => (i + 1) % CLIPS.length),
-      AUTO_ADVANCE_MS,
-    );
+    const timer = window.setInterval(() => moveTo((i) => i + 1), AUTO_ADVANCE_MS);
     return () => window.clearInterval(timer);
+  }, [moveTo]);
+
+  // The poster is the page's LCP element, so video stays off the network until
+  // the page has loaded and gone idle. Starting it at hydration made two
+  // multi-MB clips compete with the poster, fonts and card photos.
+  useEffect(() => {
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) setVideosOn(true);
+    };
+    // Safari has no requestIdleCallback.
+    const whenIdle = () =>
+      "requestIdleCallback" in window
+        ? window.requestIdleCallback(start, { timeout: 2000 })
+        : setTimeout(start, 1000);
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", whenIdle);
+    };
   }, []);
 
-  // A fixed pool of <video> elements, one per clip, mounted once and keyed
-  // by source. Only the clip on screen plays; the rest stay paused so they
+  // A fixed pool of <video> elements, one per mounted slide, kept mounted once
+  // created. Only the clip on screen plays; the rest stay paused so they
   // don't decode. The earlier version instead added a fresh <video> on
   // every transition — each new element re-fetched its 8-16 MB source, so
   // an open tab kept pulling hundreds of megabytes and stalling the main
@@ -68,7 +93,7 @@ export function Hero() {
       if (i === index && inView) v.play().catch(() => {});
       else v.pause();
     });
-  }, [index, inView]);
+  }, [index, inView, videosOn]);
 
   // Pause everything while the hero is scrolled out of the (long) home page.
   useEffect(() => {
@@ -97,32 +122,48 @@ export function Hero() {
           // viewports, widening back out at sm/md.
           className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-strong sm:aspect-[16/9] md:aspect-[16/7]"
         >
-          {/* poster covers the gap before a clip has loaded/started playing
-              (immediate for the un-preloaded ones, sitting in for the
-              current/next clip until their first frame decodes). */}
-          {CLIPS.map((clip, i) => (
-            <video
-              key={clip.src}
-              ref={(el) => {
-                videosRef.current[i] = el;
-              }}
-              poster={clip.poster}
-              muted
-              loop
-              playsInline
-              // Only fetch the current clip up front; warm the next one so
-              // its fade-in isn't a black frame. The rest load lazily the
-              // first time they're shown.
-              preload={i === index || i === nextIndex ? "auto" : "none"}
-              className={cn(
-                "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out",
-                i === index ? "opacity-100" : "opacity-0",
-              )}
-            >
-              <source media="(max-width: 767px)" src={clip.mobileSrc} />
-              <source src={clip.src} />
-            </video>
-          ))}
+          {CLIPS.map((clip, i) => {
+            const mounted = armed.includes(i) || (videosOn && i === nextIndex);
+            if (!mounted) return null;
+            return (
+              <div
+                key={clip.src}
+                className={cn(
+                  "absolute inset-0 transition-opacity duration-700 ease-out",
+                  i === index ? "opacity-100" : "opacity-0",
+                )}
+              >
+                {/* Poster under the video: covers the gap until the first frame
+                    decodes. Only the first is priority (the LCP element). */}
+                <Image
+                  src={clip.poster}
+                  alt=""
+                  fill
+                  priority={i === 0}
+                  quality={60}
+                  // The frame is portrait on phones and object-cover crops the
+                  // landscape poster to it, so ask for extra width there.
+                  sizes="(max-width: 767px) 150vw, 90vw"
+                  className="object-cover"
+                />
+                {videosOn && (
+                  <video
+                    ref={(el) => {
+                      videosRef.current[i] = el;
+                    }}
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    className="absolute inset-0 size-full object-cover"
+                  >
+                    <source media="(max-width: 767px)" src={clip.mobileSrc} />
+                    <source src={clip.src} />
+                  </video>
+                )}
+              </div>
+            );
+          })}
 
           <div className="absolute inset-0 z-10 flex flex-col justify-center gap-5 bg-gradient-to-r from-black/45 to-transparent px-8 md:px-14 lg:px-16">
             <h1 className="tracking-display max-w-2xl text-3xl font-bold leading-[1.05] text-white md:text-5xl lg:text-6xl">
@@ -140,7 +181,7 @@ export function Hero() {
                 key={clip.src}
                 type="button"
                 aria-label={`Show clip ${i + 1}`}
-                onClick={() => goTo(i)}
+                onClick={() => moveTo(() => i)}
                 className="h-1 w-9 overflow-hidden rounded-full bg-white/25"
               >
                 <span

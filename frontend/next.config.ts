@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
+    // 60 is used by the hero posters; 75 is the default everything else uses.
+    qualities: [60, 75],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "cdn.pixabay.com" },

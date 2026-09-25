@@ -36,9 +36,9 @@ export default async function SitemapPage() {
                 className="rounded-xl border border-hairline p-5 transition-shadow hover:shadow-float"
               >
                 <Icon className="size-6 text-rausch" strokeWidth={1.7} />
-                <h4 className="mt-3 mb-3 text-sm font-medium text-ink">
+                <h2 className="mt-3 mb-3 text-sm font-medium text-ink">
                   {col.title}
-                </h4>
+                </h2>
                 <ul className="grid gap-2.5">
                   {col.links.map((link) => (
                     <li key={link.href}>

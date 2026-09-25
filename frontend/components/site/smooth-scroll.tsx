@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
 import { registerLenis } from "@/lib/lenis";
 
 // Lenis drives the real `window.scrollY` (not a transformed wrapper), so
@@ -17,27 +16,41 @@ import { registerLenis } from "@/lib/lenis";
 // Skipped entirely under `prefers-reduced-motion` — the whole point of
 // that setting is "don't hijack my scroll", and native scroll is also the
 // lighter path on a struggling machine.
+//
+// Lenis is imported on demand, after hydration, so its ~18KB stays out of the
+// first-load bundle. Until it lands, scrollToTop falls back to native scroll.
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const lenis = new Lenis({
-      lerp: 0.1,
+    let cancelled = false;
+    let stop = () => {};
+
+    import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      const lenis = new Lenis({
+        lerp: 0.1,
+      });
+
+      registerLenis(lenis);
+
+      let frame: number;
+      function raf(time: number) {
+        lenis.raf(time);
+        frame = requestAnimationFrame(raf);
+      }
+      frame = requestAnimationFrame(raf);
+
+      stop = () => {
+        registerLenis(null);
+        cancelAnimationFrame(frame);
+        lenis.destroy();
+      };
     });
 
-    registerLenis(lenis);
-
-    let frame: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    }
-    frame = requestAnimationFrame(raf);
-
     return () => {
-      registerLenis(null);
-      cancelAnimationFrame(frame);
-      lenis.destroy();
+      cancelled = true;
+      stop();
     };
   }, []);
 

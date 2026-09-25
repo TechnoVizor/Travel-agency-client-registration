@@ -119,7 +119,7 @@ export function SiteFooter() {
               ))}
             </div>
             <div className="mt-2 max-w-xs">
-              <h4 className="mb-1 text-sm font-semibold text-ink">{t("newsletterTitle")}</h4>
+              <h2 className="mb-1 text-sm font-semibold text-ink">{t("newsletterTitle")}</h2>
               <p className="mb-3 text-sm text-ink-body">{t("newsletterSubtitle")}</p>
               <NewsletterForm />
             </div>
@@ -128,7 +128,7 @@ export function SiteFooter() {
           <div className="grid gap-8 sm:grid-cols-3">
             {columns.map((col) => (
               <div key={col.title}>
-                <h4 className="mb-4 text-sm font-semibold text-ink">{col.title}</h4>
+                <h2 className="mb-4 text-sm font-semibold text-ink">{col.title}</h2>
                 <ul className="grid gap-3">
                   {col.links.map((link) => (
                     <li key={link.href}>
