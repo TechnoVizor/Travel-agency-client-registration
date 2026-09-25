@@ -9,14 +9,9 @@ import { TourGallery } from "@/components/tours/tour-gallery";
 import { TourMap } from "@/components/tours/tour-map";
 import { BookingPanel } from "@/components/tours/booking-panel";
 import { StarRating } from "@/components/tours/star-rating";
-import { HotelCard } from "@/components/tours/hotel-card";
+import { CityAboutSection, CityHotelsSection } from "@/components/tours/city-sections";
 import { getTranslations } from "next-intl/server";
-import {
-  getTourDetail,
-  getTours,
-  getCitySummary,
-  getCityHotels,
-} from "@/lib/catalog";
+import { getTourDetail, getTours } from "@/lib/catalog";
 import { pageMeta, clampDescription, SITE_URL } from "@/lib/seo";
 import { API_URL } from "@/lib/api";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -56,11 +51,6 @@ export default async function TourDetailPage({
     getTours(),
   ]);
   if (!tour) notFound();
-
-  const [citySummary, cityHotels] = await Promise.all([
-    getCitySummary(tour.city),
-    getCityHotels(tour.city),
-  ]);
 
   const coords: [number, number] =
     tour.lat != null && tour.lng != null ? [tour.lat, tour.lng] : FALLBACK_COORDS;
@@ -296,72 +286,10 @@ export default async function TourDetailPage({
               </Reveal>
             </section>
 
-            {/* About the destination (real Wikipedia summary, always
-                visible - not gated behind a hover card, so it actually
-                gets read) */}
-            {citySummary && (
-              <section>
-                <hr className="mt-12 border-hairline" />
-                <Reveal className="pt-10">
-                  <h2 className="text-2xl font-bold tracking-tight text-ink">
-                    <TextReveal text={t("aboutArea", { country: tour.city })} />
-                  </h2>
-                  <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
-                    {citySummary.thumbnailUrl && (
-                      <img
-                        src={citySummary.thumbnailUrl}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full shrink-0 rounded-lg object-cover sm:w-56"
-                      />
-                    )}
-                    <div>
-                      <p className="max-w-prose text-ink-body">{citySummary.extract}</p>
-                      {citySummary.wikipediaUrl && (
-                        <a
-                          href={citySummary.wikipediaUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
-                        >
-                          {t("readMoreWikipedia")}
-                          <ArrowUpRight className="size-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </Reveal>
-              </section>
-            )}
-
-            {/* Where to stay (real Booking.com listings via StayAPI) */}
-            {cityHotels.hotels.length > 0 && (
-              <section>
-                <hr className="mt-12 border-hairline" />
-                <Reveal className="pt-10">
-                  <h2 className="text-2xl font-bold tracking-tight text-ink">
-                    <TextReveal text={t("whereToStay")} />
-                  </h2>
-                  <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {cityHotels.hotels.map((hotel) => (
-                      <HotelCard key={hotel.hotelId} hotel={hotel} />
-                    ))}
-                  </div>
-                  {cityHotels.searchUrl && (
-                    <a
-                      href={cityHotels.searchUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-6 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
-                    >
-                      {t("moreHotelsOnBooking")}
-                      <ArrowUpRight className="size-3.5" />
-                    </a>
-                  )}
-                </Reveal>
-              </section>
-            )}
+            {/* Wikipedia blurb + hotels stream in after the tour itself
+                (slow APIs on a cold cache, see city-sections.tsx) */}
+            <CityAboutSection city={tour.city} />
+            <CityHotelsSection city={tour.city} />
 
             {/* Reviews - Viator's own aggregate rating, not a local
                 traveller-submitted pool: there's nothing of ours to post a
