@@ -35,6 +35,9 @@ const CLIPS = [
 ];
 
 const AUTO_ADVANCE_MS = 7000;
+// The next clip is fetched this long after the first one starts, not with it:
+// both are multi-MB and the first paint should not compete with the second.
+const WARM_NEXT_MS = 4000;
 
 export function Hero() {
   const t = useTranslations("home");
@@ -44,6 +47,7 @@ export function Hero() {
   const [{ index, armed }, setPos] = useState({ index: 0, armed: [0] });
   const [inView, setInView] = useState(true);
   const [videosOn, setVideosOn] = useState(false);
+  const [warmNext, setWarmNext] = useState(false);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
@@ -80,6 +84,12 @@ export function Hero() {
       window.removeEventListener("load", whenIdle);
     };
   }, []);
+
+  useEffect(() => {
+    if (!videosOn) return;
+    const id = window.setTimeout(() => setWarmNext(true), WARM_NEXT_MS);
+    return () => window.clearTimeout(id);
+  }, [videosOn]);
 
   // A fixed pool of <video> elements, one per mounted slide, kept mounted once
   // created. Only the clip on screen plays; the rest stay paused so they
@@ -123,7 +133,7 @@ export function Hero() {
           className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-strong sm:aspect-[16/9] md:aspect-[16/7]"
         >
           {CLIPS.map((clip, i) => {
-            const mounted = armed.includes(i) || (videosOn && i === nextIndex);
+            const mounted = armed.includes(i) || (warmNext && i === nextIndex);
             if (!mounted) return null;
             return (
               <div
@@ -157,7 +167,9 @@ export function Hero() {
                     preload="auto"
                     className="absolute inset-0 size-full object-cover"
                   >
-                    <source media="(max-width: 767px)" src={clip.mobileSrc} />
+                    {/* Portrait 4:5 clip exactly where the frame is 4:5 (below sm);
+                        the 16:7 clip covers everything wider. */}
+                    <source media="(max-width: 639px)" src={clip.mobileSrc} />
                     <source src={clip.src} />
                   </video>
                 )}
