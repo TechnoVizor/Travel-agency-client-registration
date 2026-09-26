@@ -1,4 +1,4 @@
-.PHONY: up down build logs seed be be-admin fe fe-install test test-fe test-all e2e e2e-booking tidy
+.PHONY: up down build logs seed be be-admin fe fe-install test test-fe test-all e2e tidy
 
 ## Docker
 up:            ## Start the whole stack
@@ -34,8 +34,6 @@ test-all: test test-fe  ## Run every backend and frontend check
 e2e:           ## Browser smoke sweep (needs a running stack; see e2e/README.md)
 	npm --prefix e2e run smoke
 
-e2e-booking:   ## Booking flow e2e: register, reserve, cancel (needs a running stack)
-	npm --prefix e2e run booking
 
 tidy:          ## go mod tidy
 	cd backend && go mod tidy

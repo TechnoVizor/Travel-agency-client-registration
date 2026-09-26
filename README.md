@@ -69,7 +69,7 @@ shapes, rate limits, locale/currency query params): [docs/API.md](docs/API.md).
 | GET | `/auth/me` | Current client (Bearer token) |
 | GET | `/tours`, `/tours/{slug}` | Catalog |
 | GET | `/experiences`, `/journal` | Catalog |
-| POST | `/me/bookings`, `/me/wishlist/{tourID}` | Reserve a tour / save for later (auth) |
+| POST | `/me/wishlist/{tourID}` | Save a tour for later (auth) |
 | POST | `/inquiries` | Contact form |
 
 ## Tests

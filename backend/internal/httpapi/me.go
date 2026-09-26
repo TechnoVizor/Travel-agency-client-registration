@@ -306,24 +306,3 @@ func (s *Server) handleRemoveWishlistItem(w http.ResponseWriter, r *http.Request
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
-
-func (s *Server) handleListTrips(w http.ResponseWriter, r *http.Request) {
-	id, ok := clientIDFrom(r)
-	if !ok {
-		writeError(w, http.StatusUnauthorized, "not authenticated")
-		return
-	}
-	var trips []models.TripHistoryEntry
-	if err := s.db.Preload("Tour").Where("client_id = ?", id).Order("visited_on DESC").Find(&trips).Error; err != nil {
-		writeError(w, http.StatusInternalServerError, "could not load trip history")
-		return
-	}
-	locale := resolveLocale(r)
-	code, rate := s.currencyOf(r)
-	out := make([]map[string]any, len(trips))
-	for i, t := range trips {
-		out[i] = withLocalizedTour(t, t.Tour, locale)
-		nestedTourPriceInto(out[i], code, rate)
-	}
-	writeJSON(w, http.StatusOK, out)
-}

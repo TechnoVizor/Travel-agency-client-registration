@@ -110,7 +110,7 @@ func main() {
 	}()
 
 	// Wait for the deploy/compose to ask us to stop, then drain in-flight
-	// requests (e.g. an in-progress POST /me/bookings) instead of cutting
+	// requests (e.g. an in-progress avatar upload) instead of cutting
 	// them off mid-response.
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)

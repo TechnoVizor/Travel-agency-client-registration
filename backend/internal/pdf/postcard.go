@@ -46,8 +46,8 @@ const maxPhotos = 4
 // bullets rather than "•" for the same reason.
 var beforeYouGo = []string{
 	"Check visa and entry rules with your government's official source before you travel - not a forum.",
-	"Confirm the meeting point, time and pickup with your guide directly. In-app messages are the source of truth.",
-	"Carry a paper and a digital copy of your booking, passport and insurance. Store them apart.",
+	"Confirm the meeting point, time and pickup with the tour operator through your Viator booking. Farhaven cannot answer for the tour.",
+	"Carry a paper and a digital copy of your Viator booking confirmation, passport and insurance. Store them apart.",
 	"Travel insurance isn't optional. Make sure it covers medical care and cancellation.",
 	"For weather, health and safety advisories, trust official channels over social media.",
 }
@@ -123,15 +123,15 @@ func Render(ctx context.Context, p Postcard) ([]byte, error) {
 	pdf.SetXY(margin+34, qrY+2)
 	ink()
 	pdf.SetFont("Helvetica", "", 10)
-	pdf.MultiCell(bodyW-34, 5, tr("Point your camera here to open this trip, see the full itinerary and manage your booking."), "", "L", false)
+	pdf.MultiCell(bodyW-34, 5, tr("Point your camera here to open this tour's page, where you will find the link to book it on Viator."), "", "L", false)
 	pdf.SetY(qrY + 32)
 	pdf.Ln(6)
 
 	// Footer
 	muted()
 	pdf.SetFont("Helvetica", "", 8)
-	pdf.CellFormat(bodyW, 5, "FARHAVEN - small-group trips, planned by people who've been there.", "", 1, "L", false, 0, "")
-	pdf.CellFormat(bodyW, 5, "Questions? hello@farhaven.example", "", 1, "L", false, 0, "")
+	pdf.CellFormat(bodyW, 5, "FARHAVEN - tour ideas from Viator. Booking and payment happen on Viator.", "", 1, "L", false, 0, "")
+	pdf.CellFormat(bodyW, 5, "Farhaven does not sell tours, take payments or run the trips listed here.", "", 1, "L", false, 0, "")
 	pdf.SetFont("Helvetica", "I", 8)
 	pdf.CellFormat(bodyW, 5, "Safe travels, and see you out there.", "", 1, "L", false, 0, "")
 

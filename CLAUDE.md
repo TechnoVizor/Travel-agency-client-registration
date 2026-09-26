@@ -4,8 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Farhaven: a small-group trip booking site. Marketing pages + client
-registration/login, a REST API, and a GoAdmin back office. Stack, run
+Farhaven: an independent information site that lists tours from Viator and
+links out to Viator to book. It is **not** a travel agency: it sells nothing,
+takes no bookings and no payments, and runs no tours. Marketing pages + client
+registration/login (for a wishlist), a REST API, and a GoAdmin back office.
+
+**Positioning rule (set 2026-09-26, keep it):** never add copy, legal text or
+features that say or imply Farhaven organises, sells, guarantees, refunds or
+supports a trip (no deposits, cancellation tiers, "vetted guides", 24/7
+support, own reviews, company history or stats, fake contact details). The only
+booking action is the outbound link to the tour's `bookingUrl`
+(`rel="noopener noreferrer sponsored"`), and the footer carries the disclosure.
+The affiliate/role wording lives in the `content_blocks` seed
+(`backend/internal/database/seed_content_blocks.go`, en/ru/lv).
+
+Stack, run
 instructions, and the API surface are in `README.md` — read that first for
 the "how do I start this" basics. `CONTRIBUTING.md` has the branch model and
 checks-before-pushing. This file is the "how is it built" layer on top.
@@ -92,8 +105,7 @@ The backend flattens per-request in `httpapi/i18n.go`:
   catalog handler (`GET /tours`, `/tours/:slug`, `/experiences`, `/journal`)
   returns.
 - `withLocalizedTour(item, tour, locale)`: same idea, but for a response that
-  embeds a *translated* model as a nested field — `WishlistItem.tour` and
-  `TripHistoryEntry.tour`. **Any new endpoint that `Preload()`s Tour,
+  embeds a *translated* model as a nested field — `WishlistItem.tour`. **Any new endpoint that `Preload()`s Tour,
   Experience, or JournalPost as a nested field must go through this, not a
   raw `writeJSON(item)`** — the deprecated columns used to paper over this
   mistake (a raw preload still had *something* in `tour.title`); now that
@@ -129,10 +141,9 @@ rate)` does the same for a response's embedded `tour` object (wishlist,
 trip-history, booking — same shape `withLocalizedTour` produces).
 **Any new endpoint returning a `priceCents` field, top-level or nested, must
 call one of these** — this exact bug shipped once (currency switcher updated
-the header but not the profile page's booking/wishlist/trip totals, fixed in
-commit `854f49e`) because the first pass only wired `priceInto` into the
-booking handlers and missed that `/me/wishlist`/`/me/trips` share the same
-nested-tour shape. Rates themselves come from `GET /exchange-rates`
+the header but not the profile page's wishlist totals, fixed in commit
+`854f49e`) because the first pass only wired `priceInto` into some handlers and
+missed the ones that share the nested-tour shape. Rates themselves come from `GET /exchange-rates`
 (`models.ExchangeRate`, refreshed once at boot from frankfurter.app's ECB
 feed — not a recurring job, see `docs/architecture.md`).
 

@@ -49,9 +49,8 @@ RealIP-resolved) except where noted:
 | `POST /me/avatar` | 3s per **client** (authenticated identity, not IP) |
 | `PUT /me/password` | 3s per client, **only after a wrong current-password guess** — a correct change is never throttled |
 
-`POST /me/bookings` and the city-proxy endpoints (`/cities/*`) are
-deliberately unthrottled — see the comments in `bookings.go` / the #21 audit
-note in `docs/` history for why.
+The city-proxy endpoints (`/cities/*`) are deliberately unthrottled — see the
+#21 audit note in `docs/` history for why.
 
 ---
 
@@ -160,36 +159,11 @@ No body. 201 → `{ "status": "ok" }`. Idempotent — re-adding an already-wishl
 ### `DELETE /me/wishlist/{tourID}`
 200 → `{ "status": "ok" }` whether or not the item existed.
 
-### `GET /me/trips`
-200 → array of `TripHistoryEntry` (same nested-`tour` shape as wishlist), ordered by `visitedOn DESC`. Trips are staff-assigned in the admin panel — there's no self-serve "mark as visited".
-
-### `POST /me/bookings`
-Not rate-limited (see above). Body:
-```json
-{ "tourId": 3, "travelers": 2, "startDate": "2026-12-01" }
-```
-- `travelers`: 1–12 → `422` outside that range.
-- `startDate`: `YYYY-MM-DD`, must not be in the past → `422`.
-- `tourId`: must exist → `404`.
-
-`PriceCents` is snapshotted as `tour.priceCents * travelers` at creation time
-and never recomputed. 201 → the created `Booking` (with localized/converted nested `tour`). `409` if the client already has a booking for that exact tour+date (unique index).
-
-### `GET /me/bookings`
-200 → array of `Booking`, soonest `startDate` first.
-
-**Booking shape:**
-```json
-{
-  "id": 5, "clientId": 1, "tourId": 3, "tour": { "...": "..." },
-  "travelers": 2, "startDate": "2026-12-01", "status": "pending",
-  "priceCents": 45800, "createdAt": "..."
-}
-```
-`status` is one of `pending | confirmed | cancelled`, changed by staff (confirmed) or the client (cancelled) — never client-settable directly.
-
-### `POST /me/bookings/{bookingID}/cancel`
-No body. Only the owning client can cancel their own booking (404 for anyone else's `bookingID`, not 403 — doesn't confirm the id exists). `409` if already cancelled, `422` if the trip's start date has passed. 200 → the updated `Booking`.
+> **Removed 2026-09-26:** `GET /me/trips`, `POST /me/bookings`, `GET /me/bookings`
+> and `POST /me/bookings/{bookingID}/cancel`. Farhaven sells nothing and takes no
+> bookings: the tour page links out to the tour's `bookingUrl` (Viator), where the
+> booking and payment happen. The `bookings` and `trip_history` tables and their
+> GoAdmin views are kept as read-only history.
 
 ---
 

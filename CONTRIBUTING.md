@@ -27,7 +27,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 make test-all          # backend vet + tests, frontend lint + build
 ```
 
-The bookings/auth/currency handler tests need a real Postgres and skip
+The auth/currency/me handler tests need a real Postgres and skip
 silently without one - point `TEST_DATABASE_URL` at one, or just have the
 dev stack (`docker compose … up`) running; they use the same DB and always
 roll back their own transaction.
