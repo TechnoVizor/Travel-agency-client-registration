@@ -1,7 +1,5 @@
 import type {
   AuthResponse,
-  Booking,
-  TripHistoryEntry,
   WishlistItem,
 } from "./types";
 import { readCurrencyCookie } from "./currency";
@@ -30,8 +28,7 @@ type ApiOptions = RequestInit & { token?: string };
 
 // The catalogue endpoints get ?currency= from a Server Component re-reading
 // the cookie on every request (see lib/catalog.ts) - but the client-only
-// /me/* endpoints below (bookings, wishlist, trip history) are fetched
-// straight from the browser, so they have to attach the current choice
+// /me/* endpoints below (the wishlist) are fetched straight from the browser, so they have to attach the current choice
 // themselves. useCurrency() (lib/currency.ts) is what makes the calling
 // component re-fetch when it changes.
 function withCurrency(path: string): string {
@@ -143,24 +140,5 @@ export const meApi = {
       api(`/me/wishlist/${tourId}`, { method: "POST", token }),
     remove: (token: string, tourId: number) =>
       api(`/me/wishlist/${tourId}`, { method: "DELETE", token }),
-  },
-
-  trips: {
-    list: (token: string) => api<TripHistoryEntry[]>(withCurrency("/me/trips"), { token }),
-  },
-
-  bookings: {
-    list: (token: string) => api<Booking[]>(withCurrency("/me/bookings"), { token }),
-    create: (
-      token: string,
-      payload: { tourId: number; travelers: number; startDate: string },
-    ) =>
-      api<Booking>(withCurrency("/me/bookings"), {
-        method: "POST",
-        token,
-        body: JSON.stringify(payload),
-      }),
-    cancel: (token: string, id: number) =>
-      api<Booking>(withCurrency(`/me/bookings/${id}/cancel`), { method: "POST", token }),
   },
 };

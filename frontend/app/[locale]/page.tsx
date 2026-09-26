@@ -6,16 +6,14 @@ import { Hero } from "@/components/home/hero";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { SectionHeading } from "@/components/home/section-heading";
 import { TourCarousel } from "@/components/home/tour-carousel";
-import { ExperienceCard } from "@/components/home/experience-card";
 import { JournalCard } from "@/components/home/journal-card";
 import { DestinationCarousel } from "@/components/home/destination-carousel";
 import { NearbySection } from "@/components/home/nearby-section";
 import { WhyStrip } from "@/components/home/why-strip";
 import { TrustMetrics } from "@/components/home/trust-metrics";
-import { ReviewsCarousel } from "@/components/home/reviews-carousel";
 import { CtaBand } from "@/components/home/cta-band";
 import { Reveal } from "@/components/ui/reveal";
-import { getTours, getExperiences, getJournal } from "@/lib/catalog";
+import { getTours, getJournal } from "@/lib/catalog";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("seo");
@@ -24,20 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [t, td, tours, experiences, journal] = await Promise.all([
+  const [t, td, tours, journal] = await Promise.all([
     getTranslations("home"),
     getTranslations("destinations"),
     getTours(),
-    getExperiences(),
     getJournal(),
   ]);
   const cities = td.raw("cities") as DestinationCity[];
-  const testimonials = t.raw("testimonials") as {
-    quote: string;
-    author: string;
-    trip: string;
-    rating: string;
-  }[];
   const shortTrips = [...tours]
     .sort((a, b) => a.durationDays - b.durationDays)
     .slice(0, 3);
@@ -61,22 +52,6 @@ export default async function Home() {
           </section>
         </Reveal>
 
-        <hr className="mt-12 border-hairline" />
-        <Reveal className="pt-12">
-          <section>
-            <SectionHeading title={t("newExperiences")} />
-            <div className="grid auto-rows-[200px] grid-flow-dense grid-cols-2 gap-4 sm:grid-cols-4 sm:auto-rows-[220px]">
-              {experiences.map((experience, index) => (
-                <ExperienceCard
-                  key={experience.id}
-                  experience={experience}
-                  index={index}
-                  newLabel={t("newBadge")}
-                />
-              ))}
-            </div>
-          </section>
-        </Reveal>
 
         <hr className="mt-12 border-hairline" />
         <Reveal className="pt-12">
@@ -112,10 +87,6 @@ export default async function Home() {
 
       <div className="mt-16">
         <TrustMetrics />
-      </div>
-
-      <div className="mt-16 px-5 md:px-10 lg:px-20">
-        <ReviewsCarousel reviews={testimonials} title={t("testimonialsTitle")} />
       </div>
 
       <CtaBand />

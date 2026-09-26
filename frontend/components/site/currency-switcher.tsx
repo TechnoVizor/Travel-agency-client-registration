@@ -14,7 +14,7 @@ const DEFAULT_CURRENCY = "USD";
 
 /** Task #31. Stores the choice in a cookie the server catalogue reads (#13)
  *  and refreshes the route so server-rendered prices re-render in the new
- *  currency; client-fetched prices (bookings, wishlist, trip history) react
+ *  currency; client-fetched prices (the wishlist) react
  *  via useCurrency() instead, see lib/currency.ts. Custom Base UI menu,
  *  styled like DestinationsSort. */
 export function CurrencySwitcher({ className }: { className?: string }) {

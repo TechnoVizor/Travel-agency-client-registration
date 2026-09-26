@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { CalendarCheck, Compass, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { TourCard } from "@/components/home/tour-card";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
-import { BookingCard } from "@/components/profile/booking-card";
 import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { buttonVariants } from "@/components/ui/button";
 import { meApi } from "@/lib/api";
@@ -14,7 +13,7 @@ import { useCurrency } from "@/lib/currency";
 import { useSession } from "@/lib/session";
 import { useWishlist } from "@/lib/wishlist-context";
 import { cn } from "@/lib/utils";
-import type { Booking, TripHistoryEntry, WishlistItem } from "@/lib/types";
+import type { WishlistItem } from "@/lib/types";
 
 function EmptyState({
   icon: Icon,
@@ -45,8 +44,6 @@ export default function ProfilePage() {
   const { tourIds } = useWishlist();
   const currency = useCurrency();
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
-  const [trips, setTrips] = useState<TripHistoryEntry[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
 
   useEffect(() => {
     if (ready && client === null) router.replace("/login");
@@ -58,12 +55,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!token) return;
     meApi.wishlist.list(token).then(setWishlist);
-    meApi.trips.list(token).then(setTrips);
-    meApi.bookings.list(token).then(setBookings);
   }, [token, currency]);
-
-  const handleBookingCancelled = (updated: Booking) =>
-    setBookings((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
 
   if (!client) return null;
 
@@ -91,33 +83,7 @@ export default function ProfilePage() {
         </section>
       )}
 
-      <section className="border-b border-hairline py-10">
-        <div className="mb-4 flex items-baseline gap-2">
-          <h2 className="text-lg font-semibold text-ink">{t("bookingsTitle")}</h2>
-          {bookings.length > 0 && (
-            <span className="text-sm text-ink-muted">{bookings.length}</span>
-          )}
-        </div>
-        {bookings.length === 0 ? (
-          <EmptyState
-            icon={CalendarCheck}
-            message={t("bookingsEmpty")}
-            ctaLabel={t("bookingsEmptyCta")}
-          />
-        ) : (
-          <div className="grid max-w-2xl gap-3">
-            {bookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-                onCancelled={handleBookingCancelled}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="border-b border-hairline py-10">
+      <section className="pt-10">
         <div className="mb-4 flex items-baseline gap-2">
           <h2 className="text-lg font-semibold text-ink">{t("wishlistTitle")}</h2>
           {visibleWishlist.length > 0 && (
@@ -130,25 +96,6 @@ export default function ProfilePage() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             {visibleWishlist.map((item) => (
               <TourCard key={item.id} tour={item.tour} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="pt-10">
-        <div className="mb-4 flex items-baseline gap-2">
-          <h2 className="text-lg font-semibold text-ink">{t("tripsTitle")}</h2>
-          {trips.length > 0 && <span className="text-sm text-ink-muted">{trips.length}</span>}
-        </div>
-        {trips.length === 0 ? (
-          <EmptyState icon={Compass} message={t("tripsEmpty")} ctaLabel={t("tripsEmptyCta")} />
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-            {trips.map((trip) => (
-              <div key={trip.id}>
-                <TourCard tour={trip.tour} />
-                <p className="mt-1 text-xs text-ink-muted">{t("visitedOn", { date: trip.visitedOn })}</p>
-              </div>
             ))}
           </div>
         )}

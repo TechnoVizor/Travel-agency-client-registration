@@ -20,18 +20,11 @@ import {
   type FieldErrors,
 } from "@/lib/validation";
 
-export function RegisterForm({
-  defaultTour,
-  onSwitch,
-}: {
-  defaultTour?: string;
-  onSwitch?: () => void;
-}) {
+export function RegisterForm({ onSwitch }: { onSwitch?: () => void }) {
   const t = useTranslations("forms");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [tour, setTour] = useState(defaultTour);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -100,20 +93,6 @@ export function RegisterForm({
         <p className="mt-1 text-ink-muted">{t("registerSubtitle")}</p>
       </div>
 
-      {tour && (
-        <div className="flex items-center justify-between rounded-sm bg-surface-soft px-4 py-3 text-sm">
-          <span className="text-ink">
-            {t("bookingInterest")} <strong>{tour.replace(/-/g, " ")}</strong>
-          </span>
-          <button
-            type="button"
-            onClick={() => setTour(undefined)}
-            className="text-ink-muted underline"
-          >
-            {t("change")}
-          </button>
-        </div>
-      )}
 
       <GoogleButton />
 

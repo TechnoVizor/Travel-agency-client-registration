@@ -94,30 +94,6 @@ export type WishlistItem = {
   createdAt: string;
 };
 
-export type TripHistoryEntry = {
-  id: number;
-  clientId: number;
-  tourId: number;
-  tour: Tour;
-  visitedOn: string;
-  createdAt: string;
-};
-
-export type Booking = {
-  id: number;
-  clientId: number;
-  tourId: number;
-  tour: Tour;
-  travelers: number;
-  /** ISO yyyy-mm-dd */
-  startDate: string;
-  status: "pending" | "confirmed" | "cancelled";
-  /** Total for the party (tour.priceCents * travelers). Minor units of `currency`. */
-  priceCents: number;
-  currency?: string;
-  createdAt: string;
-};
-
 export type CitySummary = {
   title: string;
   description?: string;

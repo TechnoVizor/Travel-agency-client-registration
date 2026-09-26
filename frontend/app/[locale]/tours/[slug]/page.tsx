@@ -71,8 +71,6 @@ export default async function TourDetailPage({
   const facts = [
     { label: t("factDuration"), value: t("daysCount", { count: tour.durationDays }) },
     { label: t("factGroup"), value: tour.groupType },
-    { label: t("factLanguages"), value: t("valLanguages") },
-    { label: t("factCancellation"), value: t("valCancellation") },
   ];
 
   const canonicalUrl = `${SITE_URL}/tours/${slug}`;
@@ -89,8 +87,8 @@ export default async function TourDetailPage({
       "@type": "Offer",
       price: Math.round(tour.priceCents / 100),
       priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: canonicalUrl,
+      // The offer lives on Viator, not on this site; no stock claim either.
+      ...(tour.bookingUrl ? { url: tour.bookingUrl } : {}),
     },
     itinerary: {
       "@type": "ItemList",
@@ -319,7 +317,7 @@ export default async function TourDetailPage({
                     <a
                       href={tour.bookingUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer sponsored"
                       className="mt-3 inline-flex items-center gap-1 text-sm text-ink underline underline-offset-4"
                     >
                       {t("readReviewsOnViator")}
@@ -362,12 +360,11 @@ export default async function TourDetailPage({
           {/* Booking rail */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <BookingPanel
-              tourId={tour.id}
-              tourSlug={tour.slug}
               priceCents={tour.priceCents}
               currency={tour.currency}
               durationDays={tour.durationDays}
               groupType={tour.groupType}
+              bookingUrl={tour.bookingUrl}
             />
             <p className="mt-4 text-center text-sm text-ink-muted">
               {t("questions")}{" "}
@@ -384,19 +381,6 @@ export default async function TourDetailPage({
                 {t("downloadPdf")}
               </a>
             </p>
-            {tour.bookingUrl && (
-              <p className="mt-2 text-center text-sm">
-                <a
-                  href={tour.bookingUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-ink-muted underline underline-offset-4"
-                >
-                  {t("viewOnViator")}
-                  <ArrowUpRight className="size-3.5" />
-                </a>
-              </p>
-            )}
           </aside>
         </div>
 

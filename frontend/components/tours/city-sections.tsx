@@ -106,6 +106,7 @@ async function CityHotels({ city }: { city: string }) {
         <h2 className="text-2xl font-bold tracking-tight text-ink">
           <TextReveal text={t("whereToStay")} />
         </h2>
+        <p className="mt-2 max-w-prose text-sm text-ink-muted">{t("hotelsNote")}</p>
         <HotelGrid>
           {hotels.map((hotel, i) => (
             <HotelCard key={hotel.hotelId} hotel={hotel} photo={hotelPhoto(city, i)} />

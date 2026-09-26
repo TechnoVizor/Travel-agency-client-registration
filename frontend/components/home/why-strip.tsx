@@ -1,9 +1,9 @@
 import { getTranslations } from "next-intl/server";
-import { Users, MapPin, Compass, BadgeCheck } from "lucide-react";
+import { Compass, Star, MapPin, BadgeCheck } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 
-const ICONS = [Users, MapPin, Compass, BadgeCheck];
+const ICONS = [Compass, Star, MapPin, BadgeCheck];
 
 export async function WhyStrip() {
   const t = await getTranslations("home");

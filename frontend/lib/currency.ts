@@ -58,7 +58,7 @@ function getServerCurrencySnapshot() {
 }
 
 /** Reactive read of the client-side currency choice. Components that fetch
- *  priced data directly from the client (bookings, wishlist, trip history -
+ *  priced data directly from the client (the wishlist -
  *  see meApi in lib/api.ts) should depend on this so they re-fetch when it
  *  changes; Server Components don't need it, they re-read the cookie on
  *  every request. */

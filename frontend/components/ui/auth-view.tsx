@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AuthPanel } from "@/components/ui/auth-panel";
 import { LoginForm } from "@/components/forms/login-form";
@@ -16,7 +15,7 @@ const SHELL_MIN_HEIGHT = "clamp(660px, 86vh, 860px)";
 /**
  * Suspense fallback for the auth routes: reserves the exact shell so the
  * footer never floats up to the top of an empty page while <AuthView>
- * (which reads useSearchParams) resolves.
+ * resolves.
  */
 export function AuthShellFallback() {
   return (
@@ -47,8 +46,6 @@ export function AuthShellFallback() {
 export function AuthView({ initialMode }: { initialMode: Mode }) {
   const t = useTranslations("forms");
   const [mode, setMode] = useState<Mode>(initialMode);
-  const searchParams = useSearchParams();
-  const defaultTour = searchParams.get("tour") ?? undefined;
 
   const switchTo = useCallback((next: Mode) => {
     setMode((current) => {
@@ -130,10 +127,7 @@ export function AuthView({ initialMode }: { initialMode: Mode }) {
                 )}
                 aria-hidden={mode !== "register"}
               >
-                <RegisterForm
-                  defaultTour={defaultTour}
-                  onSwitch={() => switchTo("login")}
-                />
+                <RegisterForm onSwitch={() => switchTo("login")} />
               </div>
               <div
                 className={cn(

@@ -15,12 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HelpPage() {
-  const [t, tc] = await Promise.all([
-    getTranslations("help"),
-    getTranslations("contact"),
-  ]);
-  const details = tc.raw("details") as { label: string; value: string }[];
-  const email = details.find((d) => d.label === "Email")?.value ?? "";
+  const t = await getTranslations("help");
   const faqs = t.raw("faqs") as { question: string; answer: string }[];
 
   return (
@@ -32,7 +27,7 @@ export default async function HelpPage() {
             {t("title")}
           </h1>
           <p className="mt-1 mb-8 max-w-[600px] text-ink-muted">
-            {t("intro", { email })}
+            {t("intro")}
           </p>
         </Reveal>
 
