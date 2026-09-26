@@ -14,7 +14,7 @@ fields in `*_test.go`, not a real exception).
 |---|---|---|---|
 | `POSTGRES_PASSWORD` | db, api, admin | fixed dev value in `docker-compose.yml` | random, in server-root `.env` |
 | `JWT_SECRET` | api | dev fallback `dev-secret-change-me` (`backend/.env.example`) | random, in server-root `.env` — api refuses to start without it once `APP_ENV != development` |
-| `VIATOR_API_KEY` | api (tour sync, excursions) | optional, sandbox base URL | optional, prod base URL — endpoints 503 without it, nothing crashes |
+| `VIATOR_API_KEY` | api (tour sync, excursions) | optional, sandbox base URL | the LIVE key, with `VIATOR_BASE_URL=https://api.viator.com/partner` (prod's default; staging must set it). Sandbox links are `shop.live.rc.viator.com`. The sync re-fetches tours older than 7 days daily and, after a live run, prunes leftover sandbox tours (only if at least 60 live tours synced). Endpoints 503 without a key, nothing crashes |
 | `GEOAPIFY_API_KEY` | api (hotel listings) | optional | optional — same 503-not-crash behavior |
 | `GOOGLE_CLIENT_ID` | api, and the web build as `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | optional | a public value, in server-root `.env` and `.env.staging`; empty hides the Google button and `POST /auth/google` answers 503 |
 | `GOOGLE_CLIENT_SECRET` | api only, never the web service or its build | optional | real secret, in server-root `.env` and `.env.staging`; the endpoint answers 503 without it. Rotate: "Add secret" in Google Cloud Console, replace the line, `up -d` the api, then disable the old secret |

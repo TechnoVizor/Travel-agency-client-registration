@@ -31,6 +31,9 @@ services:
       WEB_ORIGIN: https://farhaven.cloud
       PUBLIC_API_URL: https://farhaven.cloud
       SEED_DEMO_CLIENT: ""
+      # Live Partner API by default in prod. The base compose defaults to the sandbox,
+      # whose products, prices and booking links (shop.live.rc.viator.com) are test data.
+      VIATOR_BASE_URL: ${VIATOR_BASE_URL:-https://api.viator.com/partner}
     ports: !reset []
 
   admin:

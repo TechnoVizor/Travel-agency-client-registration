@@ -77,6 +77,15 @@ func main() {
 			log.Printf("viator tour sync: %v", err)
 		}
 	})
+	// Then once a day: a tour is only re-fetched when it is older than a week
+	// (see viatorRefreshAfter), so the daily pass is usually free.
+	safeGo("viator-refresh-loop", func() {
+		for range time.Tick(24 * time.Hour) {
+			if err := database.SyncViatorTours(db, viatorClient); err != nil {
+				log.Printf("viator tour sync: %v", err)
+			}
+		}
+	})
 	// Exchange rates: one quick ECB fetch, non-fatal. A failed fetch leaves
 	// the last-known table in place (empty only on a first boot with no net).
 	safeGo("exchange-rate-refresh", func() {

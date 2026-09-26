@@ -109,6 +109,13 @@ func NewClient(apiKey, baseURL string) *Client {
 
 func (c *Client) Available() bool { return c != nil && c.apiKey != "" }
 
+// IsProduction reports whether the client talks to Viator's live Partner API
+// rather than the sandbox (api.sandbox.viator.com), whose products, prices and
+// booking links are test data.
+func (c *Client) IsProduction() bool {
+	return c != nil && strings.Contains(c.baseURL, "//api.viator.com")
+}
+
 func (c *Client) newRequest(ctx context.Context, method, path string, body []byte) (*http.Request, error) {
 	var reader *bytes.Reader
 	if body != nil {

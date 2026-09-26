@@ -118,28 +118,98 @@ const syncBetweenCallsDelay = 500 * time.Millisecond
 // curated handful no matter how big the catalog grows.
 const featuredCount = 8
 
+// viatorRefreshAfter is how stale a synced tour may get before the sync fetches
+// it again. Viator asks partners to refresh product content at least monthly;
+// a week keeps prices and ratings honest without hammering the API (a tour that
+// is still fresh costs no call at all).
+const viatorRefreshAfter = 7 * 24 * time.Hour
+
+// sandboxURLMarker appears in booking links the sandbox API returns
+// (shop.live.rc.viator.com, Viator's release-candidate shop).
+const sandboxURLMarker = "rc.viator.com"
+
+func isSandboxURL(u string) bool { return strings.Contains(u, sandboxURLMarker) }
+
+// needsRefresh reports whether an already-synced tour must be fetched again:
+// it is older than viatorRefreshAfter, or the client is now on the live API
+// and the row still carries a sandbox booking link.
+func needsRefresh(existing models.Tour, live bool, now time.Time) bool {
+	if now.Sub(existing.UpdatedAt) > viatorRefreshAfter {
+		return true
+	}
+	return live && isSandboxURL(existing.BookingURL)
+}
+
 // SyncViatorTours populates the tour catalog from real Viator products:
 // for each configured city, its top tourCount products by traveller rating.
-// Idempotent and cheap after the first successful run - a tour already
-// synced (matched by slug, which embeds the immutable Viator product code)
-// is skipped, so a normal boot does no network calls at all. A product that
-// fails to sync (rate limit, sandbox hiccup) is logged and left for the
-// next boot to retry - it never blocks startup or the rest of the catalog.
+// Idempotent and cheap: a tour already synced (matched by slug, which embeds
+// the immutable Viator product code) is skipped while it is fresher than
+// viatorRefreshAfter, so most runs make no network calls at all, and it is
+// fetched again (upsert) once it goes stale. A product that fails to sync (rate
+// limit, hiccup) is logged and left for the next run to retry - it never blocks
+// startup or the rest of the catalog. After a successful run against the LIVE
+// API, leftover sandbox tours are pruned (see pruneSandboxTours).
 func SyncViatorTours(db *gorm.DB, client *viator.Client) error {
 	if !client.Available() {
 		log.Println("viator sync: VIATOR_API_KEY not set, skipping (tours already in the DB are left as-is)")
 		return nil
 	}
 
+	seen := map[string]bool{}
 	for _, seed := range viatorCityList {
-		if err := syncCity(db, client, seed); err != nil {
-			log.Printf("viator sync: %s: %v - will retry next boot", seed.city, err)
+		if err := syncCity(db, client, seed, seen); err != nil {
+			log.Printf("viator sync: %s: %v - will retry next run", seed.city, err)
+		}
+	}
+	if client.IsProduction() {
+		if err := pruneSandboxTours(db, seen); err != nil {
+			log.Printf("viator sync: prune sandbox tours: %v", err)
 		}
 	}
 	return refreshFeatured(db)
 }
 
-func syncCity(db *gorm.DB, client *viator.Client, seed viatorCitySeed) error {
+// minLiveTours guards the prune: a live sync that produced only a handful of
+// tours (API outage, bad key) must not delete the catalog it failed to replace.
+const minLiveTours = 60
+
+// pruneSandboxTours deletes tours that still carry a sandbox booking link and
+// were not re-synced from the live API in this run, so test data never sits
+// next to real products. Tours a legacy booking or trip-history row points at
+// are kept, and saved wishlist entries for the pruned tours are removed first
+// (they reference the tour by id).
+func pruneSandboxTours(db *gorm.DB, seen map[string]bool) error {
+	if len(seen) < minLiveTours {
+		log.Printf("viator sync: only %d live tours synced, keeping sandbox rows", len(seen))
+		return nil
+	}
+	slugs := make([]string, 0, len(seen))
+	for s := range seen {
+		slugs = append(slugs, s)
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		var ids []uint
+		if err := tx.Model(&models.Tour{}).
+			Where("booking_url LIKE ? AND slug NOT IN ?", "%"+sandboxURLMarker+"%", slugs).
+			Where("id NOT IN (SELECT tour_id FROM bookings) AND id NOT IN (SELECT tour_id FROM trip_history)").
+			Pluck("id", &ids).Error; err != nil {
+			return err
+		}
+		if len(ids) == 0 {
+			return nil
+		}
+		if err := tx.Where("tour_id IN ?", ids).Delete(&models.WishlistItem{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("id IN ?", ids).Delete(&models.Tour{}).Error; err != nil {
+			return err
+		}
+		log.Printf("viator sync: pruned %d sandbox tours", len(ids))
+		return nil
+	})
+}
+
+func syncCity(db *gorm.DB, client *viator.Client, seed viatorCitySeed, seen map[string]bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -165,8 +235,9 @@ func syncCity(db *gorm.DB, client *viator.Client, seed viatorCitySeed) error {
 		slug := tourSlug(exp.Title, exp.ProductCode)
 		var existing models.Tour
 		err := db.Where("slug = ?", slug).First(&existing).Error
-		if err == nil && len(existing.Translations) > 2 { // "{}" is 2 bytes
-			continue // already synced
+		if err == nil && len(existing.Translations) > 2 && !needsRefresh(existing, client.IsProduction(), time.Now()) { // "{}" is 2 bytes
+			seen[slug] = true
+			continue // synced recently enough
 		}
 		if err != nil && err != gorm.ErrRecordNotFound {
 			return err
@@ -174,8 +245,10 @@ func syncCity(db *gorm.DB, client *viator.Client, seed viatorCitySeed) error {
 
 		time.Sleep(syncBetweenCallsDelay)
 		if err := syncOneTour(db, client, seed, exp, slug, dest); err != nil {
-			log.Printf("viator sync: %s (%s): %v - will retry next boot", slug, exp.ProductCode, err)
+			log.Printf("viator sync: %s (%s): %v - will retry next run", slug, exp.ProductCode, err)
+			continue
 		}
+		seen[slug] = true
 	}
 	return nil
 }
@@ -242,7 +315,7 @@ func syncOneTour(db *gorm.DB, client *viator.Client, seed viatorCitySeed, exp vi
 		Columns: []clause.Column{{Name: "slug"}},
 		DoUpdates: clause.AssignmentColumns([]string{
 			"duration_days", "price_cents", "rating", "review_count", "photo_url",
-			"gallery", "lat", "lng", "category", "booking_url", "translations",
+			"gallery", "lat", "lng", "category", "booking_url", "translations", "updated_at",
 		}),
 	}).Create(&tour).Error
 }
@@ -253,7 +326,9 @@ func syncOneTour(db *gorm.DB, client *viator.Client, seed viatorCitySeed, exp vi
 // of how many cities/tours are configured, and adjusts automatically as
 // the catalog grows.
 func refreshFeatured(db *gorm.DB) error {
-	if err := db.Model(&models.Tour{}).Where("featured = ?", true).Update("featured", false).Error; err != nil {
+	// UpdateColumn, not Update: flipping the flag must not bump updated_at, which
+	// needsRefresh reads as "content last fetched from Viator".
+	if err := db.Model(&models.Tour{}).Where("featured = ?", true).UpdateColumn("featured", false).Error; err != nil {
 		return err
 	}
 	var topIDs []uint
@@ -266,7 +341,7 @@ func refreshFeatured(db *gorm.DB) error {
 	if len(topIDs) == 0 {
 		return nil
 	}
-	return db.Model(&models.Tour{}).Where("id IN ?", topIDs).Update("featured", true).Error
+	return db.Model(&models.Tour{}).Where("id IN ?", topIDs).UpdateColumn("featured", true).Error
 }
 
 func firstOrEmpty(s []string) string {
