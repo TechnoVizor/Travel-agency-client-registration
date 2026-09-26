@@ -31,8 +31,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "cdn.pixabay.com" },
-      // Viator-synced tour photos (see database.SyncViatorTours).
+      // Viator-synced tour photos (see database.SyncViatorTours): the sandbox API
+      // returns hare-media-cdn, the live API media-cdn, and the CDN redirects its
+      // smaller variants to dynamic-media-cdn.
       { protocol: "https", hostname: "hare-media-cdn.tripadvisor.com" },
+      { protocol: "https", hostname: "media-cdn.tripadvisor.com" },
+      { protocol: "https", hostname: "dynamic-media-cdn.tripadvisor.com" },
       uploadsPattern(ADMIN_URL),
       uploadsPattern(API_URL),
     ],

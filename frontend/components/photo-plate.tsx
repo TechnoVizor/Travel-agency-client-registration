@@ -23,7 +23,11 @@ type PhotoPlateProps = {
 // URL directly always succeeds (it has both). So these skip next/image
 // entirely and load straight from the client, same as TourGallery/
 // HotelCard already do for the same reason.
-const NEEDS_PLAIN_IMG = new Set(["hare-media-cdn.tripadvisor.com"]);
+const NEEDS_PLAIN_IMG = new Set([
+  "hare-media-cdn.tripadvisor.com", // sandbox API photos
+  "media-cdn.tripadvisor.com", // live API photos
+  "dynamic-media-cdn.tripadvisor.com", // where the CDN redirects the smaller variants
+]);
 
 function needsPlainImg(src: string): boolean {
   try {
