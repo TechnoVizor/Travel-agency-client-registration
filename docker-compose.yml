@@ -87,6 +87,9 @@ services:
       PGPASSWORD: travel
       PGDATABASE: travel_agency
       ADMIN_PORT: "9033"
+      # Local dev only: keep GoAdmin's stock admin/admin. Staging and prod leave
+      # this unset (staging) or "0" (prod), so the admin panel replaces it at start.
+      ALLOW_DEFAULT_ADMIN_PASSWORD: "1"
     ports:
       - "9033:9033"
     volumes:

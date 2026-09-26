@@ -199,6 +199,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("dashboard db connection: %v", err)
 	}
+	adminpanel.RotateDefaultAdminPassword(appDB)
 	eng.HTML("GET", "/admin/dashboard", adminpanel.NewDashboard(appDB))
 
 	port := env("ADMIN_PORT", "9033")

@@ -2,6 +2,10 @@ package httpapi
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -50,8 +54,11 @@ type hotel struct {
 	// redirect target than a generic Booking.com name search. Round-tripped
 	// through the client (see HotelCard), not resolved server-side per
 	// click - there's no per-hotel lookup call to make here.
-	Website  string `json:"website,omitempty"`
-	Provider string `json:"provider"`
+	Website string `json:"website,omitempty"`
+	// RedirectSig authorises Website as a redirect target for this hotel id
+	// (see handleHotelRedirect); set per response, never cached.
+	RedirectSig string `json:"redirectSig,omitempty"`
+	Provider    string `json:"provider"`
 }
 
 type hotelsResult struct {
@@ -62,14 +69,29 @@ type hotelsClient struct {
 	apiKey     string
 	httpClient *http.Client
 	cache      *cache.TTLCache[string, hotelsResult]
+	// sigKey signs the website links this server hands out. Random per boot:
+	// a link signed before a restart just falls back to the Booking.com search.
+	sigKey []byte
 }
 
 func newHotelsClient(apiKey string) *hotelsClient {
+	key := make([]byte, 32)
+	if _, err := rand.Read(key); err != nil {
+		panic(err) // no entropy: refuse to start rather than sign with a guessable key
+	}
 	return &hotelsClient{
 		apiKey:     apiKey,
 		httpClient: &http.Client{Timeout: geoapifyTimeout},
 		cache:      cache.New[string, hotelsResult](geoapifyHotelsTTL),
+		sigKey:     key,
 	}
+}
+
+// sign returns the redirect signature for (hotel id, website).
+func (c *hotelsClient) sign(id, website string) string {
+	mac := hmac.New(sha256.New, c.sigKey)
+	mac.Write([]byte(id + "|" + website))
+	return hex.EncodeToString(mac.Sum(nil))[:32]
 }
 
 func (c *hotelsClient) available() bool { return c != nil && c.apiKey != "" }
@@ -153,16 +175,17 @@ func (c *hotelsClient) fetchHotels(ctx context.Context, lat, lng float64) (hotel
 // clicked (see HotelCard) - there's no per-hotel "resolve to a specific
 // booking page" API call to make here, unlike the old StayAPI integration.
 //
-// #21 audit: "website" is caller-supplied and unauthenticated, so this is
-// an open-redirect surface by construction - restricting it to https
-// closes the javascript:/data:/plain-http tricks, but a caller can still
-// point it at any https URL. Accepted: a well-behaved client only ever sends
-// a website this same server just returned from handleCityHotels, and a
-// redirect target that merely embarrasses rather than compromises (this
-// endpoint never touches internal state or reads the response back).
+// The hotel's own website is only followed when the request carries the
+// signature this server put on that exact (hotel id, website) pair in
+// handleCityHotels. Without it the "website" parameter would be an open
+// redirect on our domain (usable for phishing links); an unsigned or
+// tampered request falls back to the fixed Booking.com search.
 func (s *Server) handleHotelRedirect(w http.ResponseWriter, r *http.Request) {
-	if website := r.URL.Query().Get("website"); website != "" {
-		if u, err := url.Parse(website); err == nil && u.Scheme == "https" {
+	if website := r.URL.Query().Get("website"); website != "" && s.hotels != nil {
+		u, err := url.Parse(website)
+		want := s.hotels.sign(chi.URLParam(r, "hotelID"), website)
+		if err == nil && u.Scheme == "https" && u.Host != "" &&
+			hmac.Equal([]byte(r.URL.Query().Get("sig")), []byte(want)) {
 			http.Redirect(w, r, website, http.StatusFound)
 			return
 		}
@@ -202,5 +225,13 @@ func (s *Server) handleCityHotels(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, "could not load hotels")
 		return
 	}
-	writeJSON(w, http.StatusOK, hotels)
+	// Copy before signing: hotels comes from a cache shared across requests.
+	out := hotelsResult{Hotels: make([]hotel, len(hotels.Hotels))}
+	for i, h := range hotels.Hotels {
+		if h.Website != "" {
+			h.RedirectSig = s.hotels.sign(h.HotelID, h.Website)
+		}
+		out.Hotels[i] = h
+	}
+	writeJSON(w, http.StatusOK, out)
 }

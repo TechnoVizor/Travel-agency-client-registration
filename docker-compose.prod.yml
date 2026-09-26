@@ -37,6 +37,7 @@ services:
     environment:
       DATABASE_URL: postgres://travel:${POSTGRES_PASSWORD}@db:5432/travel_agency?sslmode=disable
       PGPASSWORD: ${POSTGRES_PASSWORD}
+      ALLOW_DEFAULT_ADMIN_PASSWORD: "0"
     ports: !reset []
 
   web:

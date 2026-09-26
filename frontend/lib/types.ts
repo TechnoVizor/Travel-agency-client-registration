@@ -114,6 +114,8 @@ export type Hotel = {
   /** The hotel's own site, when Geoapify has one - preferred over a
    * Booking.com name search as the redirect target (see HotelCard). */
   website?: string;
+  /** Server-issued signature that authorises `website` as a redirect target. */
+  redirectSig?: string;
   provider: string;
 };
 

@@ -79,6 +79,21 @@ check() {
 check farhaven.cloud
 check staging.farhaven.cloud
 
+# Both app sites send the baseline security headers and never advertise the framework.
+# (dashboard.* proxies to Grafana, which the stub upstream does not stand in for; it
+# imports the same snippet.) Uses the API path: the stub answers only that upstream.
+for h in farhaven.cloud staging.farhaven.cloud; do
+  hdrs=$(curl -sSI --max-time 3 -H "Host: $h" "http://127.0.0.1:$PORT/api/v1/healthz" 2>/dev/null | tr -d '\r')
+  if echo "$hdrs" | grep -qi '^strict-transport-security:' && echo "$hdrs" | grep -qi '^x-content-type-options: nosniff' \
+    && echo "$hdrs" | grep -qi '^x-frame-options:' && echo "$hdrs" | grep -qi '^referrer-policy:' \
+    && ! echo "$hdrs" | grep -qi '^x-powered-by:'; then
+    echo "PASS $h sends security headers"
+  else
+    echo "FAIL $h security headers missing or X-Powered-By present"
+    fail=1
+  fi
+done
+
 # www serves no site of its own: it must 301 to the apex, keeping path and query.
 got=$(curl -sS --max-time 3 -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.farhaven.cloud' \
   "http://127.0.0.1:$PORT/tours/x?a=1")

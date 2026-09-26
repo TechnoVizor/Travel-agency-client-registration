@@ -15,7 +15,10 @@ import type { Hotel } from "@/lib/types";
  */
 export function HotelCard({ hotel, photo }: { hotel: Hotel; photo: string }) {
   const params = new URLSearchParams({ name: hotel.name });
-  if (hotel.website) params.set("website", hotel.website);
+  if (hotel.website && hotel.redirectSig) {
+    params.set("website", hotel.website);
+    params.set("sig", hotel.redirectSig);
+  }
   const href = `${API_URL}/api/v1/hotels/${encodeURIComponent(hotel.hotelId)}/redirect?${params}`;
   return (
     <a href={href} target="_blank" rel="noreferrer" className="group block">
