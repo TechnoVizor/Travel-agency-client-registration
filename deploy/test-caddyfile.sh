@@ -79,4 +79,14 @@ check() {
 check farhaven.cloud
 check staging.farhaven.cloud
 
+# www serves no site of its own: it must 301 to the apex, keeping path and query.
+got=$(curl -sS --max-time 3 -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.farhaven.cloud' \
+  "http://127.0.0.1:$PORT/tours/x?a=1")
+if [ "$got" = "301 https://farhaven.cloud/tours/x?a=1" ]; then
+  echo "PASS www.farhaven.cloud redirects to the apex ($got)"
+else
+  echo "FAIL www.farhaven.cloud redirect ($got)"
+  fail=1
+fi
+
 exit "$fail"

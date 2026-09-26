@@ -8,7 +8,14 @@
 	header_up -True-Client-IP
 }
 
-farhaven.cloud, www.farhaven.cloud {
+# One origin per site: Google sign-in only authorizes https://farhaven.cloud, and
+# the JWT lives in per-origin localStorage, so www would be a second, logged-out
+# copy of the site.
+www.farhaven.cloud {
+	redir https://farhaven.cloud{uri} permanent
+}
+
+farhaven.cloud {
 	route {
 		redir /admin /admin/dashboard 301
 		redir /admin/ /admin/dashboard 301
