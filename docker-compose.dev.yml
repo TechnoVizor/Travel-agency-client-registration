@@ -38,11 +38,11 @@ services:
       - api
 
   api:
-    image: golang:1.23-bookworm
+    image: golang:1.25-bookworm
     build: !reset null
     working_dir: /app
     # air@latest now requires Go >= 1.26; pin to the last release that still
-    # builds on this image's Go 1.23 toolchain.
+    # builds on this image's Go 1.25 toolchain.
     command: sh -c "go mod download && go install github.com/air-verse/air@v1.61.7 && air -c .air.toml"
     # air's first build (plus `go install air`) can take minutes on a cold
     # module cache; skip the strict prod healthcheck in dev.
