@@ -495,11 +495,11 @@
     "cookiesUpdated": "Last updated September 2026.",
     "privacySections": [
       {
-        "text": "If you create an account: your name, email address and password (stored hashed), or, if you use Google sign-in, your name, email and Google account ID. We also store your wishlist and, if you use them, your newsletter address and the messages you send through the contact form. We process technical data such as your IP address, browser and the pages you view to run and secure the site.",
+        "text": "If you create an account: your name, email address and password (stored hashed), or, if you use Google sign-in, your name, email and Google account ID. We also store your wishlist and, if you use it, the messages you send through the contact form. We process technical data such as your IP address, browser and the pages you view to run and secure the site.",
         "title": "What we collect"
       },
       {
-        "text": "To run your account and wishlist, answer your messages, send the newsletter you subscribed to, keep the site secure and, only with your consent, understand which pages are useful. We don't sell your data.",
+        "text": "To run your account and wishlist, answer your messages, keep the site secure and, only with your consent, understand which pages are useful. We don't sell your data.",
         "title": "How we use it"
       },
       {
@@ -515,7 +515,7 @@
         "title": "International transfers"
       },
       {
-        "text": "We keep your account data for as long as your account exists. Contact messages and newsletter addresses are kept until you ask us to remove them.",
+        "text": "We keep your account data for as long as your account exists. Contact messages are kept until you ask us to remove them. Nightly database backups are kept for 14 days, so removed data disappears from them within that time.",
         "title": "How long we keep it"
       },
       {
