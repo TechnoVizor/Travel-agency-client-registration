@@ -308,14 +308,6 @@
         "label": "Sitemap"
       }
     ],
-    "newsletterButton": "Subscribe",
-    "newsletterDone": "You're subscribed. Welcome aboard.",
-    "newsletterError": "Something went wrong. Try again.",
-    "newsletterHoneypotLabel": "Leave this field empty",
-    "newsletterPlaceholder": "you@example.com",
-    "newsletterSending": "Subscribing…",
-    "newsletterSubtitle": "New tours and destination ideas, a couple of times a month.",
-    "newsletterTitle": "Get trip ideas in your inbox",
     "tagline": "An independent guide to tours and experiences from Viator."
   },
   "forms": {
@@ -325,6 +317,7 @@
     "backToHome": "Back to home",
     "captionLogin": "Welcome back. Your saved tours are right where you left them.",
     "captionRegister": "Your account keeps the tours you save in one place.",
+    "contactConsent": "We use your name, email and message only to reply. See the <privacy>Privacy policy</privacy>.",
     "contactDoneBody": "We'll reply as soon as we can.",
     "contactDoneTitle": "Message sent",
     "contactEmailPlaceholder": "you@example.com",
@@ -364,6 +357,7 @@
     "noAccount": "New to Farhaven?",
     "orDivider": "or",
     "passwordLabel": "Password",
+    "registerConsent": "By creating an account or continuing with Google you accept the <terms>Terms</terms> and confirm you have read the <privacy>Privacy policy</privacy>. You must be at least 16.",
     "registerCta": "Create account",
     "registerDoneBody": "Your account is ready, {email}. Save tours you like with the heart icon.",
     "registerDoneTitle": "You're all set",
@@ -477,12 +471,16 @@
         "title": "Strictly necessary"
       },
       {
-        "text": "Remembers your chosen display currency in a cookie. Rejecting it just means we fall back to USD and ask again next visit.",
+        "text": "Remembers your chosen display currency in a cookie. Rejecting it just means we fall back to USD and ask again next visit. It also remembers your chosen language in a cookie called NEXT_LOCALE.",
         "title": "Functional"
       },
       {
         "text": "With your consent we use Google Analytics to count visits and see which pages are useful. It sets the cookies _ga and _ga_GR9V9F04KL (kept up to two years) and sends page views plus basic device and browser data to Google. Nothing loads until you accept the Analytics category in the banner, and rejecting it or withdrawing later stops it. We don't run advertising or third-party advertising cookies.",
         "title": "Analytics & advertising"
+      },
+      {
+        "text": "When you choose Book on Viator, Viator's own website sets cookies (including affiliate tracking that credits a booking to us) under its own policy. Farhaven has no control over them. Maps, photos and the Google sign-in button also load from third parties, see the privacy policy.",
+        "title": "Third-party sites"
       },
       {
         "text": "We use CookieYes, a third-party consent management platform, to show the banner on first visit and record your choice (it sets its own cookie to remember that record). Use the button below to reopen it and change your choice at any time. Rejecting Functional doesn't affect the strictly necessary items above. You can also block or delete cookies and local storage in your browser's own settings.",
@@ -505,8 +503,16 @@
         "title": "How we use it"
       },
       {
-        "text": "Service providers that help run the site: our hosting provider, Cloudflare (Turnstile, the anti-bot check on our sign-up, contact and newsletter forms), Google (sign-in if you choose it, and Analytics only if you consent) and CookieYes (the cookie banner). When you choose Book on Viator you go to Viator's website, which has its own privacy policy and may set its own cookies. We do not send Viator your account details; the link only carries our affiliate identifiers so a booking can be credited to us.",
+        "text": "We process account data to provide the account you asked for, messages to answer you, and security data (IP address, logs) for our legitimate interest in keeping the site working and secure. Analytics and any non-essential cookies are used only with your consent, which you can withdraw at any time.",
+        "title": "Legal bases"
+      },
+      {
+        "text": "Service providers that help run the site: our hosting provider, Cloudflare (Turnstile, the anti-bot check on our sign-up and contact forms), Google (sign-in if you choose it, and Analytics only if you consent) and CookieYes (the cookie banner). Your browser also loads some content directly from third parties, which receive your IP address and browser details when a page uses them: map tiles from OpenStreetMap, city photos from Wikimedia, tour photos from Viator's image servers (operated by Tripadvisor) and, only when you use the Google sign-in button, Google's sign-in script. When you choose Book on Viator you go to Viator's website, which has its own privacy policy and sets its own cookies, including affiliate tracking. We do not send Viator your account details; the link only carries our affiliate identifiers so a booking can be credited to us.",
         "title": "Who receives it"
+      },
+      {
+        "text": "Google, Cloudflare and CookieYes may process data outside the EU/EEA, including in the United States, under the safeguards they provide, such as standard contractual clauses or the EU-US Data Privacy Framework.",
+        "title": "International transfers"
       },
       {
         "text": "We keep your account data for as long as your account exists. Contact messages and newsletter addresses are kept until you ask us to remove them.",
@@ -515,6 +521,14 @@
       {
         "text": "You can ask us for a copy of your data, to correct or delete it, to limit or object to its processing, or withdraw consent at any time (for analytics, in the cookie banner). Use the contact form on the Contact page. You can also complain to your national data protection authority.",
         "title": "Your rights"
+      },
+      {
+        "text": "The site is not meant for people under 16 and we do not knowingly collect their data.",
+        "title": "Children"
+      },
+      {
+        "text": "The controller of your data is the operator of this website, reachable through the contact form on the Contact page.",
+        "title": "Who is responsible"
       },
       {
         "text": "We use essential cookies to keep you signed in and, only if you accept them in the cookie banner, Google Analytics cookies to understand which pages are useful. Google receives that usage data. See the cookie policy for details. You can disable non-essential cookies in your browser at any time.",
@@ -537,7 +551,7 @@
         "title": "Affiliate links"
       },
       {
-        "text": "Prices, durations, photos, descriptions and ratings come from Viator and are shown for information only. They can change or be out of date. The price and availability on Viator's page when you book are the ones that apply.",
+        "text": "Prices, durations, photos, descriptions and ratings come from Viator and are shown for information only. They are refreshed only periodically and can change or be out of date. Prices in other currencies are converted with reference exchange rates and are only indicative. The price and availability on Viator's page when you book are the ones that apply.",
         "title": "Prices, availability and content"
       },
       {
@@ -545,7 +559,7 @@
         "title": "Cancellations and refunds"
       },
       {
-        "text": "You can create an account to save tours to a wishlist. Keep your login details secure, give accurate information, and do not misuse the site, for example by scraping it, overloading it or trying to break into it.",
+        "text": "You can create an account to save tours to a wishlist. Keep your login details secure, give accurate information, and do not misuse the site, for example by scraping it, overloading it or trying to break into it. You must be at least 16 to create an account.",
         "title": "Your account"
       },
       {
@@ -849,7 +863,7 @@
     "perPerson": "/ person",
     "pickRating": "Pick a star rating first.",
     "priceFrom": "From",
-    "priceNote": "Price and availability come from Viator and may change.",
+    "priceNote": "Indicative price from Viator, refreshed only periodically. Other currencies are converted for reference. The price on Viator applies.",
     "questions": "Spotted a mistake on this page?",
     "readMoreWikipedia": "Read more on Wikipedia",
     "readReviewsOnViator": "Read reviews on Viator",
@@ -864,10 +878,11 @@
     "showMoreDays": "{count, plural, one {Show # more day} other {Show # more days}}",
     "showMoreReviews": "Show {count} more reviews",
     "signIn": "Sign in",
-    "viatorNotice": "You'll be taken to Viator to choose a date and pay. Farhaven does not sell tours or take payments.",
+    "viatorNotice": "You'll be taken to Viator to choose a date and pay. Farhaven does not sell tours or take payments, and may earn a commission if you book.",
     "viewOnViator": "View on Viator",
     "whatToBring": "What to bring",
-    "whereToStay": "Where to stay"
+    "whereToStay": "Where to stay",
+    "wikipediaLicense": "Text from Wikipedia, licensed <license>CC BY-SA 4.0</license>. Photos come from Wikimedia Commons, each under its own licence (see the article)."
   },
   "trust": {
     "intro": "Farhaven is an independent information site. This is what that means for you.",

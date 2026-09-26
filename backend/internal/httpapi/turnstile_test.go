@@ -48,7 +48,7 @@ func newCaptchaServer(t *testing.T) (*Server, *gorm.DB, *captchaFake) {
 }
 
 // postFrom posts body as JSON to h with the given client address. Every test
-// uses its own address: the per-IP limiters of the inquiry and newsletter
+// uses its own address: the per-IP limiters of the inquiry and register
 // handlers are package-level state.
 func postFrom(t *testing.T, h http.HandlerFunc, body any, remoteAddr string) *httptest.ResponseRecorder {
 	t.Helper()
@@ -111,30 +111,6 @@ func TestCaptchaOffWithoutSecret(t *testing.T) {
 	rec := postFrom(t, s.handleRegister, body, "198.51.100.11:4321")
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("got %d, want %d (body: %s)", rec.Code, http.StatusCreated, rec.Body.String())
-	}
-}
-
-func TestNewsletterCaptcha(t *testing.T) {
-	s, _, fake := newCaptchaServer(t)
-	post := func(email, website, token, addr string) *httptest.ResponseRecorder {
-		return postFrom(t, s.handleCreateNewsletterSubscriber, newsletterRequest{Email: email, Website: website, TurnstileToken: token}, addr)
-	}
-
-	if rec := post("n1@example.com", "", "good-token", "198.51.100.21:1"); rec.Code != http.StatusCreated {
-		t.Fatalf("valid token: got %d (body: %s)", rec.Code, rec.Body.String())
-	}
-	if rec := post("n2@example.com", "", "", "198.51.100.22:1"); rec.Code != http.StatusUnprocessableEntity {
-		t.Fatalf("no token: got %d, want %d", rec.Code, http.StatusUnprocessableEntity)
-	}
-
-	// A bot that fills the honeypot is told it worked, without spending a
-	// Siteverify call on it.
-	before := fake.hits.Load()
-	if rec := post("n3@example.com", "http://spam.example", "", "198.51.100.23:1"); rec.Code != http.StatusCreated {
-		t.Fatalf("honeypot: got %d, want %d", rec.Code, http.StatusCreated)
-	}
-	if got := fake.hits.Load(); got != before {
-		t.Errorf("siteverify was called for a honeypot submission (%d -> %d)", before, got)
 	}
 }
 

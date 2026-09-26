@@ -83,13 +83,6 @@ export default async function TourDetailPage({
     url: canonicalUrl,
     image: tour.gallery.map(abs),
     touristType: tour.groupType,
-    offers: {
-      "@type": "Offer",
-      price: Math.round(tour.priceCents / 100),
-      priceCurrency: "USD",
-      // The offer lives on Viator, not on this site; no stock claim either.
-      ...(tour.bookingUrl ? { url: tour.bookingUrl } : {}),
-    },
     itinerary: {
       "@type": "ItemList",
       numberOfItems: tour.itinerary.length,
@@ -103,17 +96,8 @@ export default async function TourDetailPage({
         },
       })),
     },
-    ...(tour.reviewCount > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: Number(tour.rating.toFixed(2)),
-            reviewCount: tour.reviewCount,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
+    // No offers or aggregateRating: the price and the rating are Viator's, and Farhaven
+    // sells nothing, so marking them up as ours would misstate who is offering what.
   };
 
   return (

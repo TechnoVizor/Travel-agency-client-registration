@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -153,6 +154,15 @@ export function ContactForm() {
       <Button type="submit" size="cta" className="w-full" disabled={submitting}>
         {submitting ? t("sending") : t("sendMessage")}
       </Button>
+      <p className="text-[13px] text-ink-muted">
+        {t.rich("contactConsent", {
+          privacy: (chunks) => (
+            <Link href="/privacy" className="underline underline-offset-4">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
     </form>
   );
 }

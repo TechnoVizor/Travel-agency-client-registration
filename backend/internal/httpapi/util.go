@@ -38,7 +38,7 @@ func randomToken() string {
 // clientRateLimitKey namespaces a perIPLimiter key by client id, so the same
 // limiter type doubles as a per-account cooldown on an authenticated route
 // (#21 audit) instead of only its original per-IP use (login/register,
-// inquiries, newsletter).
+// inquiries).
 func clientRateLimitKey(id uint) string {
 	return fmt.Sprintf("client:%d", id)
 }

@@ -75,6 +75,20 @@ async function CityAbout({ city }: { city: string }) {
           )}
           <div>
             <p className="max-w-prose text-ink-body">{summary.extract}</p>
+            <p className="mt-2 max-w-prose text-xs text-ink-muted">
+              {t.rich("wikipediaLicense", {
+                license: (chunks) => (
+                  <a
+                    href="https://creativecommons.org/licenses/by-sa/4.0/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </p>
             {summary.wikipediaUrl && (
               <a
                 href={summary.wikipediaUrl}

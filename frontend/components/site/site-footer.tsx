@@ -4,7 +4,6 @@ import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowUp, Compass } from "lucide-react";
 import { BrandReveal } from "@/components/site/brand-reveal";
-import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { usePathname } from "@/lib/i18n/navigation";
 import { scrollToTop } from "@/lib/lenis";
 
@@ -78,11 +77,6 @@ export function SiteFooter() {
               <span className="text-lg font-bold tracking-tight text-ink">Farhaven</span>
             </Link>
             <p className="text-sm text-ink-body">{t("tagline")}</p>
-            <div className="mt-2 max-w-xs">
-              <h2 className="mb-1 text-sm font-semibold text-ink">{t("newsletterTitle")}</h2>
-              <p className="mb-3 text-sm text-ink-body">{t("newsletterSubtitle")}</p>
-              <NewsletterForm />
-            </div>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-3">

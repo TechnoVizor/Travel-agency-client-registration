@@ -37,8 +37,8 @@ declare global {
 }
 
 // One script tag for the page's lifetime, loaded on the first submit rather than
-// with the page: the newsletter form sits in the footer of every page, and
-// nobody should run a third-party challenge just for opening the site.
+// with the page: a challenge should only run for someone who actually submits a form,
+// never just for opening the site.
 let script: Promise<TurnstileApi> | undefined;
 
 function loadTurnstile(): Promise<TurnstileApi> {

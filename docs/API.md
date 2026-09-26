@@ -45,7 +45,6 @@ RealIP-resolved) except where noted:
 | `POST /auth/register`, `POST /auth/login` | ~12s per IP (~5/min) |
 | `POST /auth/google` | 3s per IP |
 | `POST /inquiries` | 60s per IP, plus 60s per email address |
-| `POST /newsletter` | 60s per IP |
 | `POST /me/avatar` | 3s per **client** (authenticated identity, not IP) |
 | `PUT /me/password` | 3s per client, **only after a wrong current-password guess** — a correct change is never throttled |
 
@@ -267,7 +266,7 @@ writing a row, so bots aren't tipped off), a per-IP cooldown, and the captcha
 below.
 
 ### Captcha (Cloudflare Turnstile)
-`POST /auth/register`, `POST /inquiries` and `POST /newsletter` also take
+`POST /auth/register` and `POST /inquiries` also take
 `"turnstileToken": "<token>"` from the form's Turnstile widget. When the server
 has `TURNSTILE_SECRET_KEY` set, the token is verified with Cloudflare's
 Siteverify before anything else is validated or written (after the honeypot on
@@ -288,10 +287,9 @@ Body: `{ "name": "...", "email": "...", "message": "...", "tourId": 3, "website"
 
 201 → the created `Inquiry` (or the honeypot's faked-success `{"status":"ok"}`).
 
-### `POST /newsletter`
-Body: `{ "email": "...", "website": "", "turnstileToken": "..." }`. 60s/IP cooldown. A duplicate email
-returns the same `201 {"status":"ok"}` as a fresh signup — the response
-never reveals whether an address was already subscribed.
+> **Removed 2026-09-26:** `POST /newsletter` and the footer signup. Nothing sends
+> a newsletter and there is no unsubscribe, so collecting addresses had no purpose.
+> The `newsletter_subscribers` table is kept as-is.
 
 ---
 

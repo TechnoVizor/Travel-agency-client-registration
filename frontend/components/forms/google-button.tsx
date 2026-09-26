@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,10 @@ declare global {
   }
 }
 
-// One script tag for the page's lifetime, shared by every mounted button.
+// One script tag for the page's lifetime, shared by every mounted button. It is
+// only fetched once the visitor shows intent (hover, focus, touch or click on
+// the button), not on page load: loading it contacts Google, and a visitor who
+// never touches the button should not have their IP sent there.
 let gsi: Promise<GoogleOauth2> | undefined;
 
 function loadGsi(): Promise<GoogleOauth2> {
@@ -88,7 +91,9 @@ export function GoogleButton() {
   const t = useTranslations("forms");
   const router = useRouter();
   const client = useRef<CodeClient | null>(null);
-  const [ready, setReady] = useState(false);
+  const warmed = useRef(false);
+  const pendingClick = useRef(false);
+  const mounted = useRef(true);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -100,11 +105,18 @@ export function GoogleButton() {
   });
 
   useEffect(() => {
-    if (!CLIENT_ID) return;
-    let cancelled = false;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const warm = useCallback(() => {
+    if (!CLIENT_ID || warmed.current) return;
+    warmed.current = true;
     loadGsi()
       .then((oauth2) => {
-        if (cancelled) return;
+        if (!mounted.current) return;
         client.current = oauth2.initCodeClient({
           client_id: CLIENT_ID,
           scope: "openid email profile",
@@ -131,16 +143,19 @@ export function GoogleButton() {
             if (error.type !== "popup_closed") toast.error(latest.current.t("submitError"));
           },
         });
-        setReady(true);
+        // A click that arrived before the script did: open the popup now (the
+        // click's user activation is still fresh for a few seconds).
+        if (pendingClick.current) {
+          pendingClick.current = false;
+          client.current.requestCode();
+        }
       })
       .catch(() => {
         // Script blocked (ad blocker, tracking protection): drop the button so
         // nothing dead is shown, the email and password form still works.
-        if (!cancelled) setFailed(true);
+        pendingClick.current = false;
+        if (mounted.current) setFailed(true);
       });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   if (!CLIENT_ID || failed) return null;
@@ -152,12 +167,20 @@ export function GoogleButton() {
         variant="outline"
         size="cta"
         className="w-full gap-2.5"
-        disabled={!ready || busy}
+        disabled={busy}
+        onPointerEnter={warm}
+        onFocus={warm}
+        onTouchStart={warm}
         onClick={() => {
-          if (!client.current || busy) return;
+          if (busy) return;
           setBusy(true);
-          // Must run inside the click handler or the browser blocks the popup.
-          client.current.requestCode();
+          if (client.current) {
+            // Must run inside the click handler or the browser blocks the popup.
+            client.current.requestCode();
+            return;
+          }
+          pendingClick.current = true;
+          warm();
         }}
       >
         <GoogleG />

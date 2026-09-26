@@ -132,6 +132,20 @@ export function RegisterForm({ onSwitch }: { onSwitch?: () => void }) {
       </Button>
 
       <p className="text-[13px] text-ink-muted">{t("emailNote")}</p>
+      <p className="text-[13px] text-ink-muted">
+        {t.rich("registerConsent", {
+          terms: (chunks) => (
+            <Link href="/terms" className="underline underline-offset-4">
+              {chunks}
+            </Link>
+          ),
+          privacy: (chunks) => (
+            <Link href="/privacy" className="underline underline-offset-4">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
       <p className="text-sm text-ink">
         {t("haveAccount")}{" "}
         {onSwitch ? (
