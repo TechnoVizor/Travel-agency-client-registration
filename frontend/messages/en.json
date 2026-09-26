@@ -1,89 +1,81 @@
 {
   "about": {
     "intro": [
-      "Farhaven started in 2014 as three friends splitting a spreadsheet of favorite trips. Today we design small-group and tailor-made itineraries, and every route is one we've walked ourselves.",
-      "No packed buses, no commission-driven detours. We cap most groups at ten travelers and work with local guides who live where you're going."
+      "Farhaven is an independent website that helps you find tours and experiences around the world. We list tours from Viator by destination, add short city guides and places to stay, and link you to Viator to book.",
+      "We do not organise or sell trips, take bookings or handle payments. If you book through our links, Viator may pay us a commission at no extra cost to you."
     ],
     "stats": [
       {
-        "label": "Founded",
-        "value": "2014"
+        "label": "Tours listed",
+        "value": "150+"
       },
       {
-        "label": "Travelers hosted",
-        "value": "12,000+"
+        "label": "Destinations",
+        "value": "24"
       },
       {
-        "label": "Countries covered",
-        "value": "46"
+        "label": "Site languages",
+        "value": "3"
       }
     ],
-    "title": "We plan trips the way we'd want to travel ourselves.",
+    "title": "An independent guide to tours from Viator.",
     "values": [
       {
-        "text": "Every guide lives where your trip happens.",
-        "title": "Local expertise"
+        "text": "We don't run tours, so we have no reason to steer you towards our own.",
+        "title": "Independent"
       },
       {
-        "text": "Most trips are capped at ten travelers.",
-        "title": "Small groups"
+        "text": "Every booking happens on Viator, and we say so on every tour page.",
+        "title": "Transparent"
       },
       {
-        "text": "No commission-driven detours or hidden fees.",
-        "title": "Fair pricing"
+        "text": "City guides and places to stay next to each tour.",
+        "title": "Useful context"
       }
     ]
   },
   "accessibility": {
-    "p1": "We want everyone to be able to browse tours, read the journal, and book a trip on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.",
+    "p1": "We want everyone to be able to browse tours and read the journal on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.",
     "p2": "This is an ongoing effort. If you run into a page or feature that isn't accessible to you, we want to know so we can fix it.",
-    "p3": "Reach us at {email} with the page and a description of the issue, and we'll get back to you.",
+    "p3": "Send us a message through the contact form with the page and a description of the issue, and we'll get back to you.",
     "title": "Accessibility"
   },
   "cancellations": {
-    "intro": "How much of your payment is refunded depends on how close to departure you cancel.",
-    "reschedule": "Instead of cancelling, most trips can be rescheduled once for free up to 30 days before departure. Contact us and we'll move your booking to a new date at no extra cost.",
+    "intro": "Farhaven doesn't take bookings or payments, so it can't cancel, change or refund anything. Every booking is made on Viator, and Viator and the tour operator handle cancellations and refunds.",
+    "reschedule": "Farhaven can't move dates or issue refunds: we don't hold your booking or your money.",
     "tiers": [
       {
-        "detail": "Cancel for any reason and get 100% of what you've paid back.",
-        "refund": "Full refund",
-        "window": "30+ days before departure"
+        "detail": "Each tour's cancellation policy is shown on its Viator page before you pay. Read it first.",
+        "refund": "Check the policy",
+        "window": "Before you book"
       },
       {
-        "detail": "Half of the trip cost is refunded; the deposit covers guide and lodging holds already made.",
-        "refund": "50% refund",
-        "window": "15-29 days before departure"
+        "detail": "Cancel or change the booking through the link in your Viator confirmation email or your Viator account.",
+        "refund": "Use Viator",
+        "window": "After you book"
       },
       {
-        "detail": "Bookings this close to departure are non-refundable, but can usually be rescheduled instead.",
-        "refund": "No refund",
-        "window": "0-14 days before departure"
+        "detail": "Complaints and refund requests go to Viator's customer support, not to Farhaven.",
+        "refund": "Contact Viator",
+        "window": "If something goes wrong"
       }
     ],
-    "title": "Cancellation options"
+    "title": "Cancellations & refunds"
   },
   "contact": {
     "details": [
       {
-        "label": "Address",
-        "value": "128 Harbor Street, Lisbon, Portugal"
+        "label": "Bookings",
+        "value": "Made and paid on Viator"
       },
       {
-        "label": "Phone",
-        "value": "+351 21 555 0134"
-      },
-      {
-        "label": "Email",
-        "value": "hello@farhaven.example"
-      },
-      {
-        "label": "Hours",
-        "value": "Mon-Fri, 9:00-18:00 WET"
+        "label": "Refunds",
+        "value": "Handled by Viator"
       }
     ],
-    "kicker": "Questions · bookings · guiding",
+    "kicker": "Questions · feedback",
     "panelKicker": "Get in touch",
-    "panelTitle": "Tell us about the trip.",
+    "panelTitle": "Send us a message.",
     "photoAlt": "Two travellers comparing notes",
     "title": "Contact us"
   },
@@ -235,7 +227,7 @@
     "sortPriceDesc": "Price: high to low",
     "sortRating": "Top rated",
     "sortRecommended": "Recommended",
-    "subtitle": "{count} small-group trips · 6 continents"
+    "subtitle": "{count} tours from Viator"
   },
   "footer": {
     "backToTop": "Back to top",
@@ -255,7 +247,7 @@
             "label": "Contact"
           }
         ],
-        "title": "Company"
+        "title": "About"
       },
       {
         "links": [
@@ -265,11 +257,11 @@
           },
           {
             "href": "/cancellations",
-            "label": "Cancellation options"
+            "label": "Cancellations & refunds"
           },
           {
             "href": "/trust-safety",
-            "label": "Trust & safety"
+            "label": "How this site works"
           }
         ],
         "title": "Support"
@@ -296,7 +288,8 @@
         "title": "Legal"
       }
     ],
-    "copyright": "© 2026 Farhaven Travel Co.",
+    "copyright": "© 2026 Farhaven",
+    "disclosure": "Farhaven is an independent website. We do not sell tours, take bookings or accept payments. Tours are sold and operated by third parties; when you choose Book on Viator you leave this site and book with Viator under its terms. Links to Viator contain our affiliate ID, and we may earn a commission at no extra cost to you.",
     "legal": [
       {
         "href": "/privacy",
@@ -321,20 +314,18 @@
     "newsletterHoneypotLabel": "Leave this field empty",
     "newsletterPlaceholder": "you@example.com",
     "newsletterSending": "Subscribing…",
-    "newsletterSubtitle": "New itineraries and last-minute spots, a couple of times a month.",
+    "newsletterSubtitle": "New tours and destination ideas, a couple of times a month.",
     "newsletterTitle": "Get trip ideas in your inbox",
-    "tagline": "Small-group trips and tailor-made itineraries, planned by travelers who've been there."
+    "tagline": "An independent guide to tours and experiences from Viator."
   },
   "forms": {
     "authAlt": "Traveler portrait",
     "authHeadline1": "Blurred world,",
     "authHeadline2": "clear plan.",
     "backToHome": "Back to home",
-    "bookingInterest": "Booking interest:",
-    "captionLogin": "Welcome back. Your trips are right where you left them.",
-    "captionRegister": "Your account keeps every itinerary, saved trip, and confirmation in one place.",
-    "change": "Change",
-    "contactDoneBody": "We reply within one business day.",
+    "captionLogin": "Welcome back. Your saved tours are right where you left them.",
+    "captionRegister": "Your account keeps the tours you save in one place.",
+    "contactDoneBody": "We'll reply as soon as we can.",
     "contactDoneTitle": "Message sent",
     "contactEmailPlaceholder": "you@example.com",
     "contactNameLabel": "Name",
@@ -343,7 +334,7 @@
     "createAccountLink": "Create an account",
     "creatingAccount": "Creating account…",
     "emailLabel": "Email",
-    "emailNote": "We'll only use your email to send trip confirmations.",
+    "emailNote": "We'll only use your email for your account and the messages you ask for.",
     "emailPlaceholder": "jamie@example.com",
     "errEmail": "Enter a valid email address",
     "errMessageLinks": "Please remove links from your message",
@@ -374,7 +365,7 @@
     "orDivider": "or",
     "passwordLabel": "Password",
     "registerCta": "Create account",
-    "registerDoneBody": "Check {email} to confirm your email. We'll send trip details there.",
+    "registerDoneBody": "Your account is ready, {email}. Save tours you like with the heart icon.",
     "registerDoneTitle": "You're all set",
     "registerPasswordPlaceholder": "At least 8 characters",
     "registerSubtitle": "Free to join. Takes less than a minute.",
@@ -389,125 +380,84 @@
     "contactCta": "Contact us",
     "faqs": [
       {
-        "answer": "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day.",
-        "question": "How do I book a trip?"
+        "answer": "Open a tour and choose Book on Viator. You'll be taken to Viator's page for that tour, where you pick a date and pay. Farhaven does not take bookings.",
+        "question": "How do I book a tour?"
       },
       {
-        "answer": "Yes, most trips can be rescheduled once for free up to 30 days before departure. See Cancellation options for the exact windows on your trip.",
-        "question": "Can I change my travel dates after booking?"
+        "answer": "Local operators listed on Viator. Farhaven does not organise, guide or sell any tour.",
+        "question": "Who runs the tours?"
       },
       {
-        "answer": "Accommodation, listed activities, local guides, and the transport described in the itinerary. Flights, travel insurance, and personal spending are not included unless stated.",
-        "question": "What's included in the price?"
+        "answer": "Through Viator: use the link in your confirmation email or your Viator account. Farhaven can't change, cancel or refund bookings. See Cancellations & refunds.",
+        "question": "How do I change or cancel a booking?"
       },
       {
-        "answer": "Groups of six or more travelling together get a discount applied automatically at checkout. Contact us for private group departures.",
-        "question": "Do you offer group discounts?"
+        "answer": "Prices are shown as \"from\" prices and come from Viator. The price on Viator's page when you book is the one that counts.",
+        "question": "Are the prices final?"
       },
       {
-        "answer": "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure.",
-        "question": "How do I reach a guide during my trip?"
+        "answer": "Each tour's Viator page lists what is included and excluded. We show a summary; Viator's page is the source.",
+        "question": "What's included in a tour?"
       }
     ],
-    "intro": "Answers to the questions we hear most. Can't find yours? Reach us at {email}.",
-    "stuck": "Still stuck? Our team replies within one business day.",
+    "intro": "Answers to the questions we hear most. Can't find yours? Use the contact form.",
+    "stuck": "Still stuck? Send us a message and we'll reply when we can.",
     "title": "Help center"
   },
   "home": {
     "ctaButton": "Find your tour",
     "ctaSubtitle": "Browse the full catalogue and find the trip that fits.",
-    "ctaTitle": "Your next trip is one click away",
+    "ctaTitle": "Find your next trip",
     "fromTheJournal": "From the journal",
-    "heroSubtitle": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
+    "heroSubtitle": "Tours and experiences from Viator, organised by destination. Find one you like and book it on Viator.",
     "heroTitle": "Inspiration for future getaways",
     "mapEnable": "Enable location",
     "mapPrompt": "Allow location access to see trips near you",
     "mapUnavailable": "Location unavailable, showing Lisbon",
-    "newBadge": "New",
-    "newExperiences": "New experiences",
     "popularDestinations": "Popular destinations",
     "popularTours": "Popular tours",
     "seeAll": "See all",
-    "shortTripsSubtitle": "Weekend-length getaways you can book on short notice. See what's close by.",
+    "shortTripsSubtitle": "Shorter tours you can find here and book on Viator. See what's close by.",
     "shortTripsTitle": "Short trips near you",
-    "testimonials": [
-      {
-        "author": "Maren K.",
-        "quote": "Our guide knew every hidden trattoria in the city - nothing about this felt like a tour bus itinerary.",
-        "rating": "5",
-        "trip": "Tuscany Food & Wine Week"
-      },
-      {
-        "author": "Diego R.",
-        "quote": "Ten people, one van, and guides who'd clearly done this a hundred times. Best trip we've taken as a family.",
-        "rating": "5",
-        "trip": "Patagonia Trekking Circuit"
-      },
-      {
-        "author": "Priya S.",
-        "quote": "I've done group tours before and hated the pace. This was the first one that felt unhurried.",
-        "rating": "4",
-        "trip": "Kyoto & the Inland Sea"
-      },
-      {
-        "author": "Tomasz W.",
-        "quote": "No sales pitches, no gem shops, no forced souvenir stops. Just the places we actually wanted to see.",
-        "rating": "5",
-        "trip": "Moroccan Desert Traverse"
-      },
-      {
-        "author": "Fiona L.",
-        "quote": "Booked six weeks out and the itinerary was still adjusted for a closure we didn't even know about.",
-        "rating": "5",
-        "trip": "Icelandic Ring Road"
-      },
-      {
-        "author": "Aiden M.",
-        "quote": "Small group meant we actually got to know the other travelers. Already planning our next one.",
-        "rating": "4",
-        "trip": "Vietnam Coast to Highlands"
-      }
-    ],
-    "testimonialsTitle": "What travelers say",
     "trustStats": [
       {
-        "label": "Travelers hosted",
-        "value": "12,000+"
+        "label": "Tours listed",
+        "value": "150+"
       },
       {
-        "label": "Tours available",
-        "value": "170+"
+        "label": "Destinations",
+        "value": "24"
       },
       {
-        "label": "Countries covered",
-        "value": "46"
+        "label": "Countries",
+        "value": "24"
       },
       {
-        "label": "Avg. group size",
-        "value": "10"
+        "label": "Site languages",
+        "value": "3"
       }
     ],
     "trustTitle": "Farhaven by the numbers",
     "weekendTrips": "Weekend trips",
     "whyPoints": [
       {
-        "text": "Capped at ten travellers, always.",
-        "title": "Small groups"
+        "text": "Tours and experiences from Viator, sorted by destination and category.",
+        "title": "All in one place"
       },
       {
-        "text": "People who live where you're going.",
-        "title": "Local guides"
+        "text": "Ratings and review counts are Viator's, from travelers who booked there.",
+        "title": "Ratings from Viator"
       },
       {
-        "text": "Every itinerary tested by our own team.",
-        "title": "Routes we've walked"
+        "text": "Short city guides and places to stay next to each tour.",
+        "title": "City context"
       },
       {
-        "text": "No packed buses, no commission-driven stops.",
-        "title": "No hidden detours"
+        "text": "We don't sell tours or take payments. You book and pay on Viator.",
+        "title": "Booking stays on Viator"
       }
     ],
-    "whyTitle": "Why travel with us"
+    "whyTitle": "How Farhaven helps"
   },
   "journal": {
     "backToJournal": "Back to journal",
@@ -547,19 +497,23 @@
     "cookiesUpdated": "Last updated September 2026.",
     "privacySections": [
       {
-        "text": "Your name, email, and travel preferences when you register or book, plus basic usage data (pages viewed, device type) to keep the site working well.",
+        "text": "If you create an account: your name, email address and password (stored hashed), or, if you use Google sign-in, your name, email and Google account ID. We also store your wishlist and, if you use them, your newsletter address and the messages you send through the contact form. We process technical data such as your IP address, browser and the pages you view to run and secure the site.",
         "title": "What we collect"
       },
       {
-        "text": "To process bookings, send trip-related updates, and personalize the tours and destinations we show you. We don't sell your data to third parties.",
+        "text": "To run your account and wishlist, answer your messages, send the newsletter you subscribed to, keep the site secure and, only with your consent, understand which pages are useful. We don't sell your data.",
         "title": "How we use it"
       },
       {
-        "text": "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information. Cloudflare (Turnstile, the anti-bot check on our sign-up, contact and newsletter forms) receives the technical data needed to run that check, such as your IP address and browser details, when you submit one of those forms.",
-        "title": "Sharing with partners"
+        "text": "Service providers that help run the site: our hosting provider, Cloudflare (Turnstile, the anti-bot check on our sign-up, contact and newsletter forms), Google (sign-in if you choose it, and Analytics only if you consent) and CookieYes (the cookie banner). When you choose Book on Viator you go to Viator's website, which has its own privacy policy and may set its own cookies. We do not send Viator your account details; the link only carries our affiliate identifiers so a booking can be credited to us.",
+        "title": "Who receives it"
       },
       {
-        "text": "You can request a copy of your data, ask us to correct it, or delete your account at any time from your profile settings or by contacting us.",
+        "text": "We keep your account data for as long as your account exists. Contact messages and newsletter addresses are kept until you ask us to remove them.",
+        "title": "How long we keep it"
+      },
+      {
+        "text": "You can ask us for a copy of your data, to correct or delete it, to limit or object to its processing, or withdraw consent at any time (for analytics, in the cookie banner). Use the contact form on the Contact page. You can also complain to your national data protection authority.",
         "title": "Your rights"
       },
       {
@@ -568,35 +522,47 @@
       }
     ],
     "privacyTitle": "Privacy policy",
-    "privacyUpdated": "Last updated August 2026.",
+    "privacyUpdated": "Last updated September 2026.",
     "termsSections": [
       {
-        "text": "A booking is confirmed once your deposit is received. Prices are per person and may change until the deposit is paid, but are locked in after confirmation.",
-        "title": "Bookings"
+        "text": "Farhaven is an independent information website that lists tours and experiences and links to Viator, where they can be booked. Farhaven is not a travel agency, tour operator or seller of travel services, and it does not organise, sell or run any tour.",
+        "title": "About this site"
       },
       {
-        "text": "The remaining balance is due 30 days before departure unless stated otherwise. We accept major cards; payments are processed by PCI-compliant third parties.",
-        "title": "Payments"
+        "text": "Choosing Book on Viator takes you to Viator's website. The booking, the payment, the confirmation and any refund are between you and Viator and the tour operator, under Viator's terms. Farhaven never receives your payment or card details and is not a party to that contract.",
+        "title": "Bookings and payments"
       },
       {
-        "text": "Refund amounts depend on how close to departure you cancel. See our Cancellation options page for the exact windows.",
-        "title": "Cancellations & changes"
+        "text": "Links to Viator contain our affiliate identifiers. If you book, Viator may pay us a commission at no extra cost to you. This does not change the price you pay or which tours we list.",
+        "title": "Affiliate links"
       },
       {
-        "text": "Travelers are expected to follow guide instructions and local laws. We reserve the right to remove a traveler from a trip without refund for unsafe or disruptive behavior.",
-        "title": "Traveler conduct"
+        "text": "Prices, durations, photos, descriptions and ratings come from Viator and are shown for information only. They can change or be out of date. The price and availability on Viator's page when you book are the ones that apply.",
+        "title": "Prices, availability and content"
       },
       {
-        "text": "We work with vetted local operators but aren't liable for delays, weather, or third-party service disruptions outside our control. Travel insurance is strongly recommended.",
+        "text": "Cancellations, changes and refunds are handled by Viator and the tour operator under the policy shown on Viator before you pay. Farhaven cannot cancel, change or refund a booking.",
+        "title": "Cancellations and refunds"
+      },
+      {
+        "text": "You can create an account to save tours to a wishlist. Keep your login details secure, give accurate information, and do not misuse the site, for example by scraping it, overloading it or trying to break into it.",
+        "title": "Your account"
+      },
+      {
+        "text": "Hotels, maps, city descriptions and links come from third parties such as Booking.com and Wikipedia. Those sites are outside our control and have their own terms.",
+        "title": "Third-party content and links"
+      },
+      {
+        "text": "The site is provided as it is. To the extent the law allows, Farhaven is not liable for the tours, the operators, Viator or other third-party sites, or for decisions you make based on what is shown here. Nothing in these terms limits liability that cannot be limited by law.",
         "title": "Liability"
       },
       {
-        "text": "We may update these terms occasionally; the version in effect at the time of your booking applies to that trip.",
+        "text": "We may update these terms from time to time. The version shown here, with the date above, is the one that applies.",
         "title": "Changes to these terms"
       }
     ],
     "termsTitle": "Terms of service",
-    "termsUpdated": "Last updated August 2026."
+    "termsUpdated": "Last updated September 2026."
   },
   "nav": {
     "about": "About",
@@ -621,20 +587,6 @@
     "title": "Lost your way?"
   },
   "profile": {
-    "bookingCancel": "Cancel booking",
-    "bookingCancelConfirm": "Confirm cancel",
-    "bookingCancelError": "Could not cancel your booking",
-    "bookingCancelKeep": "Keep it",
-    "bookingCancelled": "Booking cancelled",
-    "bookingDeparts": "Departs {date}",
-    "bookingStatusCancelled": "Cancelled",
-    "bookingStatusConfirmed": "Confirmed",
-    "bookingStatusPending": "Pending",
-    "bookingTotal": "{total} total",
-    "bookingTravelers": "{count, plural, one {# traveler} other {# travelers}}",
-    "bookingsEmpty": "No trips booked yet. Reserve a spot and it'll show up here.",
-    "bookingsEmptyCta": "Find a trip",
-    "bookingsTitle": "Your bookings",
     "changePhoto": "Change photo",
     "confirmPasswordLabel": "Confirm new password",
     "currentPasswordLabel": "Current password",
@@ -660,12 +612,8 @@
     "signOutEverywhereSuccess": "Signed out of all devices",
     "signingOutEverywhere": "Signing out…",
     "title": "Your profile",
-    "tripsEmpty": "No trips on record yet.",
-    "tripsEmptyCta": "Explore destinations",
-    "tripsTitle": "Tours you've been on",
     "updatePassword": "Update password",
     "updatingPassword": "Updating…",
-    "visitedOn": "Visited {date}",
     "wishlistEmpty": "Nothing saved yet. Tap the heart on any tour to add it here.",
     "wishlistEmptyCta": "Browse tours",
     "wishlistRemove": "Remove from wishlist",
@@ -716,7 +664,7 @@
   },
   "seo": {
     "about": {
-      "description": "Farhaven has designed small-group and tailor-made trips since 2014, run with local guides on routes we've walked ourselves.",
+      "description": "Farhaven is an independent guide to tours from Viator. We sell nothing and take no payments; bookings happen on Viator.",
       "title": "About Farhaven"
     },
     "accessibility": {
@@ -724,11 +672,11 @@
       "title": "Accessibility"
     },
     "cancellations": {
-      "description": "How Farhaven refunds work: full refund 30+ days before departure, 50% at 15-29 days, plus free one-time rescheduling.",
-      "title": "Cancellation options"
+      "description": "Farhaven takes no bookings or payments. Cancellations and refunds are handled by Viator and the tour operator.",
+      "title": "Cancellations & refunds"
     },
     "contact": {
-      "description": "Questions about a trip or a booking? Reach the Farhaven team by phone, email, or the contact form. We reply within one business day.",
+      "description": "Send Farhaven a message about the site. For bookings, changes or refunds contact Viator.",
       "title": "Contact"
     },
     "cookies": {
@@ -736,50 +684,50 @@
       "title": "Cookie policy"
     },
     "destinations": {
-      "description": "Browse every Farhaven small-group trip by destination, from beach escapes to mountain treks and city breaks across six continents.",
+      "description": "Browse tours from Viator by destination and category, from beach escapes to mountain treks and city breaks. Book on Viator.",
       "title": "Tours & destinations"
     },
     "help": {
-      "description": "Answers to common questions about booking, changing dates, what's included, group discounts, and reaching your guide.",
+      "description": "Answers about booking on Viator, changes and cancellations, prices and what's included in a tour.",
       "title": "Help center"
     },
     "home": {
-      "description": "Small-group trips and tailor-made itineraries, planned by travelers who've been there. Browse tours, destinations, and trip notes from the road.",
-      "title": "Farhaven: small-group trips and tailor-made itineraries"
+      "description": "Browse tours and experiences by destination, with city guides and places to stay. Booking and payment happen on Viator.",
+      "title": "Farhaven: find tours and experiences, book on Viator"
     },
     "journal": {
-      "description": "Travel stories, destination guides, and trip notes from the Farhaven team, written from the road.",
+      "description": "Destination guides and travel notes from Farhaven.",
       "title": "Journal"
     },
     "login": {
-      "description": "Log in to your Farhaven account to see your itineraries, saved trips, and booking confirmations.",
+      "description": "Log in to your Farhaven account to see the tours you saved.",
       "title": "Log in"
     },
     "privacy": {
-      "description": "What Farhaven collects, how we use it, who we share booking details with, and how to access or delete your data.",
+      "description": "What Farhaven collects, how it is used, who receives it and how to access or delete your data.",
       "title": "Privacy policy"
     },
     "profile": {
-      "description": "Manage your Farhaven account, saved trips, and trip history.",
+      "description": "Manage your Farhaven account and saved tours.",
       "title": "Your profile"
     },
     "register": {
-      "description": "Create a free Farhaven account to save trips and keep every itinerary and confirmation in one place.",
+      "description": "Create a free Farhaven account to save tours to a wishlist.",
       "title": "Create your account"
     },
-    "siteDescription": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
-    "siteTitle": "Farhaven: small-group trips and tailor-made itineraries",
+    "siteDescription": "An independent guide to tours and experiences from Viator. Browse by destination, then book on Viator. Farhaven sells nothing and takes no payments.",
+    "siteTitle": "Farhaven: find tours and experiences, book on Viator",
     "sitemap": {
       "description": "Every page on Farhaven in one place: tours, destinations, journal, help, and account pages.",
       "title": "Sitemap"
     },
     "terms": {
-      "description": "The terms that apply to booking a trip with Farhaven: bookings, payments, cancellations, traveler conduct, and liability.",
+      "description": "The terms for using Farhaven: what the site is, that bookings and payments happen on Viator, affiliate links and liability.",
       "title": "Terms of service"
     },
     "trust": {
-      "description": "Vetted local guides, PCI-compliant payments, 24/7 traveler support, and reviews only from travelers who completed a trip.",
-      "title": "Trust & safety"
+      "description": "Farhaven is an independent information site: it sells no tours, takes no payments, and links to Viator to book.",
+      "title": "How this site works"
     }
   },
   "sitemap": {
@@ -813,7 +761,7 @@
             "label": "Contact"
           }
         ],
-        "title": "Company"
+        "title": "About"
       },
       {
         "links": [
@@ -823,11 +771,11 @@
           },
           {
             "href": "/cancellations",
-            "label": "Cancellation options"
+            "label": "Cancellations & refunds"
           },
           {
             "href": "/trust-safety",
-            "label": "Trust & safety"
+            "label": "How this site works"
           }
         ],
         "title": "Support"
@@ -877,39 +825,34 @@
     "aboutArea": "About {country}",
     "alsoLike": "You might also like",
     "backToDestinations": "Back to destinations",
-    "bookingConfirmedBody": "{travelers, plural, one {# traveler} other {# travelers}} · {date}. We'll be in touch to confirm.",
-    "bookingConfirmedTitle": "Reservation received",
-    "bookingConfirmedTotal": "Total: {total}",
-    "bookingError": "Could not save your reservation. Please try again.",
+    "bookOnViator": "Book on Viator",
+    "bookingUnavailable": "The booking link for this tour is not available right now.",
     "contactUs": "Contact us",
     "dayByDay": "Day by day",
     "daysCount": "{count, plural, one {# day} other {# days}}",
     "directions": "Directions",
     "downloadPdf": "Download trip PDF",
-    "factCancellation": "Cancellation",
     "factDuration": "Duration",
     "factGroup": "Group",
-    "factLanguages": "Languages",
-    "freeCancellation": "Free cancellation up to 48h before",
     "gettingAround": "Getting around",
     "gettingThere": "Getting there",
     "goodToKnow": "Good to know",
     "guestFavorite": "Guest favorite",
+    "hotelsNote": "Hotels near this destination, for reference. Farhaven does not sell rooms; links open the hotel's own site or Booking.com.",
     "included": "What's included",
     "leaveReview": "Leave a review",
     "leaveReviewNote": "You need an account to leave a review, and can post one per trip.",
     "meetingPoint": "Meeting point",
     "moreHotelsOnBooking": "See more hotels on Booking.com",
-    "notChargedYet": "You won't be charged yet",
     "openInMaps": "Open in Google Maps",
     "overview": "Overview",
-    "payLater": "Reserve now, pay later",
     "perPerson": "/ person",
     "pickRating": "Pick a star rating first.",
-    "questions": "Questions?",
+    "priceFrom": "From",
+    "priceNote": "Price and availability come from Viator and may change.",
+    "questions": "Spotted a mistake on this page?",
     "readMoreWikipedia": "Read more on Wikipedia",
     "readReviewsOnViator": "Read reviews on Viator",
-    "reserve": "Reserve",
     "reviewError": "Could not post your review. Please try again.",
     "reviewSignedOut": "Sign in to leave a review.",
     "reviewSubmitted": "Thanks, your review is now live.",
@@ -921,35 +864,31 @@
     "showMoreDays": "{count, plural, one {Show # more day} other {Show # more days}}",
     "showMoreReviews": "Show {count} more reviews",
     "signIn": "Sign in",
-    "startDateLabel": "Start date",
-    "travelersLabel": "Travelers",
-    "valCancellation": "Free 48h",
-    "valLanguages": "English",
-    "verifiedOnly": "Verified travellers only",
+    "viatorNotice": "You'll be taken to Viator to choose a date and pay. Farhaven does not sell tours or take payments.",
     "viewOnViator": "View on Viator",
     "whatToBring": "What to bring",
     "whereToStay": "Where to stay"
   },
   "trust": {
-    "intro": "We put the same checks in place we'd want as travelers ourselves: vetted guides, secure payments, and someone reachable at any hour while you're on a trip.",
+    "intro": "Farhaven is an independent information site. This is what that means for you.",
     "pillars": [
       {
-        "text": "Every guide is interviewed, background-checked, and re-certified each year.",
-        "title": "Vetted local guides"
+        "text": "Tours are sold by Viator and run by local operators. Farhaven only lists them and links to Viator.",
+        "title": "We don't sell tours"
       },
       {
-        "text": "Payments are processed by PCI-compliant providers, and we never store card details.",
-        "title": "Secure payments"
+        "text": "We never see or store your payment details. You pay on Viator's own checkout.",
+        "title": "Payments happen on Viator"
       },
       {
-        "text": "A real person is reachable by phone or chat at any hour during an active trip.",
-        "title": "24/7 traveler support"
+        "text": "Ratings and review counts belong to Viator and its travelers. We don't write or edit reviews.",
+        "title": "Ratings come from Viator"
       },
       {
-        "text": "Ratings come only from travelers who completed a booked trip with us.",
-        "title": "Transparent reviews"
+        "text": "If you book through our links, Viator may pay us a commission at no extra cost to you. It doesn't change prices or which tours we list.",
+        "title": "We may earn a commission"
       }
     ],
-    "title": "Trust & safety"
+    "title": "How this site works"
   }
 }

@@ -32,127 +32,127 @@ func cb(ns, key string, values map[string]any) models.ContentBlock {
 func seedContentBlocks(db *gorm.DB) error {
 	blocks := []models.ContentBlock{
 		cb("seo", "siteTitle", map[string]any{
-			"en": "Farhaven: small-group trips and tailor-made itineraries",
-			"ru": "Farhaven: групповые туры и туры на заказ",
-			"lv": "Farhaven: nelielu grupu ceļojumi un pielāgoti maršruti",
+			"en": "Farhaven: find tours and experiences, book on Viator",
+			"ru": "Farhaven: туры и экскурсии, бронирование на Viator",
+			"lv": "Farhaven: tūres un pieredzes, rezervēšana Viator",
 		}),
 		cb("seo", "siteDescription", map[string]any{
-			"en": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
-			"ru": "Групповые туры и туры на заказ, спланированные путешественниками, которые сами там побывали.",
-			"lv": "Nelielu grupu ceļojumi un pielāgoti maršruti, ko izstrādājuši ceļotāji, kuri paši tur bijuši.",
+			"en": "An independent guide to tours and experiences from Viator. Browse by destination, then book on Viator. Farhaven sells nothing and takes no payments.",
+			"ru": "Независимый путеводитель по турам и экскурсиям Viator. Выбирайте по направлениям и бронируйте на Viator. Farhaven ничего не продаёт и не принимает платежи.",
+			"lv": "Neatkarīgs ceļvedis pa Viator tūrēm un pieredzēm. Izvēlieties pēc galamērķa un rezervējiet Viator. Farhaven neko nepārdod un nepieņem maksājumus.",
 		}),
 		// Per-route <title> + meta description. Dynamic routes (tour, journal
 		// post) build these from their own content instead.
 		cb("seo", "home", map[string]any{
 			"en": map[string]string{
-				"title":       "Farhaven: small-group trips and tailor-made itineraries",
-				"description": "Small-group trips and tailor-made itineraries, planned by travelers who've been there. Browse tours, destinations, and trip notes from the road.",
+				"title":       "Farhaven: find tours and experiences, book on Viator",
+				"description": "Browse tours and experiences by destination, with city guides and places to stay. Booking and payment happen on Viator.",
 			},
 			"ru": map[string]string{
-				"title":       "Farhaven: групповые туры и туры на заказ",
-				"description": "Групповые туры и туры на заказ, спланированные путешественниками, которые сами там побывали. Смотрите туры, направления и заметки о путешествиях.",
+				"title":       "Farhaven: туры и экскурсии, бронирование на Viator",
+				"description": "Туры и экскурсии по направлениям, путеводители по городам и места для проживания. Бронирование и оплата происходят на Viator.",
 			},
 			"lv": map[string]string{
-				"title":       "Farhaven: nelielu grupu ceļojumi un pielāgoti maršruti",
-				"description": "Nelielu grupu ceļojumi un pielāgoti maršruti, ko izstrādājuši ceļotāji, kuri paši tur bijuši. Pārlūkojiet tūres, galamērķus un ceļojumu piezīmes.",
+				"title":       "Farhaven: tūres un pieredzes, rezervēšana Viator",
+				"description": "Tūres un pieredzes pēc galamērķa, pilsētu ceļveži un naktsmītnes. Rezervēšana un maksājums notiek Viator.",
 			},
 		}),
 		cb("seo", "destinations", map[string]any{
 			"en": map[string]string{
 				"title":       "Tours & destinations",
-				"description": "Browse every Farhaven small-group trip by destination, from beach escapes to mountain treks and city breaks across six continents.",
+				"description": "Browse tours from Viator by destination and category, from beach escapes to mountain treks and city breaks. Book on Viator.",
 			},
 			"ru": map[string]string{
 				"title":       "Туры и направления",
-				"description": "Просматривайте все групповые туры Farhaven по направлениям, от пляжного отдыха до горных походов и городских поездок на шести континентах.",
+				"description": "Туры Viator по направлениям и категориям: от пляжного отдыха до горных походов и городских поездок. Бронирование на Viator.",
 			},
 			"lv": map[string]string{
 				"title":       "Tūres un galamērķi",
-				"description": "Pārlūkojiet visus Farhaven nelielu grupu ceļojumus pēc galamērķa, no pludmales atpūtas līdz kalnu pārgājieniem un pilsētu ceļojumiem sešos kontinentos.",
+				"description": "Viator tūres pēc galamērķa un kategorijas, no pludmales atpūtas līdz kalnu pārgājieniem un pilsētu ceļojumiem. Rezervēšana Viator.",
 			},
 		}),
 		cb("seo", "journal", map[string]any{
 			"en": map[string]string{
 				"title":       "Journal",
-				"description": "Travel stories, destination guides, and trip notes from the Farhaven team, written from the road.",
+				"description": "Destination guides and travel notes from Farhaven.",
 			},
 			"ru": map[string]string{
 				"title":       "Журнал",
-				"description": "Путевые истории, гиды по направлениям и заметки о поездках от команды Farhaven, написанные прямо в дороге.",
+				"description": "Путеводители по направлениям и заметки о путешествиях от Farhaven.",
 			},
 			"lv": map[string]string{
 				"title":       "Žurnāls",
-				"description": "Ceļojumu stāsti, galamērķu ceļveži un ceļojumu piezīmes no Farhaven komandas, rakstītas ceļā.",
+				"description": "Galamērķu ceļveži un ceļojumu piezīmes no Farhaven.",
 			},
 		}),
 		cb("seo", "about", map[string]any{
 			"en": map[string]string{
 				"title":       "About Farhaven",
-				"description": "Farhaven has designed small-group and tailor-made trips since 2014, run with local guides on routes we've walked ourselves.",
+				"description": "Farhaven is an independent guide to tours from Viator. We sell nothing and take no payments; bookings happen on Viator.",
 			},
 			"ru": map[string]string{
 				"title":       "О Farhaven",
-				"description": "Farhaven разрабатывает групповые туры и туры на заказ с 2014 года, проводимые местными гидами по маршрутам, которые мы прошли сами.",
+				"description": "Farhaven - независимый путеводитель по турам Viator. Мы ничего не продаём и не принимаем платежи: бронирование на Viator.",
 			},
 			"lv": map[string]string{
 				"title":       "Par Farhaven",
-				"description": "Farhaven kopš 2014. gada izstrādā nelielu grupu un pielāgotus ceļojumus, ko vada vietējie gidi pa maršrutiem, kurus paši esam izstaigājuši.",
+				"description": "Farhaven ir neatkarīgs ceļvedis pa Viator tūrēm. Mēs neko nepārdodam un nepieņemam maksājumus: rezervēšana notiek Viator.",
 			},
 		}),
 		cb("seo", "contact", map[string]any{
 			"en": map[string]string{
 				"title":       "Contact",
-				"description": "Questions about a trip or a booking? Reach the Farhaven team by phone, email, or the contact form. We reply within one business day.",
+				"description": "Send Farhaven a message about the site. For bookings, changes or refunds contact Viator.",
 			},
 			"ru": map[string]string{
 				"title":       "Контакты",
-				"description": "Вопросы о поездке или бронировании? Свяжитесь с командой Farhaven по телефону, электронной почте или через контактную форму. Мы отвечаем в течение одного рабочего дня.",
+				"description": "Напишите Farhaven о сайте. По вопросам бронирования, изменений и возвратов обращайтесь в Viator.",
 			},
 			"lv": map[string]string{
 				"title":       "Kontakti",
-				"description": "Jautājumi par ceļojumu vai rezervāciju? Sazinieties ar Farhaven komandu pa tālruni, e-pastu vai kontaktformu. Atbildam viena darba dienas laikā.",
+				"description": "Uzrakstiet Farhaven par vietni. Par rezervācijām, izmaiņām un atmaksu sazinieties ar Viator.",
 			},
 		}),
 		cb("seo", "help", map[string]any{
 			"en": map[string]string{
 				"title":       "Help center",
-				"description": "Answers to common questions about booking, changing dates, what's included, group discounts, and reaching your guide.",
+				"description": "Answers about booking on Viator, changes and cancellations, prices and what's included in a tour.",
 			},
 			"ru": map[string]string{
 				"title":       "Центр помощи",
-				"description": "Ответы на частые вопросы о бронировании, изменении дат, включённых услугах, групповых скидках и связи с вашим гидом.",
+				"description": "Ответы о бронировании на Viator, изменениях и отмене, ценах и о том, что входит в тур.",
 			},
 			"lv": map[string]string{
 				"title":       "Palīdzības centrs",
-				"description": "Atbildes uz biežākajiem jautājumiem par rezervēšanu, datumu maiņu, iekļautajiem pakalpojumiem, grupu atlaidēm un sazināšanos ar gidu.",
+				"description": "Atbildes par rezervēšanu Viator, izmaiņām un atcelšanu, cenām un to, kas ietilpst tūrē.",
 			},
 		}),
 		cb("seo", "cancellations", map[string]any{
 			"en": map[string]string{
-				"title":       "Cancellation options",
-				"description": "How Farhaven refunds work: full refund 30+ days before departure, 50% at 15-29 days, plus free one-time rescheduling.",
+				"title":       "Cancellations & refunds",
+				"description": "Farhaven takes no bookings or payments. Cancellations and refunds are handled by Viator and the tour operator.",
 			},
 			"ru": map[string]string{
-				"title":       "Условия отмены",
-				"description": "Как работают возвраты Farhaven: полный возврат за 30+ дней до отправления, 50% за 15–29 дней, а также бесплатный перенос даты один раз.",
+				"title":       "Отмена и возврат",
+				"description": "Farhaven не принимает бронирования и платежи. Отменой и возвратом занимаются Viator и организатор тура.",
 			},
 			"lv": map[string]string{
-				"title":       "Atcelšanas nosacījumi",
-				"description": "Kā darbojas Farhaven atmaksas: pilna atmaksa 30+ dienas pirms izbraukšanas, 50% - 15-29 dienas, kā arī bezmaksas vienreizēja datuma maiņa.",
+				"title":       "Atcelšana un atmaksa",
+				"description": "Farhaven nepieņem rezervācijas un maksājumus. Atcelšanu un atmaksu kārto Viator un tūres organizators.",
 			},
 		}),
 		cb("seo", "trust", map[string]any{
 			"en": map[string]string{
-				"title":       "Trust & safety",
-				"description": "Vetted local guides, PCI-compliant payments, 24/7 traveler support, and reviews only from travelers who completed a trip.",
+				"title":       "How this site works",
+				"description": "Farhaven is an independent information site: it sells no tours, takes no payments, and links to Viator to book.",
 			},
 			"ru": map[string]string{
-				"title":       "Доверие и безопасность",
-				"description": "Проверенные местные гиды, платежи по стандарту PCI, круглосуточная поддержка путешественников и отзывы только от тех, кто завершил поездку.",
+				"title":       "Как работает сайт",
+				"description": "Farhaven - независимый информационный сайт: не продаёт туры, не принимает платежи и ведёт на Viator для бронирования.",
 			},
 			"lv": map[string]string{
-				"title":       "Uzticamība un drošība",
-				"description": "Pārbaudīti vietējie gidi, PCI standartam atbilstoši maksājumi, ceļotāju atbalsts 24/7 un atsauksmes tikai no ceļotājiem, kuri pabeiguši ceļojumu.",
+				"title":       "Kā darbojas vietne",
+				"description": "Farhaven ir neatkarīga informatīva vietne: tā nepārdod tūres, nepieņem maksājumus un novirza uz Viator rezervēšanai.",
 			},
 		}),
 		cb("seo", "accessibility", map[string]any{
@@ -186,71 +186,71 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("seo", "privacy", map[string]any{
 			"en": map[string]string{
 				"title":       "Privacy policy",
-				"description": "What Farhaven collects, how we use it, who we share booking details with, and how to access or delete your data.",
+				"description": "What Farhaven collects, how it is used, who receives it and how to access or delete your data.",
 			},
 			"ru": map[string]string{
 				"title":       "Политика конфиденциальности",
-				"description": "Какие данные собирает Farhaven, как мы их используем, с кем делимся деталями бронирования и как получить доступ к своим данным или удалить их.",
+				"description": "Что собирает Farhaven, как это используется, кто получает данные и как получить доступ к данным или удалить их.",
 			},
 			"lv": map[string]string{
 				"title":       "Privātuma politika",
-				"description": "Ko Farhaven apkopo, kā mēs to izmantojam, ar ko dalāmies ar rezervācijas informāciju un kā piekļūt saviem datiem vai tos dzēst.",
+				"description": "Ko Farhaven vāc, kā to izmanto, kas saņem datus un kā piekļūt datiem vai tos dzēst.",
 			},
 		}),
 		cb("seo", "terms", map[string]any{
 			"en": map[string]string{
 				"title":       "Terms of service",
-				"description": "The terms that apply to booking a trip with Farhaven: bookings, payments, cancellations, traveler conduct, and liability.",
+				"description": "The terms for using Farhaven: what the site is, that bookings and payments happen on Viator, affiliate links and liability.",
 			},
 			"ru": map[string]string{
 				"title":       "Условия использования",
-				"description": "Условия, применяемые при бронировании поездки с Farhaven: бронирования, платежи, отмены, поведение путешественников и ответственность.",
+				"description": "Условия использования Farhaven: что это за сайт, бронирование и оплата на Viator, партнёрские ссылки и ответственность.",
 			},
 			"lv": map[string]string{
 				"title":       "Pakalpojumu noteikumi",
-				"description": "Noteikumi, kas attiecas uz ceļojuma rezervēšanu ar Farhaven: rezervācijas, maksājumi, atcelšana, ceļotāju uzvedība un atbildība.",
+				"description": "Farhaven lietošanas noteikumi: kas ir šī vietne, rezervēšana un maksājumi Viator, partneru saites un atbildība.",
 			},
 		}),
 		cb("seo", "login", map[string]any{
 			"en": map[string]string{
 				"title":       "Log in",
-				"description": "Log in to your Farhaven account to see your itineraries, saved trips, and booking confirmations.",
+				"description": "Log in to your Farhaven account to see the tours you saved.",
 			},
 			"ru": map[string]string{
 				"title":       "Вход",
-				"description": "Войдите в свой аккаунт Farhaven, чтобы увидеть маршруты, сохранённые поездки и подтверждения бронирований.",
+				"description": "Войдите в аккаунт Farhaven, чтобы увидеть сохранённые туры.",
 			},
 			"lv": map[string]string{
 				"title":       "Pieteikties",
-				"description": "Piesakieties savā Farhaven kontā, lai redzētu maršrutus, saglabātos ceļojumus un rezervāciju apstiprinājumus.",
+				"description": "Piesakieties Farhaven kontā, lai redzētu saglabātās tūres.",
 			},
 		}),
 		cb("seo", "register", map[string]any{
 			"en": map[string]string{
 				"title":       "Create your account",
-				"description": "Create a free Farhaven account to save trips and keep every itinerary and confirmation in one place.",
+				"description": "Create a free Farhaven account to save tours to a wishlist.",
 			},
 			"ru": map[string]string{
 				"title":       "Создайте аккаунт",
-				"description": "Создайте бесплатный аккаунт Farhaven, чтобы сохранять поездки и хранить все маршруты и подтверждения в одном месте.",
+				"description": "Создайте бесплатный аккаунт Farhaven, чтобы сохранять туры в избранное.",
 			},
 			"lv": map[string]string{
 				"title":       "Izveidojiet savu kontu",
-				"description": "Izveidojiet bezmaksas Farhaven kontu, lai saglabātu ceļojumus un glabātu visus maršrutus un apstiprinājumus vienuviet.",
+				"description": "Izveidojiet bezmaksas Farhaven kontu, lai saglabātu tūres izlasē.",
 			},
 		}),
 		cb("seo", "profile", map[string]any{
 			"en": map[string]string{
 				"title":       "Your profile",
-				"description": "Manage your Farhaven account, saved trips, and trip history.",
+				"description": "Manage your Farhaven account and saved tours.",
 			},
 			"ru": map[string]string{
 				"title":       "Ваш профиль",
-				"description": "Управляйте своим аккаунтом Farhaven, сохранёнными поездками и историей поездок.",
+				"description": "Управляйте аккаунтом Farhaven и сохранёнными турами.",
 			},
 			"lv": map[string]string{
 				"title":       "Jūsu profils",
-				"description": "Pārvaldiet savu Farhaven kontu, saglabātos ceļojumus un ceļojumu vēsturi.",
+				"description": "Pārvaldiet savu Farhaven kontu un saglabātās tūres.",
 			},
 		}),
 
@@ -270,12 +270,21 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("nav", "language", map[string]any{"en": "Language", "ru": "Язык", "lv": "Valoda"}),
 
 		cb("footer", "tagline", map[string]any{
-			"en": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
-			"ru": "Групповые туры и туры на заказ, спланированные путешественниками, которые сами там побывали.",
-			"lv": "Nelielu grupu ceļojumi un pielāgoti maršruti, ko izstrādājuši ceļotāji, kuri paši tur bijuši.",
+			"en": "An independent guide to tours and experiences from Viator.",
+			"ru": "Независимый путеводитель по турам и экскурсиям Viator.",
+			"lv": "Neatkarīgs ceļvedis pa Viator tūrēm un pieredzēm.",
+		}),
+		cb("footer", "disclosure", map[string]any{
+			"en": "Farhaven is an independent website. We do not sell tours, take bookings or accept payments. Tours are sold and operated by third parties; when you choose Book on Viator you leave this site and book with Viator under its terms. Links to Viator contain our affiliate ID, and we may earn a commission at no extra cost to you.",
+			"ru": "Farhaven - независимый сайт. Мы не продаём туры, не принимаем бронирования и платежи. Туры продают и проводят третьи стороны: нажимая «Забронировать на Viator», вы покидаете этот сайт и бронируете на Viator на условиях Viator. Ссылки на Viator содержат наш партнёрский идентификатор, и мы можем получить комиссию без дополнительных затрат для вас.",
+			"lv": "Farhaven ir neatkarīga vietne. Mēs nepārdodam tūres, nepieņemam rezervācijas un maksājumus. Tūres pārdod un vada trešās puses: izvēloties “Rezervēt Viator”, jūs pametat šo vietni un rezervējat Viator saskaņā ar tā noteikumiem. Saites uz Viator satur mūsu partnera identifikatoru, un mēs varam saņemt komisiju bez papildu izmaksām jums.",
 		}),
 		cb("footer", "backToTop", map[string]any{"en": "Back to top", "ru": "Наверх", "lv": "Uz augšu"}),
-		cb("footer", "copyright", map[string]any{"en": "© 2026 Farhaven Travel Co.", "ru": "© 2026 Farhaven Travel Co.", "lv": "© 2026 Farhaven Travel Co."}),
+		cb("footer", "copyright", map[string]any{
+			"en": "© 2026 Farhaven",
+			"ru": "© 2026 Farhaven",
+			"lv": "© 2026 Farhaven",
+		}),
 		cb("footer", "legal", map[string]any{
 			"en": []map[string]string{{"label": "Privacy", "href": "/privacy"}, {"label": "Terms", "href": "/terms"}, {"label": "Cookies", "href": "/cookies"}, {"label": "Sitemap", "href": "/sitemap"}},
 			"ru": []map[string]string{{"label": "Конфиденциальность", "href": "/privacy"}, {"label": "Условия", "href": "/terms"}, {"label": "Cookie", "href": "/cookies"}, {"label": "Карта сайта", "href": "/sitemap"}},
@@ -287,9 +296,9 @@ func seedContentBlocks(db *gorm.DB) error {
 			"lv": "Saņemiet ceļojumu idejas savā e-pastā",
 		}),
 		cb("footer", "newsletterSubtitle", map[string]any{
-			"en": "New itineraries and last-minute spots, a couple of times a month.",
-			"ru": "Новые маршруты и горящие предложения, пару раз в месяц.",
-			"lv": "Jauni maršruti un pēdējā brīža piedāvājumi dažas reizes mēnesī.",
+			"en": "New tours and destination ideas, a couple of times a month.",
+			"ru": "Новые туры и идеи для поездок пару раз в месяц.",
+			"lv": "Jaunas tūres un ceļojumu idejas pāris reižu mēnesī.",
 		}),
 		cb("footer", "newsletterPlaceholder", map[string]any{"en": "you@example.com", "ru": "you@example.com", "lv": "you@example.com"}),
 		cb("footer", "newsletterButton", map[string]any{"en": "Subscribe", "ru": "Подписаться", "lv": "Abonēt"}),
@@ -300,45 +309,51 @@ func seedContentBlocks(db *gorm.DB) error {
 
 		cb("home", "heroTitle", map[string]any{"en": "Inspiration for future getaways", "ru": "Вдохновение для будущих поездок", "lv": "Iedvesma turpmākiem ceļojumiem"}),
 		cb("home", "heroSubtitle", map[string]any{
-			"en": "Small-group trips and tailor-made itineraries, planned by travelers who've been there.",
-			"ru": "Групповые туры и туры на заказ, спланированные путешественниками, которые сами там побывали.",
-			"lv": "Nelielu grupu ceļojumi un pielāgoti maršruti, ko izstrādājuši ceļotāji, kuri paši tur bijuši.",
+			"en": "Tours and experiences from Viator, organised by destination. Find one you like and book it on Viator.",
+			"ru": "Туры и экскурсии Viator по направлениям. Найдите подходящий и забронируйте его на Viator.",
+			"lv": "Viator tūres un pieredzes pēc galamērķiem. Atrodiet piemērotāko un rezervējiet to Viator.",
 		}),
 		cb("home", "popularTours", map[string]any{"en": "Popular tours", "ru": "Популярные туры", "lv": "Populārākās tūres"}),
-		cb("home", "newExperiences", map[string]any{"en": "New experiences", "ru": "Новые впечатления", "lv": "Jaunākā pieredze"}),
-		cb("home", "newBadge", map[string]any{"en": "New", "ru": "Новинка", "lv": "Jauns"}),
 		cb("home", "popularDestinations", map[string]any{"en": "Popular destinations", "ru": "Популярные направления", "lv": "Populāri galamērķi"}),
 		cb("home", "fromTheJournal", map[string]any{"en": "From the journal", "ru": "Из журнала", "lv": "No žurnāla"}),
 		cb("home", "seeAll", map[string]any{"en": "See all", "ru": "Смотреть все", "lv": "Skatīt visu"}),
 		cb("home", "weekendTrips", map[string]any{"en": "Weekend trips", "ru": "Поездки на выходные", "lv": "Nedēļas nogales ceļojumi"}),
 		cb("home", "shortTripsTitle", map[string]any{"en": "Short trips near you", "ru": "Короткие поездки рядом с вами", "lv": "Īsi ceļojumi jūsu tuvumā"}),
 		cb("home", "shortTripsSubtitle", map[string]any{
-			"en": "Weekend-length getaways you can book on short notice. See what's close by.",
-			"ru": "Поездки длиной в выходные, которые можно забронировать без долгого ожидания. Смотрите, что рядом.",
-			"lv": "Nedēļas nogales garumā ceļojumi, ko var rezervēt īsā laikā. Uzziniet, kas ir tuvumā.",
+			"en": "Shorter tours you can find here and book on Viator. See what's close by.",
+			"ru": "Короткие туры, которые можно найти здесь и забронировать на Viator. Посмотрите, что рядом.",
+			"lv": "Īsākas tūres, ko var atrast šeit un rezervēt Viator. Skatiet, kas ir tuvumā.",
 		}),
-		cb("home", "whyTitle", map[string]any{"en": "Why travel with us", "ru": "Почему стоит путешествовать с нами", "lv": "Kāpēc ceļot ar mums"}),
+		cb("home", "whyTitle", map[string]any{
+			"en": "How Farhaven helps",
+			"ru": "Чем помогает Farhaven",
+			"lv": "Kā palīdz Farhaven",
+		}),
 		cb("home", "whyPoints", map[string]any{
 			"en": []map[string]string{
-				{"title": "Small groups", "text": "Capped at ten travellers, always."},
-				{"title": "Local guides", "text": "People who live where you're going."},
-				{"title": "Routes we've walked", "text": "Every itinerary tested by our own team."},
-				{"title": "No hidden detours", "text": "No packed buses, no commission-driven stops."},
+				{"title": "All in one place", "text": "Tours and experiences from Viator, sorted by destination and category."},
+				{"title": "Ratings from Viator", "text": "Ratings and review counts are Viator's, from travelers who booked there."},
+				{"title": "City context", "text": "Short city guides and places to stay next to each tour."},
+				{"title": "Booking stays on Viator", "text": "We don't sell tours or take payments. You book and pay on Viator."},
 			},
 			"ru": []map[string]string{
-				{"title": "Небольшие группы", "text": "Всегда не более десяти путешественников."},
-				{"title": "Местные гиды", "text": "Люди, которые живут там, куда вы едете."},
-				{"title": "Проверенные маршруты", "text": "Каждый маршрут протестирован нашей командой."},
-				{"title": "Без скрытых остановок", "text": "Никаких переполненных автобусов и остановок ради комиссии."},
+				{"title": "Всё в одном месте", "text": "Туры и экскурсии Viator, разложенные по направлениям и категориям."},
+				{"title": "Рейтинги Viator", "text": "Рейтинги и число отзывов принадлежат Viator, их оставили путешественники, бронировавшие там."},
+				{"title": "Контекст города", "text": "Краткие путеводители по городам и места для проживания рядом с каждым туром."},
+				{"title": "Бронирование на Viator", "text": "Мы не продаём туры и не принимаем платежи. Вы бронируете и платите на Viator."},
 			},
 			"lv": []map[string]string{
-				{"title": "Nelielas grupas", "text": "Vienmēr ne vairāk kā desmit ceļotāji."},
-				{"title": "Vietējie gidi", "text": "Cilvēki, kas dzīvo tur, kurp dodaties."},
-				{"title": "Maršruti, ko esam izstaigājuši", "text": "Katru maršrutu pārbaudījusi mūsu komanda."},
-				{"title": "Bez slēptiem apkārtceļiem", "text": "Bez pārpildītiem autobusiem un apstāšanās komisijas dēļ."},
+				{"title": "Viss vienuviet", "text": "Viator tūres un pieredzes, sakārtotas pēc galamērķiem un kategorijām."},
+				{"title": "Viator vērtējumi", "text": "Vērtējumi un atsauksmju skaits pieder Viator, tos atstājuši ceļotāji, kas tur rezervējuši."},
+				{"title": "Pilsētas konteksts", "text": "Īsi pilsētu ceļveži un naktsmītnes pie katras tūres."},
+				{"title": "Rezervēšana Viator", "text": "Mēs nepārdodam tūres un nepieņemam maksājumus. Jūs rezervējat un maksājat Viator."},
 			},
 		}),
-		cb("home", "ctaTitle", map[string]any{"en": "Your next trip is one click away", "ru": "Ваша следующая поездка - в одном клике", "lv": "Jūsu nākamais ceļojums ir viena klikšķa attālumā"}),
+		cb("home", "ctaTitle", map[string]any{
+			"en": "Find your next trip",
+			"ru": "Найдите следующую поездку",
+			"lv": "Atrodiet nākamo ceļojumu",
+		}),
 		cb("home", "ctaSubtitle", map[string]any{"en": "Browse the full catalogue and find the trip that fits.", "ru": "Просмотрите весь каталог и найдите подходящую поездку.", "lv": "Pārlūkojiet visu katalogu un atrodiet piemērotu ceļojumu."}),
 		cb("home", "ctaButton", map[string]any{"en": "Find your tour", "ru": "Найти тур", "lv": "Atrast tūri"}),
 		cb("home", "mapPrompt", map[string]any{"en": "Allow location access to see trips near you", "ru": "Разрешите доступ к геолокации, чтобы увидеть поездки рядом с вами", "lv": "Atļaujiet piekļuvi atrašanās vietai, lai redzētu ceļojumus jūsu tuvumā"}),
@@ -347,49 +362,22 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("home", "trustTitle", map[string]any{"en": "Farhaven by the numbers", "ru": "Farhaven в цифрах", "lv": "Farhaven skaitļos"}),
 		cb("home", "trustStats", map[string]any{
 			"en": []map[string]string{
-				{"value": "12,000+", "label": "Travelers hosted"},
-				{"value": "170+", "label": "Tours available"},
-				{"value": "46", "label": "Countries covered"},
-				{"value": "10", "label": "Avg. group size"},
+				{"value": "150+", "label": "Tours listed"},
+				{"value": "24", "label": "Destinations"},
+				{"value": "24", "label": "Countries"},
+				{"value": "3", "label": "Site languages"},
 			},
 			"ru": []map[string]string{
-				{"value": "12 000+", "label": "Принятых путешественников"},
-				{"value": "170+", "label": "Доступных туров"},
-				{"value": "46", "label": "Охваченных стран"},
-				{"value": "10", "label": "Средний размер группы"},
+				{"value": "150+", "label": "Туров в каталоге"},
+				{"value": "24", "label": "Направления"},
+				{"value": "24", "label": "Страны"},
+				{"value": "3", "label": "Языка сайта"},
 			},
 			"lv": []map[string]string{
-				{"value": "12 000+", "label": "Uzņemti ceļotāji"},
-				{"value": "170+", "label": "Pieejamas tūres"},
-				{"value": "46", "label": "Aptvertas valstis"},
-				{"value": "10", "label": "Vidējais grupas lielums"},
-			},
-		}),
-		cb("home", "testimonialsTitle", map[string]any{"en": "What travelers say", "ru": "Что говорят путешественники", "lv": "Ko saka ceļotāji"}),
-		cb("home", "testimonials", map[string]any{
-			"en": []map[string]string{
-				{"quote": "Our guide knew every hidden trattoria in the city - nothing about this felt like a tour bus itinerary.", "author": "Maren K.", "trip": "Tuscany Food & Wine Week", "rating": "5"},
-				{"quote": "Ten people, one van, and guides who'd clearly done this a hundred times. Best trip we've taken as a family.", "author": "Diego R.", "trip": "Patagonia Trekking Circuit", "rating": "5"},
-				{"quote": "I've done group tours before and hated the pace. This was the first one that felt unhurried.", "author": "Priya S.", "trip": "Kyoto & the Inland Sea", "rating": "4"},
-				{"quote": "No sales pitches, no gem shops, no forced souvenir stops. Just the places we actually wanted to see.", "author": "Tomasz W.", "trip": "Moroccan Desert Traverse", "rating": "5"},
-				{"quote": "Booked six weeks out and the itinerary was still adjusted for a closure we didn't even know about.", "author": "Fiona L.", "trip": "Icelandic Ring Road", "rating": "5"},
-				{"quote": "Small group meant we actually got to know the other travelers. Already planning our next one.", "author": "Aiden M.", "trip": "Vietnam Coast to Highlands", "rating": "4"},
-			},
-			"ru": []map[string]string{
-				{"quote": "Наш гид знал каждую скрытую тратторию в городе, ничего похожего на автобусный тур.", "author": "Maren K.", "trip": "Неделя еды и вина в Тоскане", "rating": "5"},
-				{"quote": "Десять человек, один микроавтобус и гиды, которые явно делали это уже сотню раз. Лучшая поездка нашей семьи.", "author": "Diego R.", "trip": "Треккинговый маршрут по Патагонии", "rating": "5"},
-				{"quote": "Я и раньше бывал в групповых турах и терпеть не мог темп. Это первый тур, где не было спешки.", "author": "Priya S.", "trip": "Киото и Внутреннее Японское море", "rating": "4"},
-				{"quote": "Никаких навязчивых продаж, ювелирных магазинов и обязательных остановок за сувенирами. Только те места, которые мы действительно хотели увидеть.", "author": "Tomasz W.", "trip": "Переход через марокканскую пустыню", "rating": "5"},
-				{"quote": "Забронировали за шесть недель, а маршрут всё равно скорректировали из-за закрытия, о котором мы даже не знали.", "author": "Fiona L.", "trip": "Кольцевая дорога Исландии", "rating": "5"},
-				{"quote": "Небольшая группа позволила нам по-настоящему познакомиться с другими путешественниками. Уже планируем следующую поездку.", "author": "Aiden M.", "trip": "Вьетнам: от побережья до нагорья", "rating": "4"},
-			},
-			"lv": []map[string]string{
-				{"quote": "Mūsu gids zināja katru slēpto trattoria pilsētā, nekas neatgādināja autobusa ekskursiju.", "author": "Maren K.", "trip": "Toskānas ēdiena un vīna nedēļa", "rating": "5"},
-				{"quote": "Desmit cilvēki, viens mikroautobuss un gidi, kas acīmredzot to darījuši simtiem reižu. Labākais ceļojums, ko mūsu ģimene jebkad piedzīvojusi.", "author": "Diego R.", "trip": "Patagonijas pārgājienu maršruts", "rating": "5"},
-				{"quote": "Iepriekš esmu bijis grupu tūrēs un ienīdu tempu. Šī bija pirmā, kur nekur nesteidzās.", "author": "Priya S.", "trip": "Kioto un Japānas Iekšējā jūra", "rating": "4"},
-				{"quote": "Bez pārdošanas runām, dārgakmeņu veikaliem un piespiedu suvenīru pieturām. Tikai tās vietas, ko patiešām gribējām redzēt.", "author": "Tomasz W.", "trip": "Marokas tuksneša šķērsojums", "rating": "5"},
-				{"quote": "Rezervējām sešas nedēļas iepriekš, un maršruts tik un tā tika pielāgots slēgšanai, par kuru mēs pat nezinājām.", "author": "Fiona L.", "trip": "Islandes gredzenceļš", "rating": "5"},
-				{"quote": "Neliela grupa deva iespēju patiešām iepazīt pārējos ceļotājus. Jau plānojam nākamo ceļojumu.", "author": "Aiden M.", "trip": "Vjetnama: no krasta līdz kalnu apgabaliem", "rating": "4"},
+				{"value": "150+", "label": "Tūres katalogā"},
+				{"value": "24", "label": "Galamērķi"},
+				{"value": "24", "label": "Valstis"},
+				{"value": "3", "label": "Vietnes valodas"},
 			},
 		}),
 
@@ -444,16 +432,6 @@ func seedContentBlocks(db *gorm.DB) error {
 
 		cb("tour", "guestFavorite", map[string]any{"en": "Guest favorite", "ru": "Выбор гостей", "lv": "Viesu favorīts"}),
 		cb("tour", "backToDestinations", map[string]any{"en": "Back to destinations", "ru": "Назад к направлениям", "lv": "Atpakaļ pie galamērķiem"}),
-		cb("tour", "startDateLabel", map[string]any{"en": "Start date", "ru": "Дата начала", "lv": "Sākuma datums"}),
-		cb("tour", "travelersLabel", map[string]any{"en": "Travelers", "ru": "Путешественники", "lv": "Ceļotāji"}),
-		cb("tour", "bookingConfirmedTitle", map[string]any{"en": "Reservation received", "ru": "Бронирование получено", "lv": "Rezervācija saņemta"}),
-		cb("tour", "bookingConfirmedBody", map[string]any{
-			"en": "{travelers, plural, one {# traveler} other {# travelers}} · {date}. We'll be in touch to confirm.",
-			"ru": "{travelers, plural, one {# путешественник} few {# путешественника} many {# путешественников} other {# путешественников}} · {date}. Мы свяжемся с вами для подтверждения.",
-			"lv": "{travelers, plural, zero {# ceļotāju} one {# ceļotājs} other {# ceļotāji}} · {date}. Sazināsimies, lai apstiprinātu.",
-		}),
-		cb("tour", "bookingConfirmedTotal", map[string]any{"en": "Total: {total}", "ru": "Итого: {total}", "lv": "Kopā: {total}"}),
-		cb("tour", "bookingError", map[string]any{"en": "Could not save your reservation. Please try again.", "ru": "Не удалось сохранить бронирование. Попробуйте снова.", "lv": "Neizdevās saglabāt rezervāciju. Lūdzu, mēģiniet vēlreiz."}),
 		cb("tour", "aboutArea", map[string]any{"en": "About {country}", "ru": "О стране {country}", "lv": "Par {country}"}),
 		cb("tour", "readMoreWikipedia", map[string]any{"en": "Read more on Wikipedia", "ru": "Подробнее в Википедии", "lv": "Lasīt vairāk Vikipēdijā"}),
 		cb("tour", "readReviewsOnViator", map[string]any{"en": "Read reviews on Viator", "ru": "Читать отзывы на Viator", "lv": "Lasīt atsauksmes Viator"}),
@@ -464,10 +442,6 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "showAllHotels", map[string]any{"en": "Show all {count} hotels", "ru": "Показать все отели ({count})", "lv": "Rādīt visas viesnīcas ({count})"}),
 		cb("tour", "factDuration", map[string]any{"en": "Duration", "ru": "Длительность", "lv": "Ilgums"}),
 		cb("tour", "factGroup", map[string]any{"en": "Group", "ru": "Группа", "lv": "Grupa"}),
-		cb("tour", "factLanguages", map[string]any{"en": "Languages", "ru": "Языки", "lv": "Valodas"}),
-		cb("tour", "factCancellation", map[string]any{"en": "Cancellation", "ru": "Отмена", "lv": "Atcelšana"}),
-		cb("tour", "valLanguages", map[string]any{"en": "English", "ru": "Английский", "lv": "Angļu"}),
-		cb("tour", "valCancellation", map[string]any{"en": "Free 48h", "ru": "Бесплатно за 48ч", "lv": "Bezmaksas 48h"}),
 		cb("tour", "daysCount", map[string]any{
 			"en": "{count, plural, one {# day} other {# days}}",
 			"ru": "{count, plural, one {# день} few {# дня} many {# дней} other {# дней}}",
@@ -491,15 +465,44 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "gettingAround", map[string]any{"en": "Getting around", "ru": "Передвижение на месте", "lv": "Pārvietošanās uz vietas"}),
 		cb("tour", "whatToBring", map[string]any{"en": "What to bring", "ru": "Что взять с собой", "lv": "Ko ņemt līdzi"}),
 		cb("tour", "openInMaps", map[string]any{"en": "Open in Google Maps", "ru": "Открыть в Google Картах", "lv": "Atvērt Google Maps"}),
-		cb("tour", "verifiedOnly", map[string]any{"en": "Verified travellers only", "ru": "Только проверенные путешественники", "lv": "Tikai pārbaudīti ceļotāji"}),
 		cb("tour", "leaveReview", map[string]any{"en": "Leave a review", "ru": "Оставить отзыв", "lv": "Atstāt atsauksmi"}),
 		cb("tour", "leaveReviewNote", map[string]any{"en": "You need an account to leave a review, and can post one per trip.", "ru": "Чтобы оставить отзыв, нужен аккаунт, на одну поездку можно оставить один отзыв.", "lv": "Lai atstātu atsauksmi, nepieciešams konts, un par katru ceļojumu var atstāt vienu atsauksmi."}),
 		cb("tour", "perPerson", map[string]any{"en": "/ person", "ru": "/ чел.", "lv": "/ personai"}),
-		cb("tour", "reserve", map[string]any{"en": "Reserve", "ru": "Забронировать", "lv": "Rezervēt"}),
-		cb("tour", "notChargedYet", map[string]any{"en": "You won't be charged yet", "ru": "Оплата пока не будет списана", "lv": "Maksa vēl netiks iekasēta"}),
-		cb("tour", "freeCancellation", map[string]any{"en": "Free cancellation up to 48h before", "ru": "Бесплатная отмена за 48 часов до начала", "lv": "Bezmaksas atcelšana līdz 48h pirms"}),
-		cb("tour", "payLater", map[string]any{"en": "Reserve now, pay later", "ru": "Забронируйте сейчас, оплатите позже", "lv": "Rezervējiet tagad, maksājiet vēlāk"}),
-		cb("tour", "questions", map[string]any{"en": "Questions?", "ru": "Вопросы?", "lv": "Jautājumi?"}),
+		cb("tour", "priceFrom", map[string]any{
+			"en": "From",
+			"ru": "от",
+			"lv": "no",
+		}),
+		cb("tour", "bookOnViator", map[string]any{
+			"en": "Book on Viator",
+			"ru": "Забронировать на Viator",
+			"lv": "Rezervēt Viator",
+		}),
+		cb("tour", "viatorNotice", map[string]any{
+			"en": "You'll be taken to Viator to choose a date and pay. Farhaven does not sell tours or take payments.",
+			"ru": "Вы перейдёте на Viator, чтобы выбрать дату и оплатить. Farhaven не продаёт туры и не принимает платежи.",
+			"lv": "Jūs tiksiet pārvirzīts uz Viator, lai izvēlētos datumu un samaksātu. Farhaven nepārdod tūres un nepieņem maksājumus.",
+		}),
+		cb("tour", "priceNote", map[string]any{
+			"en": "Price and availability come from Viator and may change.",
+			"ru": "Цена и наличие мест берутся у Viator и могут меняться.",
+			"lv": "Cena un pieejamība nāk no Viator un var mainīties.",
+		}),
+		cb("tour", "bookingUnavailable", map[string]any{
+			"en": "The booking link for this tour is not available right now.",
+			"ru": "Ссылка для бронирования этого тура сейчас недоступна.",
+			"lv": "Šīs tūres rezervēšanas saite pašlaik nav pieejama.",
+		}),
+		cb("tour", "hotelsNote", map[string]any{
+			"en": "Hotels near this destination, for reference. Farhaven does not sell rooms; links open the hotel's own site or Booking.com.",
+			"ru": "Отели рядом с этим направлением, для справки. Farhaven не продаёт номера: ссылки ведут на сайт отеля или Booking.com.",
+			"lv": "Viesnīcas šī galamērķa tuvumā, informācijai. Farhaven nepārdod numurus: saites ved uz viesnīcas vietni vai Booking.com.",
+		}),
+		cb("tour", "questions", map[string]any{
+			"en": "Spotted a mistake on this page?",
+			"ru": "Заметили ошибку на этой странице?",
+			"lv": "Pamanījāt kļūdu šajā lapā?",
+		}),
 		cb("tour", "contactUs", map[string]any{"en": "Contact us", "ru": "Свяжитесь с нами", "lv": "Sazinieties ar mums"}),
 		cb("tour", "pickRating", map[string]any{"en": "Pick a star rating first.", "ru": "Сначала выберите оценку в звёздах.", "lv": "Vispirms izvēlieties vērtējumu zvaigznēs."}),
 		cb("tour", "reviewTooShort", map[string]any{"en": "Add a few words about the trip.", "ru": "Добавьте несколько слов о поездке.", "lv": "Pievienojiet dažus vārdus par ceļojumu."}),
@@ -542,15 +545,21 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("forms", "creatingAccount", map[string]any{"en": "Creating account…", "ru": "Создание аккаунта…", "lv": "Izveido kontu…"}),
 		cb("forms", "registerCta", map[string]any{"en": "Create account", "ru": "Создать аккаунт", "lv": "Izveidot kontu"}),
 		cb("forms", "registerDoneTitle", map[string]any{"en": "You're all set", "ru": "Всё готово", "lv": "Viss ir gatavs"}),
-		cb("forms", "registerDoneBody", map[string]any{"en": "Check {email} to confirm your email. We'll send trip details there.", "ru": "Проверьте {email}, чтобы подтвердить почту. Туда же придут детали поездок.", "lv": "Pārbaudiet {email}, lai apstiprinātu e-pastu. Tur nosūtīsim arī ceļojumu informāciju."}),
+		cb("forms", "registerDoneBody", map[string]any{
+			"en": "Your account is ready, {email}. Save tours you like with the heart icon.",
+			"ru": "Ваш аккаунт готов, {email}. Сохраняйте понравившиеся туры значком сердца.",
+			"lv": "Jūsu konts ir gatavs, {email}. Saglabājiet tūres, kas patīk, ar sirds ikonu.",
+		}),
 		cb("forms", "nameLabel", map[string]any{"en": "Full name", "ru": "Полное имя", "lv": "Pilns vārds"}),
 		cb("forms", "namePlaceholder", map[string]any{"en": "Jamie Rivera", "ru": "Jamie Rivera", "lv": "Jamie Rivera"}),
 		cb("forms", "registerPasswordPlaceholder", map[string]any{"en": "At least 8 characters", "ru": "Не менее 8 символов", "lv": "Vismaz 8 rakstzīmes"}),
-		cb("forms", "emailNote", map[string]any{"en": "We'll only use your email to send trip confirmations.", "ru": "Мы используем вашу почту только для отправки подтверждений поездок.", "lv": "Mēs izmantosim jūsu e-pastu tikai ceļojumu apstiprinājumu nosūtīšanai."}),
+		cb("forms", "emailNote", map[string]any{
+			"en": "We'll only use your email for your account and the messages you ask for.",
+			"ru": "Мы используем вашу почту только для аккаунта и сообщений, о которых вы просите.",
+			"lv": "Mēs izmantosim jūsu e-pastu tikai kontam un ziņojumiem, ko jūs pieprasāt.",
+		}),
 		cb("forms", "haveAccount", map[string]any{"en": "Already have an account?", "ru": "Уже есть аккаунт?", "lv": "Jau ir konts?"}),
 		cb("forms", "logInLink", map[string]any{"en": "Log in", "ru": "Войти", "lv": "Pieteikties"}),
-		cb("forms", "bookingInterest", map[string]any{"en": "Booking interest:", "ru": "Интерес к бронированию:", "lv": "Interese par rezervāciju:"}),
-		cb("forms", "change", map[string]any{"en": "Change", "ru": "Изменить", "lv": "Mainīt"}),
 		cb("forms", "contactNameLabel", map[string]any{"en": "Name", "ru": "Имя", "lv": "Vārds"}),
 		cb("forms", "contactNamePlaceholder", map[string]any{"en": "Your name", "ru": "Ваше имя", "lv": "Jūsu vārds"}),
 		cb("forms", "errNameRequiredShort", map[string]any{"en": "Enter your name", "ru": "Введите имя", "lv": "Ievadiet vārdu"}),
@@ -560,20 +569,36 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("forms", "sending", map[string]any{"en": "Sending…", "ru": "Отправка…", "lv": "Sūta…"}),
 		cb("forms", "sendMessage", map[string]any{"en": "Send message", "ru": "Отправить сообщение", "lv": "Sūtīt ziņojumu"}),
 		cb("forms", "contactDoneTitle", map[string]any{"en": "Message sent", "ru": "Сообщение отправлено", "lv": "Ziņojums nosūtīts"}),
-		cb("forms", "contactDoneBody", map[string]any{"en": "We reply within one business day.", "ru": "Мы отвечаем в течение одного рабочего дня.", "lv": "Atbildam viena darba dienas laikā."}),
+		cb("forms", "contactDoneBody", map[string]any{
+			"en": "We'll reply as soon as we can.",
+			"ru": "Мы ответим, как только сможем.",
+			"lv": "Mēs atbildēsim, cik ātri vien varēsim.",
+		}),
 		cb("forms", "honeypotLabel", map[string]any{"en": "Leave this field empty", "ru": "Оставьте это поле пустым", "lv": "Atstājiet šo lauku tukšu"}),
 		cb("forms", "continueWithGoogle", map[string]any{"en": "Continue with Google", "ru": "Продолжить через Google", "lv": "Turpināt ar Google"}),
 		cb("forms", "googleDemoToast", map[string]any{"en": "Google sign-in isn't available in this demo yet.", "ru": "Вход через Google пока недоступен в этой демоверсии.", "lv": "Google pieteikšanās šajā demoversijā vēl nav pieejama."}),
 		cb("forms", "tabRegister", map[string]any{"en": "Create account", "ru": "Создать аккаунт", "lv": "Izveidot kontu"}),
 		cb("forms", "tabLogin", map[string]any{"en": "Log in", "ru": "Войти", "lv": "Pieteikties"}),
-		cb("forms", "captionRegister", map[string]any{"en": "Your account keeps every itinerary, saved trip, and confirmation in one place.", "ru": "Ваш аккаунт хранит все маршруты, сохранённые поездки и подтверждения в одном месте.", "lv": "Jūsu kontā tiek glabāti visi maršruti, saglabātie ceļojumi un apstiprinājumi vienuviet."}),
-		cb("forms", "captionLogin", map[string]any{"en": "Welcome back. Your trips are right where you left them.", "ru": "С возвращением. Ваши поездки там же, где вы их оставили.", "lv": "Laipni lūdzam atpakaļ. Jūsu ceļojumi ir tieši tur, kur tos atstājāt."}),
+		cb("forms", "captionRegister", map[string]any{
+			"en": "Your account keeps the tours you save in one place.",
+			"ru": "Ваш аккаунт хранит сохранённые туры в одном месте.",
+			"lv": "Jūsu konts glabā saglabātās tūres vienuviet.",
+		}),
+		cb("forms", "captionLogin", map[string]any{
+			"en": "Welcome back. Your saved tours are right where you left them.",
+			"ru": "С возвращением. Сохранённые туры там, где вы их оставили.",
+			"lv": "Laipni atpakaļ. Jūsu saglabātās tūres ir tur, kur tās atstājāt.",
+		}),
 		cb("forms", "authHeadline1", map[string]any{"en": "Blurred world,", "ru": "Размытый мир,", "lv": "Izplūdusi pasaule,"}),
 		cb("forms", "authHeadline2", map[string]any{"en": "clear plan.", "ru": "чёткий план.", "lv": "skaidrs plāns."}),
 		cb("forms", "authAlt", map[string]any{"en": "Traveler portrait", "ru": "Портрет путешественника", "lv": "Ceļotāja portrets"}),
 
 		cb("destinations", "heading", map[string]any{"en": "Tours & destinations", "ru": "Туры и направления", "lv": "Tūres un galamērķi"}),
-		cb("destinations", "subtitle", map[string]any{"en": "{count} small-group trips · 6 continents", "ru": "{count} групповых туров · 6 континентов", "lv": "{count} nelielu grupu ceļojumi · 6 kontinenti"}),
+		cb("destinations", "subtitle", map[string]any{
+			"en": "{count} tours from Viator",
+			"ru": "{count} туров Viator",
+			"lv": "{count} Viator tūres",
+		}),
 		cb("destinations", "filteredCount", map[string]any{
 			"en": "{count, plural, one {# trip} other {# trips}} in {where}",
 			"ru": "{count, plural, one {# поездка} few {# поездки} many {# поездок} other {# поездок}} в {where}",
@@ -684,82 +709,84 @@ func seedContentBlocks(db *gorm.DB) error {
 		}),
 
 		cb("about", "title", map[string]any{
-			"en": "We plan trips the way we'd want to travel ourselves.",
-			"ru": "Мы планируем поездки так, как хотели бы путешествовать сами.",
-			"lv": "Mēs plānojam ceļojumus tā, kā paši gribētu ceļot.",
+			"en": "An independent guide to tours from Viator.",
+			"ru": "Независимый путеводитель по турам Viator.",
+			"lv": "Neatkarīgs ceļvedis pa Viator tūrēm.",
 		}),
 		cb("about", "intro", map[string]any{
 			"en": []string{
-				"Farhaven started in 2014 as three friends splitting a spreadsheet of favorite trips. Today we design small-group and tailor-made itineraries, and every route is one we've walked ourselves.",
-				"No packed buses, no commission-driven detours. We cap most groups at ten travelers and work with local guides who live where you're going.",
+				"Farhaven is an independent website that helps you find tours and experiences around the world. We list tours from Viator by destination, add short city guides and places to stay, and link you to Viator to book.",
+				"We do not organise or sell trips, take bookings or handle payments. If you book through our links, Viator may pay us a commission at no extra cost to you.",
 			},
 			"ru": []string{
-				"Farhaven начался в 2014 году как таблица любимых маршрутов трёх друзей. Сегодня мы разрабатываем групповые туры и туры на заказ, и каждый маршрут мы прошли сами.",
-				"Никаких переполненных автобусов и остановок ради комиссии. Мы ограничиваем большинство групп десятью путешественниками и работаем с местными гидами, которые живут там, куда вы едете.",
+				"Farhaven - независимый сайт, который помогает находить туры и экскурсии по всему миру. Мы собираем туры Viator по направлениям, добавляем краткие путеводители по городам и места для проживания и отправляем вас на Viator для бронирования.",
+				"Мы не организуем и не продаём поездки, не принимаем бронирования и не работаем с платежами. Если вы бронируете по нашим ссылкам, Viator может выплатить нам комиссию без дополнительных затрат для вас.",
 			},
 			"lv": []string{
-				"Farhaven aizsākās 2014. gadā kā trīs draugu kopīga izklājlapa ar iecienītākajiem ceļojumiem. Šodien mēs izstrādājam nelielu grupu un pielāgotus maršrutus, un katru no tiem esam izstaigājuši paši.",
-				"Bez pārpildītiem autobusiem, bez komisijas dēļ veiktiem apkārtceļiem. Lielāko daļu grupu ierobežojam līdz desmit ceļotājiem un sadarbojamies ar vietējiem gidiem, kas dzīvo tur, kurp dodaties.",
+				"Farhaven ir neatkarīga vietne, kas palīdz atrast tūres un pieredzes visā pasaulē. Mēs apkopojam Viator tūres pēc galamērķiem, pievienojam īsus pilsētu ceļvežus un naktsmītnes un novirzām jūs uz Viator, lai rezervētu.",
+				"Mēs neorganizējam un nepārdodam ceļojumus, nepieņemam rezervācijas un nestrādājam ar maksājumiem. Ja rezervējat, izmantojot mūsu saites, Viator var izmaksāt mums komisiju bez papildu izmaksām jums.",
 			},
 		}),
 		cb("about", "stats", map[string]any{
 			"en": []map[string]string{
-				{"value": "2014", "label": "Founded"},
-				{"value": "12,000+", "label": "Travelers hosted"},
-				{"value": "46", "label": "Countries covered"},
+				{"value": "150+", "label": "Tours listed"},
+				{"value": "24", "label": "Destinations"},
+				{"value": "3", "label": "Site languages"},
 			},
 			"ru": []map[string]string{
-				{"value": "2014", "label": "Год основания"},
-				{"value": "12 000+", "label": "Принятых путешественников"},
-				{"value": "46", "label": "Охваченных стран"},
+				{"value": "150+", "label": "Туров в каталоге"},
+				{"value": "24", "label": "Направления"},
+				{"value": "3", "label": "Языка сайта"},
 			},
 			"lv": []map[string]string{
-				{"value": "2014", "label": "Dibināšanas gads"},
-				{"value": "12 000+", "label": "Uzņemti ceļotāji"},
-				{"value": "46", "label": "Aptvertas valstis"},
+				{"value": "150+", "label": "Tūres katalogā"},
+				{"value": "24", "label": "Galamērķi"},
+				{"value": "3", "label": "Vietnes valodas"},
 			},
 		}),
 		cb("about", "values", map[string]any{
 			"en": []map[string]string{
-				{"title": "Local expertise", "text": "Every guide lives where your trip happens."},
-				{"title": "Small groups", "text": "Most trips are capped at ten travelers."},
-				{"title": "Fair pricing", "text": "No commission-driven detours or hidden fees."},
+				{"title": "Independent", "text": "We don't run tours, so we have no reason to steer you towards our own."},
+				{"title": "Transparent", "text": "Every booking happens on Viator, and we say so on every tour page."},
+				{"title": "Useful context", "text": "City guides and places to stay next to each tour."},
 			},
 			"ru": []map[string]string{
-				{"title": "Местная экспертиза", "text": "Каждый гид живёт там, где проходит ваша поездка."},
-				{"title": "Небольшие группы", "text": "Большинство поездок ограничены десятью путешественниками."},
-				{"title": "Честные цены", "text": "Никаких остановок ради комиссии и скрытых платежей."},
+				{"title": "Независимость", "text": "Мы не проводим туры, поэтому нам незачем продвигать собственные."},
+				{"title": "Прозрачность", "text": "Каждое бронирование происходит на Viator, и мы говорим об этом на каждой странице тура."},
+				{"title": "Полезный контекст", "text": "Путеводители по городам и места для проживания рядом с каждым туром."},
 			},
 			"lv": []map[string]string{
-				{"title": "Vietējā pieredze", "text": "Katrs gids dzīvo tur, kur notiek jūsu ceļojums."},
-				{"title": "Nelielas grupas", "text": "Lielākā daļa ceļojumu ir ierobežoti līdz desmit ceļotājiem."},
-				{"title": "Godīgas cenas", "text": "Bez komisijas dēļ veiktiem apkārtceļiem vai slēptām maksām."},
+				{"title": "Neatkarība", "text": "Mēs nevadām tūres, tāpēc mums nav iemesla virzīt jūs uz savām."},
+				{"title": "Caurspīdīgums", "text": "Katra rezervācija notiek Viator, un mēs to norādām katrā tūres lapā."},
+				{"title": "Noderīgs konteksts", "text": "Pilsētu ceļveži un naktsmītnes pie katras tūres."},
 			},
 		}),
 
-		cb("contact", "kicker", map[string]any{"en": "Questions · bookings · guiding", "ru": "Вопросы · бронирования · сопровождение", "lv": "Jautājumi · rezervācijas · pavadīšana"}),
+		cb("contact", "kicker", map[string]any{
+			"en": "Questions · feedback",
+			"ru": "Вопросы · отзывы",
+			"lv": "Jautājumi · atsauksmes",
+		}),
 		cb("contact", "title", map[string]any{"en": "Contact us", "ru": "Свяжитесь с нами", "lv": "Sazinieties ar mums"}),
 		cb("contact", "panelKicker", map[string]any{"en": "Get in touch", "ru": "Свяжитесь с нами", "lv": "Sazinieties"}),
-		cb("contact", "panelTitle", map[string]any{"en": "Tell us about the trip.", "ru": "Расскажите нам о поездке.", "lv": "Pastāstiet mums par ceļojumu."}),
+		cb("contact", "panelTitle", map[string]any{
+			"en": "Send us a message.",
+			"ru": "Напишите нам.",
+			"lv": "Uzrakstiet mums.",
+		}),
 		cb("contact", "photoAlt", map[string]any{"en": "Two travellers comparing notes", "ru": "Два путешественника сверяют заметки", "lv": "Divi ceļotāji salīdzina piezīmes"}),
 		cb("contact", "details", map[string]any{
 			"en": []map[string]string{
-				{"label": "Address", "value": "128 Harbor Street, Lisbon, Portugal"},
-				{"label": "Phone", "value": "+351 21 555 0134"},
-				{"label": "Email", "value": "hello@farhaven.example"},
-				{"label": "Hours", "value": "Mon-Fri, 9:00-18:00 WET"},
+				{"label": "Bookings", "value": "Made and paid on Viator"},
+				{"label": "Refunds", "value": "Handled by Viator"},
 			},
 			"ru": []map[string]string{
-				{"label": "Адрес", "value": "128 Harbor Street, Lisbon, Portugal"},
-				{"label": "Телефон", "value": "+351 21 555 0134"},
-				{"label": "Эл. почта", "value": "hello@farhaven.example"},
-				{"label": "Часы работы", "value": "Пн–Пт, 9:00–18:00 (WET)"},
+				{"label": "Бронирование", "value": "Оформляется и оплачивается на Viator"},
+				{"label": "Возвраты", "value": "Через Viator"},
 			},
 			"lv": []map[string]string{
-				{"label": "Adrese", "value": "128 Harbor Street, Lisbon, Portugal"},
-				{"label": "Tālrunis", "value": "+351 21 555 0134"},
-				{"label": "E-pasts", "value": "hello@farhaven.example"},
-				{"label": "Darba laiks", "value": "P–Pk, 9:00–18:00 (WET)"},
+				{"label": "Rezervācijas", "value": "Tiek veiktas un apmaksātas Viator"},
+				{"label": "Atmaksas", "value": "Caur Viator"},
 			},
 		}),
 		// Each link carries its own href now (not just a label) - the previous
@@ -769,91 +796,185 @@ func seedContentBlocks(db *gorm.DB) error {
 		// adding the Cookie policy link so it doesn't inherit the same bug.
 		cb("footer", "columns", map[string]any{
 			"en": []map[string]any{
-				{"title": "Company", "links": []map[string]string{{"label": "About us", "href": "/about"}, {"label": "Journal", "href": "/journal"}, {"label": "Contact", "href": "/contact"}}},
-				{"title": "Support", "links": []map[string]string{{"label": "Help center", "href": "/help"}, {"label": "Cancellation options", "href": "/cancellations"}, {"label": "Trust & safety", "href": "/trust-safety"}}},
-				{"title": "Legal", "links": []map[string]string{{"label": "Privacy policy", "href": "/privacy"}, {"label": "Terms of service", "href": "/terms"}, {"label": "Cookie policy", "href": "/cookies"}, {"label": "Accessibility", "href": "/accessibility"}}},
+				{
+					"title": "About",
+					"links": []map[string]string{
+						{"href": "/about", "label": "About us"},
+						{"href": "/journal", "label": "Journal"},
+						{"href": "/contact", "label": "Contact"},
+					},
+				},
+				{
+					"title": "Support",
+					"links": []map[string]string{
+						{"href": "/help", "label": "Help center"},
+						{"href": "/cancellations", "label": "Cancellations & refunds"},
+						{"href": "/trust-safety", "label": "How this site works"},
+					},
+				},
+				{
+					"title": "Legal",
+					"links": []map[string]string{
+						{"href": "/privacy", "label": "Privacy policy"},
+						{"href": "/terms", "label": "Terms of service"},
+						{"href": "/cookies", "label": "Cookie policy"},
+						{"href": "/accessibility", "label": "Accessibility"},
+					},
+				},
 			},
 			"ru": []map[string]any{
-				{"title": "Компания", "links": []map[string]string{{"label": "О нас", "href": "/about"}, {"label": "Журнал", "href": "/journal"}, {"label": "Контакты", "href": "/contact"}}},
-				{"title": "Поддержка", "links": []map[string]string{{"label": "Центр помощи", "href": "/help"}, {"label": "Условия отмены", "href": "/cancellations"}, {"label": "Доверие и безопасность", "href": "/trust-safety"}}},
-				{"title": "Правовая информация", "links": []map[string]string{{"label": "Политика конфиденциальности", "href": "/privacy"}, {"label": "Условия использования", "href": "/terms"}, {"label": "Политика cookie", "href": "/cookies"}, {"label": "Доступность", "href": "/accessibility"}}},
+				{
+					"title": "О сайте",
+					"links": []map[string]string{
+						{"href": "/about", "label": "О нас"},
+						{"href": "/journal", "label": "Журнал"},
+						{"href": "/contact", "label": "Контакты"},
+					},
+				},
+				{
+					"title": "Поддержка",
+					"links": []map[string]string{
+						{"href": "/help", "label": "Центр помощи"},
+						{"href": "/cancellations", "label": "Отмена и возврат"},
+						{"href": "/trust-safety", "label": "Как работает сайт"},
+					},
+				},
+				{
+					"title": "Правовая информация",
+					"links": []map[string]string{
+						{"href": "/privacy", "label": "Политика конфиденциальности"},
+						{"href": "/terms", "label": "Условия использования"},
+						{"href": "/cookies", "label": "Политика cookie"},
+						{"href": "/accessibility", "label": "Доступность"},
+					},
+				},
 			},
 			"lv": []map[string]any{
-				{"title": "Uzņēmums", "links": []map[string]string{{"label": "Par mums", "href": "/about"}, {"label": "Žurnāls", "href": "/journal"}, {"label": "Kontakti", "href": "/contact"}}},
-				{"title": "Atbalsts", "links": []map[string]string{{"label": "Palīdzības centrs", "href": "/help"}, {"label": "Atcelšanas nosacījumi", "href": "/cancellations"}, {"label": "Uzticamība un drošība", "href": "/trust-safety"}}},
-				{"title": "Juridiskā informācija", "links": []map[string]string{{"label": "Privātuma politika", "href": "/privacy"}, {"label": "Pakalpojumu noteikumi", "href": "/terms"}, {"label": "Sīkfailu politika", "href": "/cookies"}, {"label": "Piekļūstamība", "href": "/accessibility"}}},
+				{
+					"title": "Par vietni",
+					"links": []map[string]string{
+						{"href": "/about", "label": "Par mums"},
+						{"href": "/journal", "label": "Žurnāls"},
+						{"href": "/contact", "label": "Kontakti"},
+					},
+				},
+				{
+					"title": "Atbalsts",
+					"links": []map[string]string{
+						{"href": "/help", "label": "Palīdzības centrs"},
+						{"href": "/cancellations", "label": "Atcelšana un atmaksa"},
+						{"href": "/trust-safety", "label": "Kā darbojas vietne"},
+					},
+				},
+				{
+					"title": "Juridiskā informācija",
+					"links": []map[string]string{
+						{"href": "/privacy", "label": "Privātuma politika"},
+						{"href": "/terms", "label": "Pakalpojumu noteikumi"},
+						{"href": "/cookies", "label": "Sīkfailu politika"},
+						{"href": "/accessibility", "label": "Piekļūstamība"},
+					},
+				},
 			},
 		}),
 
 		cb("help", "title", map[string]any{"en": "Help center", "ru": "Центр помощи", "lv": "Palīdzības centrs"}),
-		cb("help", "intro", map[string]any{"en": "Answers to the questions we hear most. Can't find yours? Reach us at {email}.", "ru": "Ответы на самые частые вопросы. Не нашли свой? Напишите нам на {email}.", "lv": "Atbildes uz biežāk uzdotajiem jautājumiem. Neatradāt savu? Sazinieties ar mums {email}."}),
-		cb("help", "stuck", map[string]any{"en": "Still stuck? Our team replies within one business day.", "ru": "Всё ещё нужна помощь? Наша команда отвечает в течение одного рабочего дня.", "lv": "Joprojām neskaidrs? Mūsu komanda atbild viena darba dienas laikā."}),
+		cb("help", "intro", map[string]any{
+			"en": "Answers to the questions we hear most. Can't find yours? Use the contact form.",
+			"ru": "Ответы на самые частые вопросы. Не нашли свой? Напишите через форму обратной связи.",
+			"lv": "Atbildes uz biežākajiem jautājumiem. Neatradāt savējo? Rakstiet, izmantojot kontaktformu.",
+		}),
+		cb("help", "stuck", map[string]any{
+			"en": "Still stuck? Send us a message and we'll reply when we can.",
+			"ru": "Всё ещё нужна помощь? Напишите нам, мы ответим, как только сможем.",
+			"lv": "Joprojām nepieciešama palīdzība? Uzrakstiet mums, mēs atbildēsim, cik ātri varēsim.",
+		}),
 		cb("help", "contactCta", map[string]any{"en": "Contact us", "ru": "Свяжитесь с нами", "lv": "Sazinieties ar mums"}),
 		cb("help", "faqs", map[string]any{
 			"en": []map[string]string{
-				{"question": "How do I book a trip?", "answer": "Pick a tour or build a tailor-made itinerary, then reserve your spot with a deposit. We confirm availability and send a full payment schedule within one business day."},
-				{"question": "Can I change my travel dates after booking?", "answer": "Yes, most trips can be rescheduled once for free up to 30 days before departure. See Cancellation options for the exact windows on your trip."},
-				{"question": "What's included in the price?", "answer": "Accommodation, listed activities, local guides, and the transport described in the itinerary. Flights, travel insurance, and personal spending are not included unless stated."},
-				{"question": "Do you offer group discounts?", "answer": "Groups of six or more travelling together get a discount applied automatically at checkout. Contact us for private group departures."},
-				{"question": "How do I reach a guide during my trip?", "answer": "Every traveler gets a local emergency number and a shared itinerary with their guide's contact details before departure."},
+				{"question": "How do I book a tour?", "answer": "Open a tour and choose Book on Viator. You'll be taken to Viator's page for that tour, where you pick a date and pay. Farhaven does not take bookings."},
+				{"question": "Who runs the tours?", "answer": "Local operators listed on Viator. Farhaven does not organise, guide or sell any tour."},
+				{"question": "How do I change or cancel a booking?", "answer": "Through Viator: use the link in your confirmation email or your Viator account. Farhaven can't change, cancel or refund bookings. See Cancellations & refunds."},
+				{"question": "Are the prices final?", "answer": "Prices are shown as \"from\" prices and come from Viator. The price on Viator's page when you book is the one that counts."},
+				{"question": "What's included in a tour?", "answer": "Each tour's Viator page lists what is included and excluded. We show a summary; Viator's page is the source."},
 			},
 			"ru": []map[string]string{
-				{"question": "Как забронировать поездку?", "answer": "Выберите тур или составьте маршрут на заказ, затем забронируйте место, внеся депозит. Мы подтвердим наличие мест и вышлем полный график оплаты в течение одного рабочего дня."},
-				{"question": "Можно ли изменить даты поездки после бронирования?", "answer": "Да, большинство поездок можно один раз бесплатно перенести не позднее чем за 30 дней до отправления. Точные сроки для вашей поездки смотрите в разделе «Условия отмены»."},
-				{"question": "Что входит в стоимость?", "answer": "Проживание, указанные активности, местные гиды и транспорт, описанный в маршруте. Авиаперелёты, страховка и личные расходы не включены, если не указано иное."},
-				{"question": "Предоставляете ли вы групповые скидки?", "answer": "Для групп от шести человек скидка применяется автоматически при оформлении. По вопросам частных групповых поездок свяжитесь с нами."},
-				{"question": "Как связаться с гидом во время поездки?", "answer": "Каждый путешественник получает местный номер экстренной связи и общий маршрут с контактами гида ещё до отправления."},
+				{"question": "Как забронировать тур?", "answer": "Откройте тур и нажмите «Забронировать на Viator». Вы попадёте на страницу этого тура на Viator, где выбираете дату и оплачиваете. Farhaven не принимает бронирования."},
+				{"question": "Кто проводит туры?", "answer": "Местные организаторы, представленные на Viator. Farhaven не организует, не ведёт и не продаёт туры."},
+				{"question": "Как изменить или отменить бронирование?", "answer": "Через Viator: по ссылке из письма с подтверждением или в вашем аккаунте Viator. Farhaven не может изменять и отменять бронирования или возвращать деньги. См. «Отмена и возврат»."},
+				{"question": "Цены окончательные?", "answer": "Показаны цены «от», они берутся у Viator. Верна цена на странице Viator в момент бронирования."},
+				{"question": "Что входит в тур?", "answer": "На странице тура на Viator указано, что включено и что не включено. Мы показываем краткое описание, источник - страница Viator."},
 			},
 			"lv": []map[string]string{
-				{"question": "Kā rezervēt ceļojumu?", "answer": "Izvēlieties tūri vai izveidojiet pielāgotu maršrutu, tad rezervējiet savu vietu ar depozītu. Mēs apstiprināsim pieejamību un nosūtīsim pilnu maksājumu grafiku viena darba dienas laikā."},
-				{"question": "Vai varu mainīt ceļojuma datumus pēc rezervēšanas?", "answer": "Jā, lielāko daļu ceļojumu var vienu reizi bezmaksas pārcelt līdz 30 dienām pirms izbraukšanas. Precīzus termiņus savam ceļojumam skatiet sadaļā «Atcelšanas nosacījumi»."},
-				{"question": "Kas iekļauts cenā?", "answer": "Izmitināšana, norādītās aktivitātes, vietējie gidi un maršrutā aprakstītais transports. Aviobiļetes, ceļojumu apdrošināšana un personīgie izdevumi nav iekļauti, ja vien nav norādīts citādi."},
-				{"question": "Vai piedāvājat grupu atlaides?", "answer": "Grupām no sešiem vai vairāk ceļotājiem atlaide tiek piemērota automātiski noformēšanas laikā. Sazinieties ar mums par privātām grupu izbraukšanām."},
-				{"question": "Kā sazināties ar gidu ceļojuma laikā?", "answer": "Katrs ceļotājs pirms izbraukšanas saņem vietējo ārkārtas numuru un kopīgu maršrutu ar gida kontaktinformāciju."},
+				{"question": "Kā rezervēt tūri?", "answer": "Atveriet tūri un izvēlieties “Rezervēt Viator”. Jūs nonāksiet šīs tūres lapā Viator, kur izvēlaties datumu un maksājat. Farhaven nepieņem rezervācijas."},
+				{"question": "Kas vada tūres?", "answer": "Vietējie organizatori, kas pārstāvēti Viator. Farhaven neorganizē, nevada un nepārdod tūres."},
+				{"question": "Kā mainīt vai atcelt rezervāciju?", "answer": "Caur Viator: izmantojiet saiti apstiprinājuma e-pastā vai savā Viator kontā. Farhaven nevar mainīt vai atcelt rezervācijas, kā arī atmaksāt naudu. Skatiet sadaļu “Atcelšana un atmaksa”."},
+				{"question": "Vai cenas ir galīgas?", "answer": "Tiek rādītas cenas “no”, tās nāk no Viator. Ir spēkā cena Viator lapā rezervēšanas brīdī."},
+				{"question": "Kas ietilpst tūrē?", "answer": "Katras tūres Viator lapā norādīts, kas ir iekļauts un kas nav. Mēs rādām kopsavilkumu, avots ir Viator lapa."},
 			},
 		}),
 
-		cb("cancellations", "title", map[string]any{"en": "Cancellation options", "ru": "Условия отмены", "lv": "Atcelšanas nosacījumi"}),
-		cb("cancellations", "intro", map[string]any{"en": "How much of your payment is refunded depends on how close to departure you cancel.", "ru": "Сумма возврата зависит от того, как близко к дате отправления вы отменяете поездку.", "lv": "Atmaksas apmērs ir atkarīgs no tā, cik tuvu izbraukšanas datumam jūs atceļat."}),
-		cb("cancellations", "reschedule", map[string]any{"en": "Instead of cancelling, most trips can be rescheduled once for free up to 30 days before departure. Contact us and we'll move your booking to a new date at no extra cost.", "ru": "Вместо отмены большинство поездок можно один раз бесплатно перенести не позднее чем за 30 дней до отправления. Свяжитесь с нами, и мы перенесём бронирование на новую дату без дополнительной платы.", "lv": "Tā vietā, lai atceltu, lielāko daļu ceļojumu var vienu reizi bezmaksas pārcelt līdz 30 dienām pirms izbraukšanas. Sazinieties ar mums, un mēs pārcelsim jūsu rezervāciju uz jaunu datumu bez papildu maksas."}),
+		cb("cancellations", "title", map[string]any{
+			"en": "Cancellations & refunds",
+			"ru": "Отмена и возврат",
+			"lv": "Atcelšana un atmaksa",
+		}),
+		cb("cancellations", "intro", map[string]any{
+			"en": "Farhaven doesn't take bookings or payments, so it can't cancel, change or refund anything. Every booking is made on Viator, and Viator and the tour operator handle cancellations and refunds.",
+			"ru": "Farhaven не принимает бронирования и платежи, поэтому не может ничего отменить, изменить или вернуть. Каждое бронирование делается на Viator, а отменами и возвратами занимаются Viator и организатор тура.",
+			"lv": "Farhaven nepieņem rezervācijas un maksājumus, tāpēc nevar neko atcelt, mainīt vai atmaksāt. Katra rezervācija tiek veikta Viator, un atcelšanu un atmaksu kārto Viator un tūres organizators.",
+		}),
+		cb("cancellations", "reschedule", map[string]any{
+			"en": "Farhaven can't move dates or issue refunds: we don't hold your booking or your money.",
+			"ru": "Farhaven не может переносить даты или возвращать деньги: у нас нет ни вашего бронирования, ни ваших денег.",
+			"lv": "Farhaven nevar pārcelt datumus vai atmaksāt naudu: mums nav ne jūsu rezervācijas, ne jūsu naudas.",
+		}),
 		cb("cancellations", "tiers", map[string]any{
 			"en": []map[string]string{
-				{"window": "30+ days before departure", "refund": "Full refund", "detail": "Cancel for any reason and get 100% of what you've paid back."},
-				{"window": "15-29 days before departure", "refund": "50% refund", "detail": "Half of the trip cost is refunded; the deposit covers guide and lodging holds already made."},
-				{"window": "0-14 days before departure", "refund": "No refund", "detail": "Bookings this close to departure are non-refundable, but can usually be rescheduled instead."},
+				{"window": "Before you book", "refund": "Check the policy", "detail": "Each tour's cancellation policy is shown on its Viator page before you pay. Read it first."},
+				{"window": "After you book", "refund": "Use Viator", "detail": "Cancel or change the booking through the link in your Viator confirmation email or your Viator account."},
+				{"window": "If something goes wrong", "refund": "Contact Viator", "detail": "Complaints and refund requests go to Viator's customer support, not to Farhaven."},
 			},
 			"ru": []map[string]string{
-				{"window": "За 30+ дней до отправления", "refund": "Полный возврат", "detail": "Отмените по любой причине и получите обратно 100% уплаченной суммы."},
-				{"window": "За 15–29 дней до отправления", "refund": "Возврат 50%", "detail": "Возвращается половина стоимости поездки; депозит покрывает уже сделанные брони гида и проживания."},
-				{"window": "За 0–14 дней до отправления", "refund": "Без возврата", "detail": "Бронирования настолько близко к отправлению не возвращаются, но обычно их можно перенести."},
+				{"window": "Перед бронированием", "refund": "Проверьте условия", "detail": "Условия отмены каждого тура указаны на его странице Viator до оплаты. Прочитайте их заранее."},
+				{"window": "После бронирования", "refund": "Через Viator", "detail": "Отмените или измените бронирование по ссылке из письма с подтверждением Viator или в своём аккаунте Viator."},
+				{"window": "Если что-то пошло не так", "refund": "Обратитесь в Viator", "detail": "Жалобы и запросы на возврат направляйте в службу поддержки Viator, а не в Farhaven."},
 			},
 			"lv": []map[string]string{
-				{"window": "30+ dienas pirms izbraukšanas", "refund": "Pilna atmaksa", "detail": "Atceliet jebkāda iemesla dēļ un saņemiet atpakaļ 100% no samaksātās summas."},
-				{"window": "15-29 dienas pirms izbraukšanas", "refund": "50% atmaksa", "detail": "Tiek atmaksāta puse no ceļojuma izmaksām; depozīts sedz jau veiktās gida un izmitināšanas rezervācijas."},
-				{"window": "0-14 dienas pirms izbraukšanas", "refund": "Bez atmaksas", "detail": "Rezervācijas tik tuvu izbraukšanai atmaksai nepakļaujas, taču parasti tās var pārcelt."},
+				{"window": "Pirms rezervēšanas", "refund": "Pārbaudiet noteikumus", "detail": "Katras tūres atcelšanas noteikumi ir norādīti tās Viator lapā pirms maksājuma. Izlasiet tos iepriekš."},
+				{"window": "Pēc rezervēšanas", "refund": "Caur Viator", "detail": "Atceliet vai mainiet rezervāciju, izmantojot saiti Viator apstiprinājuma e-pastā vai savā Viator kontā."},
+				{"window": "Ja kaut kas noiet greizi", "refund": "Sazinieties ar Viator", "detail": "Sūdzības un atmaksas pieprasījumi jāsūta Viator klientu atbalstam, nevis Farhaven."},
 			},
 		}),
 
-		cb("trust", "title", map[string]any{"en": "Trust & safety", "ru": "Доверие и безопасность", "lv": "Uzticamība un drošība"}),
-		cb("trust", "intro", map[string]any{"en": "We put the same checks in place we'd want as travelers ourselves: vetted guides, secure payments, and someone reachable at any hour while you're on a trip.", "ru": "Мы применяем те же проверки, которые хотели бы видеть сами как путешественники: проверенные гиды, безопасные платежи и круглосуточная связь во время поездки.", "lv": "Mēs ieviešam tādas pašas pārbaudes, kādas paši vēlētos kā ceļotāji: pārbaudīti gidi, droši maksājumi un iespēja sazināties jebkurā stundā ceļojuma laikā."}),
+		cb("trust", "title", map[string]any{
+			"en": "How this site works",
+			"ru": "Как работает сайт",
+			"lv": "Kā darbojas vietne",
+		}),
+		cb("trust", "intro", map[string]any{
+			"en": "Farhaven is an independent information site. This is what that means for you.",
+			"ru": "Farhaven - независимый информационный сайт. Вот что это значит для вас.",
+			"lv": "Farhaven ir neatkarīga informatīva vietne. Lūk, ko tas nozīmē jums.",
+		}),
 		cb("trust", "pillars", map[string]any{
 			"en": []map[string]string{
-				{"title": "Vetted local guides", "text": "Every guide is interviewed, background-checked, and re-certified each year."},
-				{"title": "Secure payments", "text": "Payments are processed by PCI-compliant providers, and we never store card details."},
-				{"title": "24/7 traveler support", "text": "A real person is reachable by phone or chat at any hour during an active trip."},
-				{"title": "Transparent reviews", "text": "Ratings come only from travelers who completed a booked trip with us."},
+				{"title": "We don't sell tours", "text": "Tours are sold by Viator and run by local operators. Farhaven only lists them and links to Viator."},
+				{"title": "Payments happen on Viator", "text": "We never see or store your payment details. You pay on Viator's own checkout."},
+				{"title": "Ratings come from Viator", "text": "Ratings and review counts belong to Viator and its travelers. We don't write or edit reviews."},
+				{"title": "We may earn a commission", "text": "If you book through our links, Viator may pay us a commission at no extra cost to you. It doesn't change prices or which tours we list."},
 			},
 			"ru": []map[string]string{
-				{"title": "Проверенные местные гиды", "text": "Каждый гид проходит собеседование, проверку биографии и ежегодную повторную сертификацию."},
-				{"title": "Безопасные платежи", "text": "Платежи обрабатываются провайдерами, соответствующими стандарту PCI, мы никогда не храним данные карт."},
-				{"title": "Поддержка путешественников 24/7", "text": "Живой человек доступен по телефону или в чате в любое время во время активной поездки."},
-				{"title": "Прозрачные отзывы", "text": "Оценки оставляют только путешественники, завершившие забронированную поездку с нами."},
+				{"title": "Мы не продаём туры", "text": "Туры продаёт Viator, а проводят местные организаторы. Farhaven лишь показывает их и ведёт на Viator."},
+				{"title": "Оплата происходит на Viator", "text": "Мы не видим и не храним ваши платёжные данные. Вы платите на странице оформления заказа Viator."},
+				{"title": "Рейтинги принадлежат Viator", "text": "Рейтинги и число отзывов принадлежат Viator и его путешественникам. Мы не пишем и не редактируем отзывы."},
+				{"title": "Мы можем получать комиссию", "text": "Если вы бронируете по нашим ссылкам, Viator может выплатить нам комиссию без дополнительных затрат для вас. Это не влияет ни на цены, ни на то, какие туры мы показываем."},
 			},
 			"lv": []map[string]string{
-				{"title": "Pārbaudīti vietējie gidi", "text": "Katrs gids iziet interviju, biogrāfijas pārbaudi un ikgadēju atkārtotu sertifikāciju."},
-				{"title": "Droši maksājumi", "text": "Maksājumus apstrādā PCI standartam atbilstoši pakalpojumu sniedzēji, un mēs nekad neglabājam kartes datus."},
-				{"title": "Ceļotāju atbalsts 24/7", "text": "Reāls cilvēks ir sasniedzams pa tālruni vai tērzēšanā jebkurā laikā aktīva ceļojuma laikā."},
-				{"title": "Caurspīdīgas atsauksmes", "text": "Vērtējumus sniedz tikai ceļotāji, kuri pabeiguši pie mums rezervētu ceļojumu."},
+				{"title": "Mēs nepārdodam tūres", "text": "Tūres pārdod Viator, un tās vada vietējie organizatori. Farhaven tikai parāda tās un novirza uz Viator."},
+				{"title": "Maksājums notiek Viator", "text": "Mēs neredzam un neglabājam jūsu maksājuma datus. Jūs maksājat Viator norēķinu lapā."},
+				{"title": "Vērtējumi nāk no Viator", "text": "Vērtējumi un atsauksmju skaits pieder Viator un tā ceļotājiem. Mēs neveidojam un nerediģējam atsauksmes."},
+				{"title": "Mēs varam saņemt komisiju", "text": "Ja rezervējat, izmantojot mūsu saites, Viator var izmaksāt mums komisiju bez papildu izmaksām jums. Tas neietekmē cenas vai to, kuras tūres mēs rādām."},
 			},
 		}),
 
@@ -861,9 +982,17 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("sitemap", "intro", map[string]any{"en": "Every page on Farhaven, in one place.", "ru": "Все страницы Farhaven в одном месте.", "lv": "Visas Farhaven lapas vienuviet."}),
 
 		cb("accessibility", "title", map[string]any{"en": "Accessibility", "ru": "Доступность", "lv": "Piekļūstamība"}),
-		cb("accessibility", "p1", map[string]any{"en": "We want everyone to be able to browse tours, read the journal, and book a trip on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.", "ru": "Мы хотим, чтобы каждый мог просматривать туры, читать журнал и бронировать поездки на этом сайте, независимо от возможностей. Мы стремимся соответствовать уровню WCAG 2.1 AA на всех страницах: навигация с клавиатуры, достаточная контрастность цветов и разметка, удобная для программ чтения с экрана.", "lv": "Mēs vēlamies, lai ikviens varētu pārlūkot tūres, lasīt žurnālu un rezervēt ceļojumu šajā vietnē, neatkarīgi no spējām. Mēs strādājam pie atbilstības WCAG 2.1 AA līmenim visās mūsu lapās: navigācija ar tastatūru, pietiekams krāsu kontrasts un ekrāna lasītājiem draudzīgs marķējums."}),
+		cb("accessibility", "p1", map[string]any{
+			"en": "We want everyone to be able to browse tours and read the journal on this site, regardless of ability. We work toward conformance with WCAG 2.1 level AA across our pages: keyboard navigation, sufficient color contrast, and screen-reader-friendly markup.",
+			"ru": "Мы хотим, чтобы каждый мог просматривать туры и читать журнал на этом сайте независимо от возможностей. Мы стремимся к соответствию WCAG 2.1 уровня AA на всех страницах: навигация с клавиатуры, достаточный цветовой контраст и разметка, удобная для программ экранного доступа.",
+			"lv": "Mēs vēlamies, lai ikviens varētu pārlūkot tūres un lasīt žurnālu šajā vietnē neatkarīgi no spējām. Mēs strādājam pie atbilstības WCAG 2.1 AA līmenim visās lapās: navigācija ar tastatūru, pietiekams krāsu kontrasts un ekrāna lasītājiem draudzīga marķēšana.",
+		}),
 		cb("accessibility", "p2", map[string]any{"en": "This is an ongoing effort. If you run into a page or feature that isn't accessible to you, we want to know so we can fix it.", "ru": "Это постоянная работа. Если вы столкнулись со страницей или функцией, недоступной для вас, сообщите нам, мы это исправим.", "lv": "Šis ir nepārtraukts process. Ja saskaraties ar lapu vai funkciju, kas jums nav pieejama, mēs vēlamies par to zināt, lai to labotu."}),
-		cb("accessibility", "p3", map[string]any{"en": "Reach us at {email} with the page and a description of the issue, and we'll get back to you.", "ru": "Напишите нам на {email}, указав страницу и описание проблемы, и мы свяжемся с вами.", "lv": "Sazinieties ar mums {email}, norādot lapu un problēmas aprakstu, un mēs sazināsimies ar jums."}),
+		cb("accessibility", "p3", map[string]any{
+			"en": "Send us a message through the contact form with the page and a description of the issue, and we'll get back to you.",
+			"ru": "Напишите нам через форму обратной связи, указав страницу и описание проблемы, и мы вернёмся к вам.",
+			"lv": "Uzrakstiet mums, izmantojot kontaktformu, norādot lapu un problēmas aprakstu, un mēs jums atbildēsim.",
+		}),
 
 		cb("notFound", "label", map[string]any{"en": "404", "ru": "404", "lv": "404"}),
 		cb("notFound", "title", map[string]any{"en": "Lost your way?", "ru": "Заблудились?", "lv": "Apmaldījāties?"}),
@@ -871,56 +1000,76 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("notFound", "cta", map[string]any{"en": "Back home", "ru": "На главную", "lv": "Atpakaļ uz sākumu"}),
 
 		cb("legal", "privacyTitle", map[string]any{"en": "Privacy policy", "ru": "Политика конфиденциальности", "lv": "Privātuma politika"}),
-		cb("legal", "privacyUpdated", map[string]any{"en": "Last updated August 2026.", "ru": "Последнее обновление: август 2026 г.", "lv": "Pēdējoreiz atjaunināts 2026. gada augustā."}),
+		cb("legal", "privacyUpdated", map[string]any{
+			"en": "Last updated September 2026.",
+			"ru": "Последнее обновление: сентябрь 2026 г.",
+			"lv": "Pēdējoreiz atjaunināts 2026. gada septembrī.",
+		}),
 		cb("legal", "termsTitle", map[string]any{"en": "Terms of service", "ru": "Условия использования", "lv": "Pakalpojumu noteikumi"}),
-		cb("legal", "termsUpdated", map[string]any{"en": "Last updated August 2026.", "ru": "Последнее обновление: август 2026 г.", "lv": "Pēdējoreiz atjaunināts 2026. gada augustā."}),
+		cb("legal", "termsUpdated", map[string]any{
+			"en": "Last updated September 2026.",
+			"ru": "Последнее обновление: сентябрь 2026 г.",
+			"lv": "Pēdējoreiz atjaunināts 2026. gada septembrī.",
+		}),
 		cb("legal", "privacySections", map[string]any{
 			"en": []map[string]string{
-				{"title": "What we collect", "text": "Your name, email, and travel preferences when you register or book, plus basic usage data (pages viewed, device type) to keep the site working well."},
-				{"title": "How we use it", "text": "To process bookings, send trip-related updates, and personalize the tours and destinations we show you. We don't sell your data to third parties."},
-				{"title": "Sharing with partners", "text": "Local guides and accommodation partners only receive the booking details needed to host your trip, never your full account information. Cloudflare (Turnstile, the anti-bot check on our sign-up, contact and newsletter forms) receives the technical data needed to run that check, such as your IP address and browser details, when you submit one of those forms."},
-				{"title": "Your rights", "text": "You can request a copy of your data, ask us to correct it, or delete your account at any time from your profile settings or by contacting us."},
-				{"title": "Cookies", "text": "We use essential cookies to keep you signed in and, only if you accept them in the cookie banner, Google Analytics cookies to understand which pages are useful. Google receives that usage data. See the cookie policy for details. You can disable non-essential cookies in your browser at any time."},
+				{"title": "What we collect", "text": "If you create an account: your name, email address and password (stored hashed), or, if you use Google sign-in, your name, email and Google account ID. We also store your wishlist and, if you use them, your newsletter address and the messages you send through the contact form. We process technical data such as your IP address, browser and the pages you view to run and secure the site."},
+				{"title": "How we use it", "text": "To run your account and wishlist, answer your messages, send the newsletter you subscribed to, keep the site secure and, only with your consent, understand which pages are useful. We don't sell your data."},
+				{"title": "Who receives it", "text": "Service providers that help run the site: our hosting provider, Cloudflare (Turnstile, the anti-bot check on our sign-up, contact and newsletter forms), Google (sign-in if you choose it, and Analytics only if you consent) and CookieYes (the cookie banner). When you choose Book on Viator you go to Viator's website, which has its own privacy policy and may set its own cookies. We do not send Viator your account details; the link only carries our affiliate identifiers so a booking can be credited to us."},
+				{"title": "How long we keep it", "text": "We keep your account data for as long as your account exists. Contact messages and newsletter addresses are kept until you ask us to remove them."},
+				{"title": "Your rights", "text": "You can ask us for a copy of your data, to correct or delete it, to limit or object to its processing, or withdraw consent at any time (for analytics, in the cookie banner). Use the contact form on the Contact page. You can also complain to your national data protection authority."},
+				{"text": "We use essential cookies to keep you signed in and, only if you accept them in the cookie banner, Google Analytics cookies to understand which pages are useful. Google receives that usage data. See the cookie policy for details. You can disable non-essential cookies in your browser at any time.", "title": "Cookies"},
 			},
 			"ru": []map[string]string{
-				{"title": "Что мы собираем", "text": "Ваше имя, адрес электронной почты и предпочтения в поездках при регистрации или бронировании, а также базовые данные об использовании сайта (просмотренные страницы, тип устройства), чтобы сайт работал корректно."},
-				{"title": "Как мы это используем", "text": "Для обработки бронирований, отправки обновлений о поездках и персонализации туров и направлений, которые мы вам показываем. Мы не продаём ваши данные третьим лицам."},
-				{"title": "Обмен с партнёрами", "text": "Местные гиды и партнёры по размещению получают только те данные бронирования, которые нужны для проведения поездки, но никогда полную информацию об аккаунте. Cloudflare (Turnstile, защита от ботов на формах регистрации, обратной связи и подписки) получает технические данные, необходимые для этой проверки, например IP-адрес и сведения о браузере, когда вы отправляете одну из этих форм."},
-				{"title": "Ваши права", "text": "Вы можете запросить копию своих данных, попросить их исправить или удалить аккаунт в любое время через настройки профиля или связавшись с нами."},
-				{"title": "Файлы cookie", "text": "Мы используем обязательные файлы cookie, чтобы сохранять вход в аккаунт, и, только если вы примете их в баннере cookie, аналитические cookie Google Analytics, чтобы понимать, какие страницы полезны. Эти данные об использовании получает Google. Подробности в политике использования cookie. Вы можете в любой момент отключить необязательные cookie в браузере."},
+				{"title": "Что мы собираем", "text": "Если вы создаёте аккаунт: имя, адрес электронной почты и пароль (хранится в виде хеша) или, при входе через Google, имя, электронную почту и идентификатор аккаунта Google. Мы также храним ваше избранное и, если вы ими пользуетесь, адрес для рассылки и сообщения, отправленные через форму обратной связи. Мы обрабатываем технические данные, такие как IP-адрес, браузер и просмотренные страницы, чтобы сайт работал и был защищён."},
+				{"title": "Как мы это используем", "text": "Чтобы работали ваш аккаунт и избранное, отвечать на ваши сообщения, отправлять рассылку, на которую вы подписались, обеспечивать безопасность сайта и, только с вашего согласия, понимать, какие страницы полезны. Мы не продаём ваши данные."},
+				{"title": "Кто получает данные", "text": "Поставщики услуг, которые помогают работать сайту: наш хостинг-провайдер, Cloudflare (Turnstile, защита от ботов в формах регистрации, обратной связи и рассылки), Google (вход, если вы его выбираете, и Analytics только с вашего согласия) и CookieYes (баннер cookie). Когда вы нажимаете «Забронировать на Viator», вы переходите на сайт Viator, у которого своя политика конфиденциальности и, возможно, свои cookie. Мы не передаём Viator данные вашего аккаунта: ссылка содержит только наши партнёрские идентификаторы, чтобы бронирование можно было засчитать нам."},
+				{"title": "Как долго мы храним данные", "text": "Мы храним данные аккаунта, пока он существует. Сообщения из формы обратной связи и адреса для рассылки хранятся, пока вы не попросите их удалить."},
+				{"title": "Ваши права", "text": "Вы можете запросить копию своих данных, их исправление или удаление, ограничение или возражение против обработки, а также в любой момент отозвать согласие (для аналитики это делается в баннере cookie). Напишите нам через форму обратной связи на странице «Контакты». Вы также можете подать жалобу в национальный орган по защите данных."},
+				{"text": "Мы используем обязательные файлы cookie, чтобы сохранять вход в аккаунт, и, только если вы примете их в баннере cookie, аналитические cookie Google Analytics, чтобы понимать, какие страницы полезны. Эти данные об использовании получает Google. Подробности в политике использования cookie. Вы можете в любой момент отключить необязательные cookie в браузере.", "title": "Файлы cookie"},
 			},
 			"lv": []map[string]string{
-				{"title": "Ko mēs apkopojam", "text": "Jūsu vārdu, e-pastu un ceļojumu preferences, kad reģistrējaties vai veicat rezervāciju, kā arī pamata lietošanas datus (apskatītās lapas, ierīces veids), lai vietne darbotos labi."},
-				{"title": "Kā mēs to izmantojam", "text": "Lai apstrādātu rezervācijas, sūtītu ar ceļojumu saistītus jaunumus un personalizētu jums rādītās tūres un galamērķus. Mēs nepārdodam jūsu datus trešajām pusēm."},
-				{"title": "Kopīgošana ar partneriem", "text": "Vietējie gidi un izmitināšanas partneri saņem tikai to rezervācijas informāciju, kas nepieciešama jūsu ceļojuma nodrošināšanai, nekad pilnu konta informāciju. Cloudflare (Turnstile, robotu pārbaude mūsu reģistrācijas, saziņas un abonēšanas veidlapās) saņem tehniskos datus, kas nepieciešami šīs pārbaudes veikšanai, piemēram, jūsu IP adresi un pārlūka informāciju, kad iesniedzat kādu no šīm veidlapām."},
-				{"title": "Jūsu tiesības", "text": "Jūs jebkurā laikā varat pieprasīt savu datu kopiju, lūgt tos labot vai dzēst savu kontu profila iestatījumos vai sazinoties ar mums."},
-				{"title": "Sīkfaili", "text": "Mēs izmantojam nepieciešamos sīkfailus, lai jūs paliktu pieteicies, un tikai tad, ja tos pieņemat sīkfailu baneri, Google Analytics sīkfailus, lai saprastu, kuras lapas ir noderīgas. Šos lietošanas datus saņem Google. Sīkāku informāciju skatiet sīkfailu politikā. Jūs jebkurā laikā varat atspējot nebūtiskos sīkfailus savā pārlūkā."},
+				{"title": "Ko mēs vācam", "text": "Ja izveidojat kontu: vārdu, e-pasta adresi un paroli (glabājas kā jaucējkods) vai, ja izmantojat Google pieteikšanos, vārdu, e-pastu un Google konta ID. Mēs glabājam arī jūsu izlasi un, ja tos izmantojat, jūsu jaunumu e-pastu un ziņojumus, ko sūtāt caur kontaktformu. Mēs apstrādājam tehniskos datus, piemēram, IP adresi, pārlūku un skatītās lapas, lai vietne darbotos un būtu droša."},
+				{"title": "Kā mēs to izmantojam", "text": "Lai darbotos jūsu konts un izlase, lai atbildētu uz jūsu ziņojumiem, sūtītu jaunumus, uz kuriem esat abonējuši, nodrošinātu vietnes drošību un, tikai ar jūsu piekrišanu, saprastu, kuras lapas ir noderīgas. Mēs nepārdodam jūsu datus."},
+				{"title": "Kas saņem datus", "text": "Pakalpojumu sniedzēji, kas palīdz vietnei darboties: mūsu hostinga sniedzējs, Cloudflare (Turnstile, robotu pārbaude reģistrācijas, kontakta un jaunumu formās), Google (pieteikšanās, ja to izvēlaties, un Analytics tikai ar jūsu piekrišanu) un CookieYes (sīkdatņu baneris). Kad izvēlaties “Rezervēt Viator”, jūs nonākat Viator vietnē, kurai ir sava privātuma politika un, iespējams, savas sīkdatnes. Mēs nenododam Viator jūsu konta datus: saite satur tikai mūsu partnera identifikatorus, lai rezervāciju varētu ieskaitīt mums."},
+				{"title": "Cik ilgi mēs glabājam datus", "text": "Konta datus glabājam, kamēr konts pastāv. Kontaktformas ziņojumus un jaunumu e-pastus glabājam, līdz lūdzat tos dzēst."},
+				{"title": "Jūsu tiesības", "text": "Jūs varat pieprasīt savu datu kopiju, to labošanu vai dzēšanu, apstrādes ierobežošanu vai iebilst pret to, kā arī jebkurā laikā atsaukt piekrišanu (analītikai to dara sīkdatņu baneri). Rakstiet mums, izmantojot kontaktformu lapā “Kontakti”. Varat arī iesniegt sūdzību savā valsts datu aizsardzības iestādē."},
+				{"text": "Mēs izmantojam nepieciešamos sīkfailus, lai jūs paliktu pieteicies, un tikai tad, ja tos pieņemat sīkfailu baneri, Google Analytics sīkfailus, lai saprastu, kuras lapas ir noderīgas. Šos lietošanas datus saņem Google. Sīkāku informāciju skatiet sīkfailu politikā. Jūs jebkurā laikā varat atspējot nebūtiskos sīkfailus savā pārlūkā.", "title": "Sīkfaili"},
 			},
 		}),
 		cb("legal", "termsSections", map[string]any{
 			"en": []map[string]string{
-				{"title": "Bookings", "text": "A booking is confirmed once your deposit is received. Prices are per person and may change until the deposit is paid, but are locked in after confirmation."},
-				{"title": "Payments", "text": "The remaining balance is due 30 days before departure unless stated otherwise. We accept major cards; payments are processed by PCI-compliant third parties."},
-				{"title": "Cancellations & changes", "text": "Refund amounts depend on how close to departure you cancel. See our Cancellation options page for the exact windows."},
-				{"title": "Traveler conduct", "text": "Travelers are expected to follow guide instructions and local laws. We reserve the right to remove a traveler from a trip without refund for unsafe or disruptive behavior."},
-				{"title": "Liability", "text": "We work with vetted local operators but aren't liable for delays, weather, or third-party service disruptions outside our control. Travel insurance is strongly recommended."},
-				{"title": "Changes to these terms", "text": "We may update these terms occasionally; the version in effect at the time of your booking applies to that trip."},
+				{"title": "About this site", "text": "Farhaven is an independent information website that lists tours and experiences and links to Viator, where they can be booked. Farhaven is not a travel agency, tour operator or seller of travel services, and it does not organise, sell or run any tour."},
+				{"title": "Bookings and payments", "text": "Choosing Book on Viator takes you to Viator's website. The booking, the payment, the confirmation and any refund are between you and Viator and the tour operator, under Viator's terms. Farhaven never receives your payment or card details and is not a party to that contract."},
+				{"title": "Affiliate links", "text": "Links to Viator contain our affiliate identifiers. If you book, Viator may pay us a commission at no extra cost to you. This does not change the price you pay or which tours we list."},
+				{"title": "Prices, availability and content", "text": "Prices, durations, photos, descriptions and ratings come from Viator and are shown for information only. They can change or be out of date. The price and availability on Viator's page when you book are the ones that apply."},
+				{"title": "Cancellations and refunds", "text": "Cancellations, changes and refunds are handled by Viator and the tour operator under the policy shown on Viator before you pay. Farhaven cannot cancel, change or refund a booking."},
+				{"title": "Your account", "text": "You can create an account to save tours to a wishlist. Keep your login details secure, give accurate information, and do not misuse the site, for example by scraping it, overloading it or trying to break into it."},
+				{"title": "Third-party content and links", "text": "Hotels, maps, city descriptions and links come from third parties such as Booking.com and Wikipedia. Those sites are outside our control and have their own terms."},
+				{"title": "Liability", "text": "The site is provided as it is. To the extent the law allows, Farhaven is not liable for the tours, the operators, Viator or other third-party sites, or for decisions you make based on what is shown here. Nothing in these terms limits liability that cannot be limited by law."},
+				{"title": "Changes to these terms", "text": "We may update these terms from time to time. The version shown here, with the date above, is the one that applies."},
 			},
 			"ru": []map[string]string{
-				{"title": "Бронирования", "text": "Бронирование подтверждается после получения депозита. Цены указаны за человека и могут меняться до внесения депозита, но фиксируются после подтверждения."},
-				{"title": "Платежи", "text": "Оставшаяся сумма подлежит оплате за 30 дней до отправления, если не указано иное. Мы принимаем основные карты; платежи обрабатываются третьими сторонами, соответствующими стандарту PCI."},
-				{"title": "Отмены и изменения", "text": "Сумма возврата зависит от того, как близко к отправлению вы отменяете поездку. Точные сроки смотрите на странице «Условия отмены»."},
-				{"title": "Поведение путешественников", "text": "От путешественников ожидается соблюдение указаний гида и местных законов. Мы оставляем за собой право удалить путешественника из поездки без возврата средств за небезопасное или деструктивное поведение."},
-				{"title": "Ответственность", "text": "Мы работаем с проверенными местными операторами, но не несём ответственности за задержки, погодные условия или сбои услуг третьих сторон вне нашего контроля. Настоятельно рекомендуем оформить страховку."},
-				{"title": "Изменения условий", "text": "Мы можем время от времени обновлять эти условия; к вашей поездке применяется версия, действовавшая на момент бронирования."},
+				{"title": "О сайте", "text": "Farhaven - независимый информационный сайт, который показывает туры и экскурсии и ведёт на Viator, где их можно забронировать. Farhaven не является турагентством, туроператором или продавцом туристических услуг и не организует, не продаёт и не проводит никакие туры."},
+				{"title": "Бронирование и оплата", "text": "Кнопка «Забронировать на Viator» ведёт на сайт Viator. Бронирование, оплата, подтверждение и любые возвраты - это отношения между вами, Viator и организатором тура на условиях Viator. Farhaven никогда не получает ваш платёж или данные карты и не является стороной этого договора."},
+				{"title": "Партнёрские ссылки", "text": "Ссылки на Viator содержат наши партнёрские идентификаторы. Если вы забронируете тур, Viator может выплатить нам комиссию без дополнительных затрат для вас. Это не меняет цену, которую вы платите, и не влияет на то, какие туры мы показываем."},
+				{"title": "Цены, наличие мест и содержимое", "text": "Цены, длительность, фотографии, описания и рейтинги берутся у Viator и показываются только для информации. Они могут измениться или устареть. Действуют цена и наличие мест на странице Viator в момент бронирования."},
+				{"title": "Отмена и возврат", "text": "Отменой, изменениями и возвратами занимаются Viator и организатор тура по правилам, указанным на Viator до оплаты. Farhaven не может отменить или изменить бронирование, а также вернуть деньги."},
+				{"title": "Ваш аккаунт", "text": "Вы можете создать аккаунт, чтобы сохранять туры в избранное. Храните данные для входа в безопасности, указывайте достоверную информацию и не злоупотребляйте сайтом: например, не парсите его, не перегружайте и не пытайтесь взломать."},
+				{"title": "Материалы и ссылки третьих сторон", "text": "Отели, карты, описания городов и ссылки берутся у третьих сторон, например Booking.com и Википедии. Эти сайты нам неподконтрольны и имеют собственные условия."},
+				{"title": "Ответственность", "text": "Сайт предоставляется «как есть». В пределах, разрешённых законом, Farhaven не отвечает за туры, организаторов, Viator и другие сторонние сайты, а также за решения, принятые на основе показанной здесь информации. Ничто в этих условиях не ограничивает ответственность, которую нельзя ограничить по закону."},
+				{"title": "Изменения условий", "text": "Мы можем время от времени обновлять эти условия. Действует версия, показанная здесь, с датой вверху страницы."},
 			},
 			"lv": []map[string]string{
-				{"title": "Rezervācijas", "text": "Rezervācija tiek apstiprināta pēc depozīta saņemšanas. Cenas ir norādītas par personu un var mainīties līdz depozīta samaksai, taču tiek fiksētas pēc apstiprināšanas."},
-				{"title": "Maksājumi", "text": "Atlikusī summa jāsamaksā 30 dienas pirms izbraukšanas, ja vien nav norādīts citādi. Mēs pieņemam galvenās kartes; maksājumus apstrādā PCI standartam atbilstošas trešās puses."},
-				{"title": "Atcelšana un izmaiņas", "text": "Atmaksas summa ir atkarīga no tā, cik tuvu izbraukšanai jūs atceļat. Precīzus termiņus skatiet lapā «Atcelšanas nosacījumi»."},
-				{"title": "Ceļotāju uzvedība", "text": "No ceļotājiem tiek gaidīts, ka viņi ievēros gida norādījumus un vietējos likumus. Mēs paturam tiesības izraidīt ceļotāju no ceļojuma bez atmaksas par nedrošu vai traucējošu uzvedību."},
-				{"title": "Atbildība", "text": "Mēs sadarbojamies ar pārbaudītiem vietējiem operatoriem, taču neesam atbildīgi par kavējumiem, laikapstākļiem vai trešo pušu pakalpojumu traucējumiem, kas ir ārpus mūsu kontroles. Ļoti iesakām ceļojumu apdrošināšanu."},
-				{"title": "Šo noteikumu izmaiņas", "text": "Mēs laiku pa laikam varam atjaunināt šos noteikumus; jūsu ceļojumam attiecas versija, kas bija spēkā rezervēšanas brīdī."},
+				{"title": "Par šo vietni", "text": "Farhaven ir neatkarīga informatīva vietne, kas parāda tūres un pieredzes un novirza uz Viator, kur tās var rezervēt. Farhaven nav tūrisma aģentūra, tūroperators vai tūrisma pakalpojumu pārdevējs, un tā neorganizē, nepārdod un nevada nevienu tūri."},
+				{"title": "Rezervācijas un maksājumi", "text": "Izvēloties “Rezervēt Viator”, jūs nonākat Viator vietnē. Rezervācija, maksājums, apstiprinājums un jebkāda atmaksa ir attiecības starp jums, Viator un tūres organizatoru saskaņā ar Viator noteikumiem. Farhaven nekad nesaņem jūsu maksājumu vai kartes datus un nav šī līguma puse."},
+				{"title": "Partneru saites", "text": "Saites uz Viator satur mūsu partnera identifikatorus. Ja rezervējat, Viator var izmaksāt mums komisiju bez papildu izmaksām jums. Tas nemaina cenu, ko maksājat, un neietekmē to, kuras tūres mēs rādām."},
+				{"title": "Cenas, pieejamība un saturs", "text": "Cenas, ilgums, fotogrāfijas, apraksti un vērtējumi nāk no Viator un tiek rādīti tikai informācijai. Tie var mainīties vai novecot. Ir spēkā cena un pieejamība Viator lapā rezervēšanas brīdī."},
+				{"title": "Atcelšana un atmaksa", "text": "Atcelšanu, izmaiņas un atmaksu kārto Viator un tūres organizators saskaņā ar noteikumiem, kas norādīti Viator pirms maksājuma. Farhaven nevar atcelt vai mainīt rezervāciju, kā arī atmaksāt naudu."},
+				{"title": "Jūsu konts", "text": "Varat izveidot kontu, lai saglabātu tūres izlasē. Glabājiet pieteikšanās datus drošībā, norādiet patiesu informāciju un nelietojiet vietni ļaunprātīgi, piemēram, neskrāpējiet to, nepārslogojiet un nemēģiniet uzlauzt."},
+				{"title": "Trešo pušu saturs un saites", "text": "Viesnīcas, kartes, pilsētu apraksti un saites nāk no trešajām pusēm, piemēram, Booking.com un Vikipēdijas. Šīs vietnes ir ārpus mūsu kontroles un tām ir savi noteikumi."},
+				{"title": "Atbildība", "text": "Vietne tiek sniegta “tāda, kāda tā ir”. Likuma pieļautajā apmērā Farhaven nav atbildīga par tūrēm, organizatoriem, Viator vai citām trešo pušu vietnēm, kā arī par lēmumiem, ko pieņemat, balstoties uz šeit rādīto informāciju. Nekas šajos noteikumos neierobežo atbildību, ko nevar ierobežot ar likumu."},
+				{"title": "Noteikumu izmaiņas", "text": "Mēs varam laiku pa laikam atjaunināt šos noteikumus. Ir spēkā šeit redzamā versija ar datumu lapas augšdaļā."},
 			},
 		}),
 		cb("legal", "cookiesTitle", map[string]any{"en": "Cookie policy", "ru": "Политика использования cookie", "lv": "Sīkfailu politika"}),
@@ -968,25 +1117,130 @@ func seedContentBlocks(db *gorm.DB) error {
 		}),
 		cb("sitemap", "sections", map[string]any{
 			"en": []map[string]any{
-				{"title": "Explore", "links": []map[string]string{{"label": "Home", "href": "/"}, {"label": "Destinations", "href": "/destinations"}, {"label": "Journal", "href": "/journal"}}},
-				{"title": "Company", "links": []map[string]string{{"label": "About us", "href": "/about"}, {"label": "Contact", "href": "/contact"}}},
-				{"title": "Support", "links": []map[string]string{{"label": "Help center", "href": "/help"}, {"label": "Cancellation options", "href": "/cancellations"}, {"label": "Trust & safety", "href": "/trust-safety"}}},
-				{"title": "Legal", "links": []map[string]string{{"label": "Privacy policy", "href": "/privacy"}, {"label": "Terms of service", "href": "/terms"}, {"label": "Cookie policy", "href": "/cookies"}, {"label": "Accessibility", "href": "/accessibility"}}},
-				{"title": "Account", "links": []map[string]string{{"label": "Log in", "href": "/login"}, {"label": "Register", "href": "/register"}, {"label": "Profile", "href": "/profile"}}},
+				{
+					"title": "Explore",
+					"links": []map[string]string{
+						{"href": "/", "label": "Home"},
+						{"href": "/destinations", "label": "Destinations"},
+						{"href": "/journal", "label": "Journal"},
+					},
+				},
+				{
+					"title": "About",
+					"links": []map[string]string{
+						{"href": "/about", "label": "About us"},
+						{"href": "/contact", "label": "Contact"},
+					},
+				},
+				{
+					"title": "Support",
+					"links": []map[string]string{
+						{"href": "/help", "label": "Help center"},
+						{"href": "/cancellations", "label": "Cancellations & refunds"},
+						{"href": "/trust-safety", "label": "How this site works"},
+					},
+				},
+				{
+					"title": "Legal",
+					"links": []map[string]string{
+						{"href": "/privacy", "label": "Privacy policy"},
+						{"href": "/terms", "label": "Terms of service"},
+						{"href": "/cookies", "label": "Cookie policy"},
+						{"href": "/accessibility", "label": "Accessibility"},
+					},
+				},
+				{
+					"title": "Account",
+					"links": []map[string]string{
+						{"href": "/login", "label": "Log in"},
+						{"href": "/register", "label": "Register"},
+						{"href": "/profile", "label": "Profile"},
+					},
+				},
 			},
 			"ru": []map[string]any{
-				{"title": "Навигация", "links": []map[string]string{{"label": "Главная", "href": "/"}, {"label": "Направления", "href": "/destinations"}, {"label": "Журнал", "href": "/journal"}}},
-				{"title": "Компания", "links": []map[string]string{{"label": "О нас", "href": "/about"}, {"label": "Контакты", "href": "/contact"}}},
-				{"title": "Поддержка", "links": []map[string]string{{"label": "Центр помощи", "href": "/help"}, {"label": "Условия отмены", "href": "/cancellations"}, {"label": "Доверие и безопасность", "href": "/trust-safety"}}},
-				{"title": "Правовая информация", "links": []map[string]string{{"label": "Политика конфиденциальности", "href": "/privacy"}, {"label": "Условия использования", "href": "/terms"}, {"label": "Политика cookie", "href": "/cookies"}, {"label": "Доступность", "href": "/accessibility"}}},
-				{"title": "Аккаунт", "links": []map[string]string{{"label": "Войти", "href": "/login"}, {"label": "Регистрация", "href": "/register"}, {"label": "Профиль", "href": "/profile"}}},
+				{
+					"title": "Навигация",
+					"links": []map[string]string{
+						{"href": "/", "label": "Главная"},
+						{"href": "/destinations", "label": "Направления"},
+						{"href": "/journal", "label": "Журнал"},
+					},
+				},
+				{
+					"title": "О сайте",
+					"links": []map[string]string{
+						{"href": "/about", "label": "О нас"},
+						{"href": "/contact", "label": "Контакты"},
+					},
+				},
+				{
+					"title": "Поддержка",
+					"links": []map[string]string{
+						{"href": "/help", "label": "Центр помощи"},
+						{"href": "/cancellations", "label": "Отмена и возврат"},
+						{"href": "/trust-safety", "label": "Как работает сайт"},
+					},
+				},
+				{
+					"title": "Правовая информация",
+					"links": []map[string]string{
+						{"href": "/privacy", "label": "Политика конфиденциальности"},
+						{"href": "/terms", "label": "Условия использования"},
+						{"href": "/cookies", "label": "Политика cookie"},
+						{"href": "/accessibility", "label": "Доступность"},
+					},
+				},
+				{
+					"title": "Аккаунт",
+					"links": []map[string]string{
+						{"href": "/login", "label": "Войти"},
+						{"href": "/register", "label": "Регистрация"},
+						{"href": "/profile", "label": "Профиль"},
+					},
+				},
 			},
 			"lv": []map[string]any{
-				{"title": "Pārlūkot", "links": []map[string]string{{"label": "Sākums", "href": "/"}, {"label": "Galamērķi", "href": "/destinations"}, {"label": "Žurnāls", "href": "/journal"}}},
-				{"title": "Uzņēmums", "links": []map[string]string{{"label": "Par mums", "href": "/about"}, {"label": "Kontakti", "href": "/contact"}}},
-				{"title": "Atbalsts", "links": []map[string]string{{"label": "Palīdzības centrs", "href": "/help"}, {"label": "Atcelšanas nosacījumi", "href": "/cancellations"}, {"label": "Uzticamība un drošība", "href": "/trust-safety"}}},
-				{"title": "Juridiskā informācija", "links": []map[string]string{{"label": "Privātuma politika", "href": "/privacy"}, {"label": "Pakalpojumu noteikumi", "href": "/terms"}, {"label": "Sīkfailu politika", "href": "/cookies"}, {"label": "Piekļūstamība", "href": "/accessibility"}}},
-				{"title": "Konts", "links": []map[string]string{{"label": "Pieteikties", "href": "/login"}, {"label": "Reģistrēties", "href": "/register"}, {"label": "Profils", "href": "/profile"}}},
+				{
+					"title": "Pārlūkot",
+					"links": []map[string]string{
+						{"href": "/", "label": "Sākums"},
+						{"href": "/destinations", "label": "Galamērķi"},
+						{"href": "/journal", "label": "Žurnāls"},
+					},
+				},
+				{
+					"title": "Par vietni",
+					"links": []map[string]string{
+						{"href": "/about", "label": "Par mums"},
+						{"href": "/contact", "label": "Kontakti"},
+					},
+				},
+				{
+					"title": "Atbalsts",
+					"links": []map[string]string{
+						{"href": "/help", "label": "Palīdzības centrs"},
+						{"href": "/cancellations", "label": "Atcelšana un atmaksa"},
+						{"href": "/trust-safety", "label": "Kā darbojas vietne"},
+					},
+				},
+				{
+					"title": "Juridiskā informācija",
+					"links": []map[string]string{
+						{"href": "/privacy", "label": "Privātuma politika"},
+						{"href": "/terms", "label": "Pakalpojumu noteikumi"},
+						{"href": "/cookies", "label": "Sīkfailu politika"},
+						{"href": "/accessibility", "label": "Piekļūstamība"},
+					},
+				},
+				{
+					"title": "Konts",
+					"links": []map[string]string{
+						{"href": "/login", "label": "Pieteikties"},
+						{"href": "/register", "label": "Reģistrēties"},
+						{"href": "/profile", "label": "Profils"},
+					},
+				},
 			},
 		}),
 
@@ -1020,34 +1274,41 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("profile", "wishlistTitle", map[string]any{"en": "Wishlist", "ru": "Избранное", "lv": "Vēlmju saraksts"}),
 		cb("profile", "wishlistEmpty", map[string]any{"en": "Nothing saved yet. Tap the heart on any tour to add it here.", "ru": "Пока ничего не сохранено. Нажмите на сердечко у любого тура, чтобы добавить его сюда.", "lv": "Vēl nekas nav saglabāts. Pieskarieties sirsniņai pie jebkuras tūres, lai pievienotu to šeit."}),
 		cb("profile", "wishlistEmptyCta", map[string]any{"en": "Browse tours", "ru": "Смотреть туры", "lv": "Pārlūkot tūres"}),
-		cb("profile", "tripsTitle", map[string]any{"en": "Tours you've been on", "ru": "Туры, в которых вы побывали", "lv": "Tūres, kurās esat bijis"}),
-		cb("profile", "tripsEmpty", map[string]any{"en": "No trips on record yet.", "ru": "Пока нет поездок в истории.", "lv": "Vēl nav reģistrētu ceļojumu."}),
-		cb("profile", "tripsEmptyCta", map[string]any{"en": "Explore destinations", "ru": "Смотреть направления", "lv": "Pārlūkot galamērķus"}),
-		cb("profile", "visitedOn", map[string]any{"en": "Visited {date}", "ru": "Посещено {date}", "lv": "Apmeklēts {date}"}),
 		cb("profile", "wishlistSave", map[string]any{"en": "Save to wishlist", "ru": "Добавить в избранное", "lv": "Saglabāt vēlmju sarakstā"}),
 		cb("profile", "wishlistRemove", map[string]any{"en": "Remove from wishlist", "ru": "Удалить из избранного", "lv": "Noņemt no vēlmju saraksta"}),
-		cb("profile", "bookingsTitle", map[string]any{"en": "Your bookings", "ru": "Ваши бронирования", "lv": "Jūsu rezervācijas"}),
-		cb("profile", "bookingsEmpty", map[string]any{"en": "No trips booked yet. Reserve a spot and it'll show up here.", "ru": "Пока нет забронированных поездок. Забронируйте место, и оно появится здесь.", "lv": "Vēl nav rezervētu ceļojumu. Rezervējiet vietu, un tā parādīsies šeit."}),
-		cb("profile", "bookingsEmptyCta", map[string]any{"en": "Find a trip", "ru": "Найти поездку", "lv": "Atrast ceļojumu"}),
-		cb("profile", "bookingDeparts", map[string]any{"en": "Departs {date}", "ru": "Отправление {date}", "lv": "Izbraukšana {date}"}),
-		cb("profile", "bookingTravelers", map[string]any{
-			"en": "{count, plural, one {# traveler} other {# travelers}}",
-			"ru": "{count, plural, one {# путешественник} few {# путешественника} many {# путешественников} other {# путешественников}}",
-			"lv": "{count, plural, zero {# ceļotāju} one {# ceļotājs} other {# ceļotāji}}",
-		}),
-		cb("profile", "bookingTotal", map[string]any{"en": "{total} total", "ru": "Итого {total}", "lv": "Kopā {total}"}),
-		cb("profile", "bookingStatusPending", map[string]any{"en": "Pending", "ru": "В ожидании", "lv": "Gaida"}),
-		cb("profile", "bookingStatusConfirmed", map[string]any{"en": "Confirmed", "ru": "Подтверждено", "lv": "Apstiprināts"}),
-		cb("profile", "bookingStatusCancelled", map[string]any{"en": "Cancelled", "ru": "Отменено", "lv": "Atcelts"}),
-		cb("profile", "bookingCancel", map[string]any{"en": "Cancel booking", "ru": "Отменить бронирование", "lv": "Atcelt rezervāciju"}),
-		cb("profile", "bookingCancelConfirm", map[string]any{"en": "Confirm cancel", "ru": "Подтвердить отмену", "lv": "Apstiprināt atcelšanu"}),
-		cb("profile", "bookingCancelKeep", map[string]any{"en": "Keep it", "ru": "Оставить", "lv": "Paturēt"}),
-		cb("profile", "bookingCancelled", map[string]any{"en": "Booking cancelled", "ru": "Бронирование отменено", "lv": "Rezervācija atcelta"}),
-		cb("profile", "bookingCancelError", map[string]any{"en": "Could not cancel your booking", "ru": "Не удалось отменить бронирование", "lv": "Neizdevās atcelt rezervāciju"}),
 	}
 
-	return db.Clauses(clause.OnConflict{
+	if err := db.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "namespace"}, {Name: "key"}},
 		DoUpdates: clause.AssignmentColumns([]string{"value", "updated_at"}),
-	}).Create(&blocks).Error
+	}).Create(&blocks).Error; err != nil {
+		return err
+	}
+	// Upserting never removes rows, so copy the site no longer carries would
+	// keep being served by /messages until it is deleted here.
+	for _, k := range obsoleteBlocks {
+		if err := db.Where(map[string]any{"namespace": k[0], "key": k[1]}).Delete(&models.ContentBlock{}).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// obsoleteBlocks are keys removed when Farhaven stopped presenting itself as a
+// seller: the internal booking flow, the fake testimonials and company stats,
+// and the "free cancellation / pay later" promises.
+var obsoleteBlocks = [][2]string{
+	{"home", "newExperiences"}, {"home", "newBadge"}, {"home", "testimonialsTitle"}, {"home", "testimonials"},
+	{"forms", "bookingInterest"}, {"forms", "change"},
+	{"tour", "reserve"}, {"tour", "notChargedYet"}, {"tour", "freeCancellation"}, {"tour", "payLater"},
+	{"tour", "bookingConfirmedTitle"}, {"tour", "bookingConfirmedBody"}, {"tour", "bookingConfirmedTotal"},
+	{"tour", "bookingError"}, {"tour", "startDateLabel"}, {"tour", "travelersLabel"},
+	{"tour", "factCancellation"}, {"tour", "valCancellation"}, {"tour", "factLanguages"}, {"tour", "valLanguages"},
+	{"tour", "verifiedOnly"},
+	{"profile", "bookingCancel"}, {"profile", "bookingCancelConfirm"}, {"profile", "bookingCancelError"},
+	{"profile", "bookingCancelKeep"}, {"profile", "bookingCancelled"}, {"profile", "bookingDeparts"},
+	{"profile", "bookingStatusCancelled"}, {"profile", "bookingStatusConfirmed"}, {"profile", "bookingStatusPending"},
+	{"profile", "bookingTotal"}, {"profile", "bookingTravelers"}, {"profile", "bookingsEmpty"},
+	{"profile", "bookingsEmptyCta"}, {"profile", "bookingsTitle"},
+	{"profile", "tripsEmpty"}, {"profile", "tripsEmptyCta"}, {"profile", "tripsTitle"}, {"profile", "visitedOn"},
 }
