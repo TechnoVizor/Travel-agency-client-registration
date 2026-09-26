@@ -9,11 +9,13 @@ itself is destroyed."
 
 `deploy/backup-db.sh`: dumps `travel_agency` from the running
 `travel-agency-db-1` container (`pg_dump` inside the container, so it always
-matches the server's own Postgres version), gzips it into
-`deploy/backups/travel_agency-<UTC timestamp>.sql.gz`, then deletes all but
-the newest `$KEEP` dumps (default 14 — matches a nightly cadence to two
-weeks of history). `deploy/backups/` is gitignored — dumps contain real
-client data and never belong in the repo.
+matches the server's own Postgres version), checks the dump
+ended cleanly, gzips it into `deploy/backups/travel_agency-<UTC timestamp>.sql.gz`,
+then deletes all but the newest `$KEEP` dumps (default 14 — matches a nightly
+cadence to two weeks of history). A failed or cut-off dump exits non-zero and
+leaves the existing dumps alone (no rotation happens before a good dump
+exists). `deploy/backups/` is gitignored — dumps contain real client data and
+never belong in the repo.
 
 ## Install (on the VPS, one-time)
 
@@ -32,6 +34,12 @@ add:
 (Adjust `KEEP=<n>` as an env prefix on that line if 14 days isn't the right
 retention.)
 
+Weekly proof that the newest dump restores (Sunday 04:00), same crontab:
+
+```
+0 4 * * 0 cd /path/to/travel-agency-project && ./deploy/verify-backup.sh >> /var/log/farhaven-backup.log 2>&1
+```
+
 ## Restore
 
 ```
@@ -46,17 +54,15 @@ restore takes; `web`'s own pages that don't call the API are unaffected).
 
 ## Verifying a backup is restorable
 
-Dumps aren't verified automatically. Periodically (e.g. before a risky
-migration), sanity-check the newest one against a scratch database:
-
 ```
-gunzip -c deploy/backups/travel_agency-<timestamp>.sql.gz | \
-  docker run --rm -i -e POSTGRES_PASSWORD=x postgres:16-alpine \
-  sh -c 'pg_ctlcluster... '  # or just restore into a throwaway local Postgres
+./deploy/verify-backup.sh [deploy/backups/travel_agency-<timestamp>.sql.gz]
 ```
 
-(No automated verify job exists yet — this is a manual step, call it out if
-picked up as follow-up work.)
+Defaults to the newest dump. Loads it into a throwaway `postgres:16-alpine`
+container (the real DB is never touched), then prints the table, tour and
+client counts and exits non-zero if the schema or the seeded tours did not come
+back. Takes about 10 seconds. A backup that was never restored is only a hope,
+so it is also on the weekly cron above.
 
 ## Known gap
 
