@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/ui/reveal";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { HotelCard } from "@/components/tours/hotel-card";
+import { HotelGrid } from "@/components/tours/hotel-grid";
 import { getCityHotels, getCitySummary } from "@/lib/catalog";
 import { hotelPhoto } from "@/lib/hotel-photos";
 
@@ -105,11 +106,11 @@ async function CityHotels({ city }: { city: string }) {
         <h2 className="text-2xl font-bold tracking-tight text-ink">
           <TextReveal text={t("whereToStay")} />
         </h2>
-        <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <HotelGrid>
           {hotels.map((hotel, i) => (
             <HotelCard key={hotel.hotelId} hotel={hotel} photo={hotelPhoto(city, i)} />
           ))}
-        </div>
+        </HotelGrid>
         {searchUrl && (
           <a
             href={searchUrl}

@@ -461,6 +461,7 @@ func seedContentBlocks(db *gorm.DB) error {
 		cb("tour", "downloadPdf", map[string]any{"en": "Download trip PDF", "ru": "Скачать PDF поездки", "lv": "Lejupielādēt ceļojuma PDF"}),
 		cb("tour", "whereToStay", map[string]any{"en": "Where to stay", "ru": "Где остановиться", "lv": "Kur apmesties"}),
 		cb("tour", "moreHotelsOnBooking", map[string]any{"en": "See more hotels on Booking.com", "ru": "Больше отелей на Booking.com", "lv": "Vairāk viesnīcu vietnē Booking.com"}),
+		cb("tour", "showAllHotels", map[string]any{"en": "Show all {count} hotels", "ru": "Показать все отели ({count})", "lv": "Rādīt visas viesnīcas ({count})"}),
 		cb("tour", "factDuration", map[string]any{"en": "Duration", "ru": "Длительность", "lv": "Ilgums"}),
 		cb("tour", "factGroup", map[string]any{"en": "Group", "ru": "Группа", "lv": "Grupa"}),
 		cb("tour", "factLanguages", map[string]any{"en": "Languages", "ru": "Языки", "lv": "Valodas"}),

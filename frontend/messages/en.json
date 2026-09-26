@@ -921,6 +921,7 @@
     "reviewTooShort": "Add a few words about the trip.",
     "reviews": "Reviews",
     "reviewsCount": "{count, plural, one {# review} other {# reviews}}",
+    "showAllHotels": "Show all {count} hotels",
     "showMoreReviews": "Show {count} more reviews",
     "showOriginal": "Show original",
     "showTranslation": "Show translation",
