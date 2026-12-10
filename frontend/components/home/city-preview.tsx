@@ -72,6 +72,9 @@ export function CityPreview({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={summary.thumbnailUrl}
+                    // Same as city-sections.tsx: a credential-less CORS fetch
+                    // makes the browser drop Wikimedia's cookies.
+                    crossOrigin="anonymous"
                     alt=""
                     className="h-32 w-full object-cover"
                   />
