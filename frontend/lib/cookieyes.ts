@@ -27,11 +27,13 @@ export function hasAnalyticsConsent(): boolean {
   return window.getCkyConsent?.()?.categories?.analytics === true;
 }
 
+// CookieYes dispatches both events on `document` and they do not bubble, so a
+// listener on `window` is never called.
 export function subscribeCookieyesConsent(onChange: () => void) {
-  window.addEventListener("cookieyes_consent_update", onChange);
-  window.addEventListener("cookieyes_banner_load", onChange);
+  document.addEventListener("cookieyes_consent_update", onChange);
+  document.addEventListener("cookieyes_banner_load", onChange);
   return () => {
-    window.removeEventListener("cookieyes_consent_update", onChange);
-    window.removeEventListener("cookieyes_banner_load", onChange);
+    document.removeEventListener("cookieyes_consent_update", onChange);
+    document.removeEventListener("cookieyes_banner_load", onChange);
   };
 }
