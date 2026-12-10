@@ -432,8 +432,24 @@
 .cky-btn-close {
   color: var(--ink) !important;
 }
-.cky-notice-des {
+.cky-notice-des,
+.cky-preference-content-wrapper,
+.cky-preference-content-wrapper p {
   color: var(--ink-body) !important;
+}
+/* The per-category cookie list sits on CookieYes' own light grey box. */
+.cky-audit-table {
+  background: var(--surface-soft) !important;
+  color: var(--ink) !important;
+}
+.cky-cookie-des-table {
+  border-color: var(--hairline) !important;
+}
+.cky-accordion-chevron i::before {
+  border-color: var(--ink-muted) !important;
+}
+[data-cky-tag$="powered-by"] {
+  color: var(--ink-muted) !important;
 }
 .cky-always-active {
   color: var(--ink-muted) !important;
@@ -470,4 +486,9 @@
 .cky-modal .cky-switch input:checked {
   background-color: var(--ink) !important;
   border-color: var(--ink) !important;
+}
+/* Their knob is always white, which disappears on the light track in dark mode. */
+.cky-consent-container .cky-switch input:checked::before,
+.cky-modal .cky-switch input:checked::before {
+  background-color: var(--canvas) !important;
 }
