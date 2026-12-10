@@ -19,11 +19,13 @@
 
 services:
   db:
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports: !reset []
 
   api:
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgres://travel:${POSTGRES_PASSWORD}@db:5432/travel_agency?sslmode=disable
       APP_ENV: production
@@ -37,6 +39,7 @@ services:
     ports: !reset []
 
   admin:
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgres://travel:${POSTGRES_PASSWORD}@db:5432/travel_agency?sslmode=disable
       PGPASSWORD: ${POSTGRES_PASSWORD}
@@ -44,6 +47,7 @@ services:
     ports: !reset []
 
   web:
+    restart: unless-stopped
     build:
       context: ./frontend
       args:
@@ -67,6 +71,7 @@ services:
   # service in place (same trick the volumes/ports override already relied
   # on) - the image and mounts below are Caddy, not nginx. See docs/tls.md.
   nginx:
+    restart: unless-stopped
     image: caddy:2-alpine
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
